@@ -2,9 +2,9 @@
 
 | Fase | Entrega | Status |
 |---|---|---|
-| 1 · Fundação | Repositório, CLAUDE.md, publicação automática (GitHub Pages), projeto Supabase | código pronto · aguardando org Supabase + repo GitHub |
-| 2 · Base de dados | Tabelas, RLS, funções públicas do site (0001/0002) + migração dos dados do app V2.1 | SQL pronto · aplicar no projeto |
-| 3 · Site | Pedido grava direto no banco (com fallback WhatsApp), "Já paguei" marca "informado", feedback no banco | código pronto · falta preencher site/config.js |
+| 1 · Fundação | Repositório, CLAUDE.md, publicação automática (GitHub Pages), projeto Supabase | ✅ 12/12/2026 · projeto `melora` (uxmjdmxabvmhbtxoseki, São Paulo) na org Melora Café |
+| 2 · Base de dados | Tabelas, RLS, funções públicas do site (0001–0004) + migração dos dados do app V2.1 | ✅ estrutura aplicada e testada · falta migrar os dados do app V2.1 |
+| 3 · Site | Pedido grava direto no banco (com fallback WhatsApp), "Já paguei" marca "informado", feedback no banco | ✅ config.js preenchido · testar pedido real |
 | 4 · App de vendas V3 | PWA com login: pedidos do site em tempo real, "Conferi o Pix", estoque/produção/compras/clientes/painel | a fazer (migrar por abas: Pedidos → Vender → Estoque → Produção → Compras → Clientes → Painel) |
 | 5 · Automação | Pix com confirmação automática (Mercado Pago/PagBank + Edge Function), backup semanal, relatórios para Google Sheets | opcional |
 
