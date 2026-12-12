@@ -741,7 +741,10 @@ footer{background:var(--alt);color:var(--soft);border-top:1px solid var(--line)}
     <button type="button" class="alt" id="later">Vou pagar depois: enviar o pedido sem pagar</button>
     <button type="button" class="alt" id="paid2">WhatsApp não abriu? Enviar para o número reserva</button>
     <div id="fallback" hidden>
-      <p class="fine">Se o WhatsApp não abriu, copie o pedido e envie para (81) 99477-6613:</p>
+      <p class="fine">O WhatsApp não abriu ou deu erro? Toque abaixo:</p>
+      <a class="btn" id="wa1" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;width:100%;box-sizing:border-box;margin-top:8px">Enviar pedido no WhatsApp</a>
+      <a class="btn" id="wa2" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;width:100%;box-sizing:border-box;margin-top:8px">Enviar para o número reserva</a>
+      <p class="fine" style="margin-top:12px">Ou copie o pedido e envie para (81) 99477-6613:</p>
       <div class="msg" id="msg"></div>
       <button class="btn" type="button" id="copy" style="margin-top:8px;width:100%">Copiar pedido</button>
     </div>
@@ -877,7 +880,7 @@ const mensagem = pago => (pago
   ? `✅ PIX PAGO · CONFERIR NA CONTA\nPedido ${pcode} · Valor ${brl(total())}\nO comprovante vai na próxima mensagem.\n\nOlá, Melora! Meu pedido:\n\n${pedido()}`
   : `⏳ PIX PENDENTE\nPedido ${pcode} · Valor ${brl(total())}\n\nOlá, Melora! Meu pedido (vou pagar depois):\n\n${pedido()}`)
   + (online ? `\n\n(Pedido já registrado no sistema da Melora.)` : `\n\nCódigo do pedido para o nosso sistema (pode enviar junto):\n${refApp(pago)}`);
-const wa = (num, txt) => { const a = document.createElement("a"); a.href = `https://wa.me/${num}?text=${encodeURIComponent(txt)}`; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); $("#msg").textContent = txt; $("#fallback").hidden = false; };
+const wa = (num, txt) => { const a = document.createElement("a"); a.href = `https://wa.me/${num}?text=${encodeURIComponent(txt)}`; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); $("#msg").textContent = txt; $("#wa1").href = `https://wa.me/${WHATS}?text=${encodeURIComponent(txt)}`; $("#wa2").href = `https://wa.me/${WHATS2}?text=${encodeURIComponent(txt)}`; $("#fallback").hidden = false; };
 $("#form").addEventListener("submit", async e => {
   e.preventDefault();
   if (!Object.keys(cart).length) { toast("Adicione um café à sacola"); return; }
