@@ -1,0 +1,33 @@
+name: Publicar site e app
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "app/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar pasta pública
+        run: |
+          mkdir -p _public
+          cp -r site/. _public/
+          if [ -f app/index.html ]; then mkdir -p _public/app && cp -r app/. _public/app/; fi
+          if [ -f CNAME ]; then cp CNAME _public/; fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _public
+      - id: deploy
+        uses: actions/deploy-pages@v4
