@@ -198,6 +198,8 @@ footer nav{all:unset;display:flex;flex-wrap:wrap;gap:6px 18px}footer nav a{color
 .chal li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line)}
 .chal li::before{counter-increment:c;content:counter(c);display:grid;place-items:center;width:40px;height:46px;background:var(--honey);color:#fff;font:700 17px "Playfair Display",serif;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.soon{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px;background:var(--esp);color:var(--cream)}
+.accl{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}.accl li{padding-left:22px;position:relative;color:var(--soft)}.accl li::before{content:"";position:absolute;left:0;top:.45em;width:10px;height:11px;background:#C88A2B;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .pnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pnav a{padding:8px 14px;border-radius:999px;background:rgba(233,162,59,.14);color:var(--honey2);font-weight:700;font-size:14px;text-decoration:none}
 
 /* entregas */
@@ -377,7 +379,7 @@ footer{background:var(--alt);color:var(--soft);border-top:1px solid var(--line)}
 <body>
 <nav><div class="wrap">
   <a class="brand" href="#inicio" aria-label="Melora Café, página inicial"><img src="img/logo-d.png" alt="Melora Café"></a>
-  <div class="links scroll"><a href="#quem-somos" data-v="quem-somos">Quem somos</a><a href="#loja">Nossos cafés</a><a href="#preparo">Sugestão de preparo</a><a href="#historia-do-cafe" data-v="historia-do-cafe">História do café</a><a href="#manual" data-v="manual">Manual do cafezeiro</a><a href="#desafio-do-acucar" data-v="desafio-do-acucar">Desafio do açúcar</a><a href="#entregas">Entregas</a><a href="#sugestoes" data-v="sugestoes">Sugestões</a></div>
+  <div class="links scroll"><a href="#quem-somos" data-v="quem-somos">Quem somos</a><a href="#loja">Nossos cafés</a><a href="#acessorios" data-v="acessorios">Acessórios</a><a href="#preparo">Sugestão de preparo</a><a href="#historia-do-cafe" data-v="historia-do-cafe">História do café</a><a href="#manual" data-v="manual">Manual do cafezeiro</a><a href="#desafio-do-acucar" data-v="desafio-do-acucar">Desafio do açúcar</a><a href="#entregas">Entregas</a><a href="#sugestoes" data-v="sugestoes">Sugestões</a></div>
   <a class="ig" href="https://www.instagram.com/meloracafee/" target="_blank" rel="noopener" aria-label="Instagram @meloracafee"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Instagram</span></a>
   <button class="bag-btn" id="openBag" aria-label="Abrir sacola">Sacola<span id="count">0</span></button>
 </div></nav>
@@ -700,10 +702,25 @@ footer{background:var(--alt);color:var(--soft);border-top:1px solid var(--line)}
   <p class="src">Um drip por dia do desafio, e ainda sobram 3 para dividir com quem você quer desafiar.</p>
 </div></section>
 </main>
+<main id="v-acess" class="view" hidden>
+<header class="phero band"><div class="wrap">
+  <div><h1>Acessórios <em>Melora</em></h1><p>Tudo o que ajuda a preparar e servir o seu café em casa, com o mesmo cuidado que a gente coloca em cada pacote.</p><p class="sig">Prove antes de adoçar.</p></div>
+  <svg viewBox="0 0 320 240" aria-hidden="true"><path d="M160 14l92 53v106l-92 53-92-53V67z" fill="none" stroke="#e9a23b" stroke-width="5" opacity=".5"/><ellipse cx="160" cy="206" rx="78" ry="7" fill="#000" opacity=".25"/><path d="M96 112h112l-10 70c-2 11-10 18-20 18h-52c-10 0-18-7-20-18z" fill="#fffaf0" stroke="#2B1B14" stroke-width="5" stroke-linejoin="round"/><path d="M208 124c30-2 32 46 0 46" fill="none" stroke="#2B1B14" stroke-width="7"/><ellipse cx="152" cy="112" rx="56" ry="10" fill="#5a3016"/><path d="M128 92c-8-12 8-18 0-32M152 88c-8-12 8-18 0-32M176 92c-8-12 8-18 0-32" fill="none" stroke="#e9a23b" stroke-width="4" stroke-linecap="round" opacity=".8"/><path d="M152 140l14 8v16l-14 8-14-8v-16z" fill="#C88A2B"/></svg>
+</div></header>
+<section class="band"><div class="wrap teaser">
+  <div>
+    <span class="soon">Em breve</span>
+    <h2 style="margin-top:14px">Estamos escolhendo cada item com calma</h2>
+    <p class="lead" style="margin-top:12px">Os acessórios Melora ainda não estão à venda. Quer saber assim que chegarem? Mande uma mensagem e a gente avisa você primeiro.</p>
+    <ul class="accl"><li>Itens para preparar o café coado em casa</li><li>Peças para servir e presentear</li><li>Mesmo preço justo dos nossos cafés</li></ul>
+  </div>
+  <div class="cta" style="margin-top:0"><a class="btn" href="https://wa.me/558194776613?text=Ol%C3%A1%21%20Quero%20ser%20avisado%28a%29%20quando%20os%20acess%C3%B3rios%20da%20Melora%20chegarem." target="_blank" rel="noopener">Quero ser avisado</a><a class="btn ghost" href="#loja">Ver os cafés</a></div>
+</div></section>
+</main>
 <footer class="band"><div class="wrap">
   <img src="img/logo-a.png" alt="Melora Café">
   <p style="margin:0">O sabor que adoça o momento.<br>Recife, PE · Pagamento via PIX<br>WhatsApp: <a href="https://wa.me/558194776613" style="color:var(--ink);font-weight:700">(81) 99477-6613</a> · reserva <a href="https://wa.me/5581933008872" style="color:var(--ink)">(81) 93300-8872</a></p>
-  <nav aria-label="Rodapé"><a href="#quem-somos">Quem somos</a><a href="#loja">Nossos cafés</a><a href="#historia-do-cafe">História do café</a><a href="#manual">Manual do cafezeiro</a><a href="#desafio-do-acucar">Desafio do açúcar</a><a href="#entregas">Entregas</a><a href="#sugestoes">Sugestões e feedbacks</a><a href="https://www.instagram.com/meloracafee/">Instagram @meloracafee</a></nav>
+  <nav aria-label="Rodapé"><a href="#quem-somos">Quem somos</a><a href="#loja">Nossos cafés</a><a href="#acessorios">Acessórios</a><a href="#historia-do-cafe">História do café</a><a href="#manual">Manual do cafezeiro</a><a href="#desafio-do-acucar">Desafio do açúcar</a><a href="#entregas">Entregas</a><a href="#sugestoes">Sugestões e feedbacks</a><a href="https://www.instagram.com/meloracafee/">Instagram @meloracafee</a></nav>
   <p style="margin:0">Indique a Melora: <a href="https://tinyurl.com/meloracafe" style="color:var(--hi);font-weight:800">tinyurl.com/meloracafe</a><br>Prove antes de adoçar.<br><small style="opacity:.7">© 2026 Melora Café</small></p>
 </div></footer>
 
@@ -965,7 +982,7 @@ $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipb
 
 const pt = $("#ptab");
 if (pt) pt.innerHTML = P.map(p => `<tr><td>${p.nome}</td><td>${p.peso}</td><td>${brl(p.preco)}</td></tr>`).join("");
-const views = {"sugestoes":"v-fb","quem-somos":"v-quem","historia-do-cafe":"v-historia","manual":"v-manual","desafio-do-acucar":"v-desafio"};
+const views = {"sugestoes":"v-fb","quem-somos":"v-quem","historia-do-cafe":"v-historia","manual":"v-manual","desafio-do-acucar":"v-desafio","acessorios":"v-acess"};
 const route = () => {
   const h = decodeURIComponent(location.hash.slice(1));
   let page = views[h] || null, target = null;
