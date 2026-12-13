@@ -1012,17 +1012,17 @@ $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipb
   const zap = t => `https://wa.me/${WHATS}?text=${encodeURIComponent(t)}`;
   try {
     const h = { apikey: S.supabaseAnon, Authorization: "Bearer " + S.supabaseAnon };
-    const r = await fetch(`${S.supabaseUrl}/rest/v1/acessorios?select=nome,grupo,medida,descricao,preco,status,fotos,foto_pos,foto_zoom&order=ordem`, {headers:h});
+    const r = await fetch(`${S.supabaseUrl}/rest/v1/acessorios?select=nome,grupo,medida,descricao,preco,status,fotos,fotos_ajuste,foto_pos,foto_zoom&order=ordem`, {headers:h});
     if (!r.ok) throw 0;
     const L = await r.json();
     if (!L.length) { box.innerHTML = '<p class="lead">Novidades chegando. Volte logo!</p>'; return; }
     const grupos = [...new Set(L.map(a => a.grupo))];
     box.innerHTML = grupos.map(g => `<h3 class="acccat">${esc(g)}</h3><div class="grid">` + L.filter(a => a.grupo === g).map(a => {
-      const st = `style="object-position:${esc(a.foto_pos)};transform-origin:${esc(a.foto_pos)};--z:${Number(a.foto_zoom)||1}"`;
+      const st = i => { const j = (a.fotos_ajuste || [])[i] || {}, p = esc(j.pos || a.foto_pos), z = Number(j.zoom || a.foto_zoom) || 1; return `style="object-position:${p};transform-origin:${p};--z:${z}"`; };
       const venda = a.status === "a_venda", fs = a.fotos.length ? a.fotos : ["img/logo-icon.png"], nm = esc(a.nome);
       const ph = fs.length > 1
-        ? `<div class="ph acc gal"><div class="gs" tabindex="0" aria-label="Fotos: ${nm}">${fs.map((f,i) => `<span class="sl"><img src="${esc(f)}" alt="${nm}, foto ${i+1} de ${fs.length}" loading="lazy" ${st}></span>`).join("")}</div><button class="gp" type="button" aria-label="Foto anterior">‹</button><button class="gn" type="button" aria-label="Próxima foto">›</button><div class="gd" aria-hidden="true">${fs.map((f,i) => `<i class="${i?"":"on"}"></i>`).join("")}</div></div>`
-        : `<div class="ph acc"><img src="${esc(fs[0])}" alt="${nm}" loading="lazy" ${st}></div>`;
+        ? `<div class="ph acc gal"><div class="gs" tabindex="0" aria-label="Fotos: ${nm}">${fs.map((f,i) => `<span class="sl"><img src="${esc(f)}" alt="${nm}, foto ${i+1} de ${fs.length}" loading="lazy" ${st(i)}></span>`).join("")}</div><button class="gp" type="button" aria-label="Foto anterior">‹</button><button class="gn" type="button" aria-label="Próxima foto">›</button><div class="gd" aria-hidden="true">${fs.map((f,i) => `<i class="${i?"":"on"}"></i>`).join("")}</div></div>`
+        : `<div class="ph acc"><img src="${esc(fs[0])}" alt="${nm}" loading="lazy" ${st(0)}></div>`;
       const txt = venda ? `Olá! Quero comprar: ${a.nome}${a.medida ? ` (${a.medida})` : ""} · ${brl(Number(a.preco))}.` : `Olá! Quero ser avisado(a) quando chegar: ${a.nome}${a.medida ? ` (${a.medida})` : ""}.`;
       return `<article class="prod">${ph}<div class="bd"><span class="tag">${venda ? "À venda" : "Em breve"}</span><h3>${nm}</h3><p>${esc(a.descricao)}</p>
         <div class="buy"><span class="price${venda ? "" : " sm"}"><small>${esc(a.medida)}</small>${venda ? brl(Number(a.preco)) : "Preço em breve"}</span><a class="add" href="${esc(zap(txt))}" target="_blank" rel="noopener">${venda ? "Quero este" : "Avise-me"}</a></div></div></article>`;

@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.sm{min-height:34px;padding:0 12px;font-size:13px}
 .btn.danger{background:transparent;border-color:#7a3b1d;color:#7a3b1d}
 .btn:disabled{opacity:.5;cursor:default}
-label{display:block;font-size:13px;font-weight:700;color:var(--soft)}
+label,.lbl{display:block;font-size:13px;font-weight:700;color:var(--soft)}
 input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
 textarea{min-height:78px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--honey);border-color:var(--honey)}
@@ -65,7 +65,8 @@ dialog form{padding:22px;display:grid;gap:14px}
 .foto .prev img{width:100%;height:100%;object-fit:cover}
 .check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--esp)}
 .check input{width:auto;margin:0}
-.fotos{display:flex;gap:8px;flex-wrap:wrap}.fotos figure{position:relative;margin:0;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line);background:var(--cream)}.fotos img{width:100%;height:100%;object-fit:contain}.fotos button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(43,27,20,.8);color:#fff;cursor:pointer;font-weight:800}
+.fotos{display:flex;gap:8px;flex-wrap:wrap}.fotos figure{position:relative;margin:0;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line);background:var(--cream)}.fotos img{width:100%;height:100%;object-fit:contain}.fotos figure{cursor:pointer}.fotos figure.sel{border:3px solid var(--honey)}.fotos .mv{top:auto;bottom:2px}.fotos .mv.l{right:auto;left:2px}
+.fotos button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(43,27,20,.8);color:#fff;cursor:pointer;font-weight:800}
 .grp{font:700 18px 'Playfair Display',Georgia,serif;margin:14px 0 2px}
 .foot{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
 .hint{font-size:12px;color:var(--soft);font-weight:400;margin-top:4px}
@@ -162,18 +163,18 @@ dialog form{padding:22px;display:grid;gap:14px}
     <div class="foto">
       <div class="prev"><img id="aPrev" alt="" style="object-fit:contain"></div>
       <div style="display:grid;gap:10px">
-        <label>Enquadramento das fotos<select id="aPos">
+        <label>Enquadramento da foto selecionada<select id="aPos">
           <option value="50% 20%">Mostrar mais o topo</option>
           <option value="50% 50%">Centro</option>
           <option value="50% 80%">Mostrar mais a base</option>
         </select></label>
-        <label>Zoom das fotos <span id="aZoomTxt">100%</span><input type="range" id="aZoom" min="0.5" max="2.5" step="0.05" value="1">
-          <div class="hint">Para a esquerda afasta, para a direita aproxima. Vale para todas as fotos do item.</div></label>
+        <label>Zoom da foto selecionada <span id="aZoomTxt">100%</span><input type="range" id="aZoom" min="0.5" max="2.5" step="0.05" value="1">
+          <div class="hint">Para a esquerda afasta, para a direita aproxima. Toque numa miniatura abaixo para ajustar outra foto.</div></label>
       </div>
     </div>
-    <label>Fotos<div class="fotos" id="aFotos"></div>
+    <div class="lbl">Fotos<div class="fotos" id="aFotos"></div>
       <input type="file" id="aFoto" accept="image/jpeg,image/png,image/webp" multiple style="margin-top:8px">
-      <div class="hint">A primeira foto é a capa. Com mais de uma, o site mostra uma galeria.</div></label>
+      <div class="hint">A primeira foto é a capa. Use ← → para mudar a ordem. Com mais de uma, o site mostra uma galeria.</div></div>
     <div class="g2">
       <label>Nome<input id="aNome" required maxlength="80"></label>
       <label>Grupo<input id="aGrupo" list="aGrupos" required maxlength="40" placeholder="Copos e xícaras"><datalist id="aGrupos"></datalist></label>
@@ -441,14 +442,25 @@ $("#lAcc").addEventListener("click", async e => {
   } catch(er) { toast(er.message); }
 });
 const dlgA = $("#dlgA");
-let accAtual = null, accFotos = [];
+let accAtual = null, accFotos = [], sel = 0;
+const srcF = x => typeof x.f === "string" ? fotoSrc(x.f) : (x.u ||= URL.createObjectURL(x.f));
 const drawFotos = () => {
-  const c = accFotos[0]; $("#aPrev").src = !c ? fotoSrc("") : typeof c === "string" ? fotoSrc(c) : URL.createObjectURL(c);
-  $("#aFotos").innerHTML = accFotos.map((f, i) => `<figure><img src="${esc(typeof f === "string" ? fotoSrc(f) : URL.createObjectURL(f))}" alt=""><button type="button" data-rm="${i}" aria-label="Tirar foto">×</button></figure>`).join("") || '<span class="hint">Sem foto ainda.</span>';
+  sel = Math.min(sel, Math.max(accFotos.length - 1, 0));
+  const c = accFotos[sel]; $("#aPrev").src = c ? srcF(c) : fotoSrc("");
+  if (c) { if (![...$("#aPos").options].some(o => o.value === c.pos)) $("#aPos").add(new Option("Personalizado (" + c.pos + ")", c.pos)); $("#aPos").value = c.pos; $("#aZoom").value = c.zoom; }
+  enqAcc();
+  $("#aFotos").innerHTML = accFotos.map((x, i) => `<figure class="${i === sel ? "sel" : ""}" data-sel="${i}"><img src="${esc(srcF(x))}" alt="Foto ${i + 1}" style="object-position:${esc(x.pos)};transform-origin:${esc(x.pos)};transform:scale(${x.zoom})"><button type="button" data-rm="${i}" aria-label="Tirar foto">×</button>${i ? `<button type="button" class="mv l" data-mvf="${i}" data-d="-1" aria-label="Mover para a esquerda">←</button>` : ""}${i < accFotos.length - 1 ? `<button type="button" class="mv" data-mvf="${i}" data-d="1" aria-label="Mover para a direita">→</button>` : ""}</figure>`).join("") || '<span class="hint">Sem foto ainda.</span>';
 };
-$("#aFotos").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (b) { accFotos.splice(+b.dataset.rm, 1); drawFotos(); } });
+$("#aFotos").addEventListener("click", e => {
+  const rm = e.target.closest("[data-rm]"), mv = e.target.closest("[data-mvf]"), fg = e.target.closest("[data-sel]");
+  if (rm) { accFotos.splice(+rm.dataset.rm, 1); }
+  else if (mv) { const i = +mv.dataset.mvf, j = i + +mv.dataset.d; [accFotos[i], accFotos[j]] = [accFotos[j], accFotos[i]]; sel = j; }
+  else if (fg) sel = +fg.dataset.sel;
+  else return;
+  drawFotos();
+});
 $("#aFoto").addEventListener("change", async () => {
-  for (const f of $("#aFoto").files) { try { accFotos.push(await reduzir(f)); } catch(e) { $("#aErr").textContent = "Não consegui ler uma das imagens."; } }
+  for (const f of $("#aFoto").files) { try { accFotos.push({ f: await reduzir(f), pos: "50% 50%", zoom: 1 }); sel = accFotos.length - 1; } catch(e) { $("#aErr").textContent = "Não consegui ler uma das imagens."; } }
   $("#aFoto").value = ""; drawFotos();
 });
 const abrirAcc = a => {
@@ -457,13 +469,14 @@ const abrirAcc = a => {
   $("#aTitulo").textContent = a ? "Editar acessório" : "Novo acessório";
   $("#aGrupos").innerHTML = [...new Set(accs.map(x => x.grupo))].map(g => `<option value="${esc(g)}">`).join("");
   $("#aNome").value = v.nome; $("#aGrupo").value = v.grupo; $("#aMedida").value = v.medida || ""; $("#aDesc").value = v.descricao || "";
-  $("#aPreco").value = v.preco ?? ""; $("#aStatus").value = v.status; accFotos = [...v.fotos]; drawFotos();
-  if (![...$("#aPos").options].some(o => o.value === v.foto_pos)) $("#aPos").add(new Option("Personalizado (" + v.foto_pos + ")", v.foto_pos));
-  $("#aPos").value = v.foto_pos; $("#aZoom").value = Number(v.foto_zoom) || 1; enqAcc();
+  $("#aPreco").value = v.preco ?? ""; $("#aStatus").value = v.status; const aj = v.fotos_ajuste || [];
+  accFotos = v.fotos.map((f, i) => ({ f, pos: (aj[i] && aj[i].pos) || v.foto_pos || "50% 50%", zoom: Number((aj[i] && aj[i].zoom) || v.foto_zoom) || 1 }));
+  sel = 0; drawFotos();
   $("#aApagar").classList.toggle("hidden", !a);
   dlgA.showModal();
 };
-const enqAcc = () => { const im = $("#aPrev"), z = +$("#aZoom").value; im.style.objectPosition = im.style.transformOrigin = $("#aPos").value; im.style.transform = `scale(${z})`; $("#aZoomTxt").textContent = Math.round(z * 100) + "%"; };
+const enqAcc = () => { const im = $("#aPrev"), z = +$("#aZoom").value, c = accFotos[sel];
+  if (c) { c.pos = $("#aPos").value; c.zoom = z; const t = $(`#aFotos [data-sel="${sel}"] img`); if (t) { t.style.objectPosition = t.style.transformOrigin = c.pos; t.style.transform = `scale(${z})`; } } im.style.objectPosition = im.style.transformOrigin = $("#aPos").value; im.style.transform = `scale(${z})`; $("#aZoomTxt").textContent = Math.round(z * 100) + "%"; };
 $("#aPos").addEventListener("change", enqAcc);
 $("#aZoom").addEventListener("input", enqAcc);
 $("#novoAcc").addEventListener("click", () => abrirAcc(null));
@@ -479,8 +492,9 @@ $("#fAcc").addEventListener("submit", async e => {
   try {
     let id = accAtual && accAtual.id;
     if (!id) { id = slug(dados.nome) || "acessorio"; while (accs.some(a => a.id === id)) id += "-2"; }
-    dados.fotos = [];
-    for (const f of accFotos) dados.fotos.push(typeof f === "string" ? f : await enviarFoto(f, "acc-" + id));
+    dados.fotos = []; dados.fotos_ajuste = accFotos.map(x => ({ pos: x.pos, zoom: x.zoom }));
+    for (const x of accFotos) dados.fotos.push(typeof x.f === "string" ? x.f : (x.f = await enviarFoto(x.f, "acc-" + id)));
+    if (accFotos[0]) { dados.foto_pos = accFotos[0].pos; dados.foto_zoom = accFotos[0].zoom; }
     if (accAtual) {
       const [r] = await api(`/rest/v1/acessorios?id=eq.${encodeURIComponent(id)}`, { method:"PATCH", body: JSON.stringify(dados) });
       Object.assign(accAtual, r);
