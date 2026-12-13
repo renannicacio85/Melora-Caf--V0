@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Melora · Painel</title>
+<link rel="icon" href="../img/logo-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--esp:#2B1B14;--honey:#C88A2B;--hi:#8F5E16;--cream:#F3E8D0;--bg:#FBF7EF;--olive:#5C6540;--line:#e5d4b4;--soft:#6b4a36;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--esp);font:15px/1.5 Montserrat,system-ui,sans-serif}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:42px;padding:0 18px;border-radius:999px;border:2px solid var(--esp);background:var(--esp);color:var(--cream);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--esp)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+.btn.danger{background:transparent;border-color:#7a3b1d;color:#7a3b1d}
+.btn:disabled{opacity:.5;cursor:default}
+label{display:block;font-size:13px;font-weight:700;color:var(--soft)}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:78px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--honey);border-color:var(--honey)}
+.hidden{display:none!important}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--esp)}
+#login form{width:min(380px,100%);background:var(--cream);border-radius:18px;padding:30px;display:grid;gap:14px}
+#login img{width:64px;margin:0 auto}
+#login h1{text-align:center;font-size:26px}
+.err{color:#7a3b1d;font-weight:700;font-size:14px;min-height:1em}
+/* app */
+header.top{background:var(--esp);color:var(--cream);padding:12px max(4vw,14px);display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
+header.top img{width:34px}
+header.top h1{font-size:20px;flex:1}
+header.top a{color:var(--cream);font-size:13px}
+header.top .btn{background:transparent;border-color:var(--cream);color:var(--cream)}
+nav.tabs{display:flex;gap:8px;padding:16px max(4vw,14px) 0;max-width:1100px;margin:0 auto}
+nav.tabs button{min-height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:transparent;font-weight:700;cursor:pointer}
+nav.tabs button[aria-pressed=true]{background:var(--esp);border-color:var(--esp);color:var(--cream)}
+main{max-width:1100px;margin:0 auto;padding:16px max(4vw,14px) 60px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:6px 0 16px}
+.bar p{margin:0;color:var(--soft);font-size:14px}
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px}
+.row.off{opacity:.55}
+.row img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:var(--cream)}
+.row b{display:block}
+.row small{color:var(--soft)}
+.row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--cream);color:var(--hi);margin-left:6px;vertical-align:middle}
+.price{font-weight:800;white-space:nowrap}
+.abarow{grid-template-columns:auto 1fr auto}
+.abarow input{margin:0}
+/* editor */
+dialog{border:0;border-radius:18px;padding:0;width:min(720px,96vw);max-height:92vh;background:var(--bg)}
+dialog::backdrop{background:rgba(43,27,20,.6)}
+dialog form{padding:22px;display:grid;gap:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.foto{display:grid;grid-template-columns:160px 1fr;gap:14px;align-items:start}
+.foto .prev{width:160px;height:160px;border-radius:12px;overflow:hidden;background:var(--cream);border:1.5px solid var(--line)}
+.foto .prev img{width:100%;height:100%;object-fit:cover}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--esp)}
+.check input{width:auto;margin:0}
+.foot{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.hint{font-size:12px;color:var(--soft);font-weight:400;margin-top:4px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--esp);color:var(--cream);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+#toast.show{opacity:1}
+@media(max-width:600px){.g2,.g3,.foto{grid-template-columns:1fr}.row{grid-template-columns:52px 1fr}.row img{width:52px;height:52px}.row .acts{grid-column:1/-1;justify-content:flex-start}}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form id="fLogin">
+    <img src="../img/logo-icon.png" alt="">
+    <h1>Painel Melora</h1>
+    <label>E-mail<input id="lEmail" type="email" autocomplete="username" required></label>
+    <label>Senha<input id="lSenha" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="lErr"></div>
+    <button class="btn" id="lBtn">Entrar</button>
+  </form>
+</section>
+
+<section id="app" class="hidden">
+  <header class="top">
+    <img src="../img/logo-icon.png" alt="">
+    <h1>Painel Melora</h1>
+    <a href="../#loja" target="_blank" rel="noopener">Ver o site ↗</a>
+    <button class="btn sm" id="sair">Sair</button>
+  </header>
+  <nav class="tabs" aria-label="Seções do painel">
+    <button data-s="produtos" aria-pressed="true">Produtos</button>
+    <button data-s="abas" aria-pressed="false">Abas da loja</button>
+  </nav>
+  <main>
+    <div id="sProdutos">
+      <div class="bar"><p>Toque em um produto para editar nome, preço, foto e textos. As mudanças aparecem no site na hora.</p><button class="btn" id="novoProd">+ Novo produto</button></div>
+      <div class="list" id="lProd"></div>
+    </div>
+    <div id="sAbas" class="hidden">
+      <div class="bar"><p>As abas filtram a vitrine do site ("Todos" é automática). Aba sem produto ativo não aparece.</p><button class="btn" id="novaAba">+ Nova aba</button></div>
+      <div class="list" id="lAbas"></div>
+    </div>
+  </main>
+</section>
+
+<dialog id="dlg">
+  <form id="fProd" method="dialog">
+    <h2 id="dTitulo">Produto</h2>
+    <div class="foto">
+      <div class="prev"><img id="pFotoPrev" alt=""></div>
+      <div style="display:grid;gap:10px">
+        <label>Foto do produto<input type="file" id="pFoto" accept="image/jpeg,image/png,image/webp">
+          <div class="hint">Use foto real. Ela é reduzida para até 1200 px antes de enviar.</div></label>
+        <label>Enquadramento da foto<select id="pPos">
+          <option value="50% 20%">Mostrar mais o topo</option>
+          <option value="50% 50%">Centro</option>
+          <option value="50% 58%">Padrão do site</option>
+          <option value="50% 80%">Mostrar mais a base</option>
+        </select></label>
+      </div>
+    </div>
+    <div class="g2">
+      <label>Nome no site<input id="pNomeSite" required maxlength="80"></label>
+      <label>Nome interno (vendas)<input id="pNome" required maxlength="60"><div class="hint">Nome curto usado no app de vendas.</div></label>
+    </div>
+    <div class="g3">
+      <label>Preço (R$)<input id="pPreco" type="number" min="0" step="0.01" required inputmode="decimal"></label>
+      <label>Aba<select id="pAba"></select></label>
+      <label>Apresentação<input id="pPeso" maxlength="40" placeholder="220 g"></label>
+    </div>
+    <div class="g2">
+      <label>Selo<input id="pTag" maxlength="30" placeholder="Mais vendido"></label>
+      <label>Notas<input id="pNotas" maxlength="80" placeholder="Chocolate · Caramelo"></label>
+    </div>
+    <label>Descrição<textarea id="pDesc" maxlength="400"></textarea></label>
+    <label class="check"><input type="checkbox" id="pAtivo"> Ativo (aparece no site e pode ser vendido)</label>
+    <div class="err" id="pErr"></div>
+    <div class="foot">
+      <button type="button" class="btn danger" id="pApagar">Apagar</button>
+      <span style="display:flex;gap:10px"><button type="button" class="btn ghost" id="pCancelar">Cancelar</button><button class="btn" id="pSalvar" value="ok">Salvar</button></span>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script src="../config.js"></script>
+<script>
+{
+const S = window.MELORA, URL0 = S.supabaseUrl, ANON = S.supabaseAnon, KEY = "melora-painel";
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl = v => Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),2200); };
+const slug = t => t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+const fotoSrc = u => !u ? "../img/logo-icon.png" : /^https?:/.test(u) ? u : "../" + u;
+
+// ---------- sessão (Supabase Auth via REST) ----------
+let ses = null;
+try { ses = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e) {}
+const guarda = s => { ses = s; s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); };
+const auth = async (grant, body) => {
+  const r = await fetch(`${URL0}/auth/v1/token?grant_type=${grant}`, { method:"POST", headers:{ apikey:ANON, "Content-Type":"application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || "falha no login");
+  guarda({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in - 60) * 1000 });
+};
+const token = async () => {
+  if (!ses) throw new Error("sem sessão");
+  if (Date.now() > ses.exp) { try { await auth("refresh_token", { refresh_token: ses.refresh }); } catch(e) { sair(); throw e; } }
+  return ses.access;
+};
+const api = async (path, opt = {}) => {
+  const t = await token();
+  const r = await fetch(`${URL0}${path}`, { ...opt, headers: { apikey:ANON, Authorization:"Bearer " + t, "Content-Type":"application/json", Prefer:"return=representation", ...(opt.headers||{}) } });
+  const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch(e) {}
+  if (r.status === 401) { sair(); throw new Error("Sessão expirada, entre de novo."); }
+  if (!r.ok) { const e = new Error((j && (j.message || j.error)) || "erro " + r.status); e.code = j && j.code; throw e; }
+  return j;
+};
+const sair = () => {
+  if (ses) fetch(`${URL0}/auth/v1/logout`, { method:"POST", headers:{ apikey:ANON, Authorization:"Bearer " + ses.access } }).catch(()=>{});
+  guarda(null); $("#app").classList.add("hidden"); $("#login").classList.remove("hidden");
+};
+$("#sair").addEventListener("click", sair);
+
+const entrar = async () => {
+  const dono = await api("/rest/v1/rpc/eh_dono", { method:"POST", body:"{}" });
+  if (dono !== true) { sair(); $("#lErr").textContent = "Esta conta não tem acesso ao painel."; return; }
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  await carregar();
+};
+$("#fLogin").addEventListener("submit", async e => {
+  e.preventDefault(); $("#lErr").textContent = ""; $("#lBtn").disabled = true;
+  try { await auth("password", { email: $("#lEmail").value.trim(), password: $("#lSenha").value }); $("#lSenha").value = ""; await entrar(); }
+  catch(er) { $("#lErr").textContent = /invalid/i.test(er.message) ? "E-mail ou senha incorretos." : er.message; }
+  $("#lBtn").disabled = false;
+});
+
+// ---------- dados ----------
+let prods = [], abas = [];
+const carregar = async () => {
+  [prods, abas] = await Promise.all([
+    api("/rest/v1/produtos?select=*&order=ordem,nome"),
+    api("/rest/v1/abas?select=*&order=ordem,nome")
+  ]);
+  drawProds(); drawAbas();
+};
+const nomeAba = id => (abas.find(a => a.id === id) || {}).nome || "sem aba";
+
+// ---------- seções ----------
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("#sProdutos").classList.toggle("hidden", b.dataset.s !== "produtos");
+  $("#sAbas").classList.toggle("hidden", b.dataset.s !== "abas");
+}));
+
+// ---------- produtos ----------
+const drawProds = () => {
+  $("#lProd").innerHTML = prods.map((p, i) => `
+    <div class="row ${p.ativo ? "" : "off"}">
+      <img src="${esc(fotoSrc(p.foto_url))}" alt="" style="object-position:${esc(p.foto_pos)}">
+      <div><b>${esc(p.nome_site || p.nome)}${p.ativo ? "" : '<span class="pill">inativo</span>'}${p.site_slug ? "" : '<span class="pill">fora do site</span>'}</b>
+        <small>${esc(nomeAba(p.aba_id))}${p.peso ? " · " + esc(p.peso) : ""}</small> · <span class="price">${brl(p.preco)}</span></div>
+      <div class="acts">
+        <button class="btn ghost sm" data-mv="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="Subir">↑</button>
+        <button class="btn ghost sm" data-mv="${i}" data-d="1" ${i < prods.length - 1 ? "" : "disabled"} aria-label="Descer">↓</button>
+        <button class="btn ghost sm" data-tg="${i}">${p.ativo ? "Desativar" : "Ativar"}</button>
+        <button class="btn sm" data-ed="${i}">Editar</button>
+      </div>
+    </div>`).join("") || "<p>Nenhum produto ainda.</p>";
+};
+$("#lProd").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  try {
+    if (b.dataset.ed) abrir(prods[b.dataset.ed]);
+    if (b.dataset.tg) { const p = prods[b.dataset.tg]; await api(`/rest/v1/produtos?id=eq.${encodeURIComponent(p.id)}`, { method:"PATCH", body: JSON.stringify({ ativo: !p.ativo }) }); p.ativo = !p.ativo; drawProds(); toast(p.ativo ? "Produto ativado" : "Produto desativado"); }
+    if (b.dataset.mv) await mover(prods, +b.dataset.mv, +b.dataset.d, "produtos", drawProds);
+  } catch(er) { toast(er.message); }
+});
+const mover = async (arr, i, d, tabela, draw) => {
+  const j = i + d; if (j < 0 || j >= arr.length) return;
+  [arr[i], arr[j]] = [arr[j], arr[i]];
+  const mudou = arr.filter((x, k) => x.ordem !== k + 1);
+  arr.forEach((x, k) => x.ordem = k + 1); draw();
+  await Promise.all(mudou.map(x => api(`/rest/v1/${tabela}?id=eq.${encodeURIComponent(x.id)}`, { method:"PATCH", headers:{Prefer:"return=minimal"}, body: JSON.stringify({ ordem: x.ordem }) })));
+  toast("Ordem salva");
+};
+
+// editor
+let atual = null, novaFoto = null;
+const dlg = $("#dlg");
+const abrir = p => {
+  atual = p; novaFoto = null; $("#pErr").textContent = ""; $("#pFoto").value = "";
+  $("#dTitulo").textContent = p ? "Editar produto" : "Novo produto";
+  $("#pAba").innerHTML = `<option value="">(sem aba)</option>` + abas.map(a => `<option value="${esc(a.id)}">${esc(a.nome)}${a.ativo ? "" : " (oculta)"}</option>`).join("");
+  const v = p || { nome:"", nome_site:"", preco:"", aba_id: abas[0] && abas[0].id, peso:"", tag:"", notas:"", descricao:"", ativo:true, foto_pos:"50% 58%" };
+  $("#pNomeSite").value = v.nome_site || v.nome || ""; $("#pNome").value = v.nome || ""; $("#pPreco").value = v.preco;
+  $("#pAba").value = v.aba_id || ""; $("#pPeso").value = v.peso || ""; $("#pTag").value = v.tag || ""; $("#pNotas").value = v.notas || "";
+  $("#pDesc").value = v.descricao || ""; $("#pAtivo").checked = !!v.ativo;
+  if (![...$("#pPos").options].some(o => o.value === v.foto_pos)) $("#pPos").add(new Option("Personalizado (" + v.foto_pos + ")", v.foto_pos));
+  $("#pPos").value = v.foto_pos || "50% 58%";
+  $("#pFotoPrev").src = fotoSrc(v.foto_url); $("#pFotoPrev").style.objectPosition = $("#pPos").value;
+  $("#pApagar").classList.toggle("hidden", !p);
+  dlg.showModal();
+};
+$("#novoProd").addEventListener("click", () => abrir(null));
+$("#pCancelar").addEventListener("click", () => dlg.close());
+$("#pNomeSite").addEventListener("input", () => { if (!atual && !$("#pNome").dataset.mexeu) $("#pNome").value = $("#pNomeSite").value.slice(0,60); });
+$("#pNome").addEventListener("input", () => $("#pNome").dataset.mexeu = 1);
+$("#pPos").addEventListener("change", () => $("#pFotoPrev").style.objectPosition = $("#pPos").value);
+$("#pFoto").addEventListener("change", async () => {
+  const f = $("#pFoto").files[0]; if (!f) return;
+  try { novaFoto = await reduzir(f); $("#pFotoPrev").src = URL.createObjectURL(novaFoto); }
+  catch(e) { $("#pErr").textContent = "Não consegui ler essa imagem. Tente JPG ou PNG."; }
+});
+const reduzir = f => new Promise((ok, no) => {
+  const img = new Image(); img.onerror = no;
+  img.onload = () => {
+    const k = Math.min(1, 1200 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => b ? ok(b) : no(), "image/jpeg", 0.85);
+  };
+  img.src = URL.createObjectURL(f);
+});
+const enviarFoto = async (blob, base) => {
+  const t = await token(), nome = `${base}-${Date.now()}.jpg`;
+  const r = await fetch(`${URL0}/storage/v1/object/produtos/${nome}`, { method:"POST", headers:{ apikey:ANON, Authorization:"Bearer " + t, "Content-Type":"image/jpeg", "x-upsert":"true" }, body: blob });
+  if (!r.ok) throw new Error("Falha ao enviar a foto.");
+  return `${URL0}/storage/v1/object/public/produtos/${nome}`;
+};
+$("#fProd").addEventListener("submit", async e => {
+  e.preventDefault(); $("#pErr").textContent = "";
+  const preco = Math.round(parseFloat(String($("#pPreco").value).replace(",", ".")) * 100) / 100;
+  if (!(preco >= 0)) { $("#pErr").textContent = "Preço inválido."; return; }
+  const dados = { nome_site: $("#pNomeSite").value.trim(), nome: $("#pNome").value.trim() || $("#pNomeSite").value.trim(), preco,
+    aba_id: $("#pAba").value || null, peso: $("#pPeso").value.trim(), tag: $("#pTag").value.trim(), notas: $("#pNotas").value.trim(),
+    descricao: $("#pDesc").value.trim(), ativo: $("#pAtivo").checked, foto_pos: $("#pPos").value };
+  $("#pSalvar").disabled = true;
+  try {
+    if (atual) {
+      if (novaFoto) dados.foto_url = await enviarFoto(novaFoto, atual.site_slug || atual.id);
+      const [r] = await api(`/rest/v1/produtos?id=eq.${encodeURIComponent(atual.id)}`, { method:"PATCH", body: JSON.stringify(dados) });
+      Object.assign(atual, r);
+    } else {
+      let s = slug(dados.nome_site) || "produto"; while (prods.some(p => p.site_slug === s || p.id === "p_" + s)) s += "-2";
+      Object.assign(dados, { id: "p_" + s, site_slug: s, ordem: prods.length + 1 });
+      if (novaFoto) dados.foto_url = await enviarFoto(novaFoto, s);
+      const [r] = await api("/rest/v1/produtos", { method:"POST", body: JSON.stringify(dados) });
+      prods.push(r);
+    }
+    drawProds(); dlg.close(); toast("Produto salvo. Já está no site.");
+  } catch(er) { $("#pErr").textContent = er.message; }
+  $("#pSalvar").disabled = false;
+});
+$("#pApagar").addEventListener("click", async () => {
+  if (!atual || !confirm(`Apagar "${atual.nome_site || atual.nome}"? Esta ação não tem volta.`)) return;
+  try {
+    await api(`/rest/v1/produtos?id=eq.${encodeURIComponent(atual.id)}`, { method:"DELETE" });
+    prods = prods.filter(p => p !== atual); drawProds(); dlg.close(); toast("Produto apagado");
+  } catch(er) {
+    $("#pErr").textContent = er.code === "23503" ? "Este produto já tem pedidos registrados e não pode ser apagado. Desmarque \"Ativo\" para tirá-lo do site." : er.message;
+  }
+});
+
+// ---------- abas ----------
+const drawAbas = () => {
+  $("#lAbas").innerHTML = abas.map((a, i) => {
+    const n = prods.filter(p => p.aba_id === a.id).length;
+    return `<div class="row abarow ${a.ativo ? "" : "off"}">
+      <span style="display:flex;gap:4px"><button class="btn ghost sm" data-amv="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="Subir">↑</button><button class="btn ghost sm" data-amv="${i}" data-d="1" ${i < abas.length - 1 ? "" : "disabled"} aria-label="Descer">↓</button></span>
+      <div><input value="${esc(a.nome)}" data-anome="${i}" maxlength="40" aria-label="Nome da aba"><small>${n} produto(s)${a.ativo ? "" : " · oculta"}</small></div>
+      <div class="acts"><button class="btn ghost sm" data-atg="${i}">${a.ativo ? "Ocultar" : "Mostrar"}</button><button class="btn danger sm" data-adel="${i}">Apagar</button></div>
+    </div>`; }).join("") || "<p>Nenhuma aba.</p>";
+};
+const patchAba = (a, d) => api(`/rest/v1/abas?id=eq.${encodeURIComponent(a.id)}`, { method:"PATCH", body: JSON.stringify(d) });
+$("#lAbas").addEventListener("change", async e => {
+  const i = e.target.dataset.anome; if (i === undefined) return;
+  const nome = e.target.value.trim(); if (!nome) { e.target.value = abas[i].nome; return; }
+  try { await patchAba(abas[i], { nome }); abas[i].nome = nome; toast("Aba renomeada"); } catch(er) { toast(er.message); }
+});
+$("#lAbas").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  try {
+    if (b.dataset.amv) await mover(abas, +b.dataset.amv, +b.dataset.d, "abas", drawAbas);
+    if (b.dataset.atg) { const a = abas[b.dataset.atg]; await patchAba(a, { ativo: !a.ativo }); a.ativo = !a.ativo; drawAbas(); toast(a.ativo ? "Aba visível no site" : "Aba oculta no site"); }
+    if (b.dataset.adel) {
+      const a = abas[b.dataset.adel], n = prods.filter(p => p.aba_id === a.id).length;
+      if (!confirm(n ? `A aba "${a.nome}" tem ${n} produto(s). Eles ficam sem aba (continuam em "Todos"). Apagar?` : `Apagar a aba "${a.nome}"?`)) return;
+      await api(`/rest/v1/abas?id=eq.${encodeURIComponent(a.id)}`, { method:"DELETE" });
+      abas = abas.filter(x => x !== a); prods.forEach(p => { if (p.aba_id === a.id) p.aba_id = null; });
+      drawAbas(); drawProds(); toast("Aba apagada");
+    }
+  } catch(er) { toast(er.message); }
+});
+$("#novaAba").addEventListener("click", async () => {
+  const nome = (prompt("Nome da nova aba (ex.: Presentes):") || "").trim(); if (!nome) return;
+  let id = slug(nome) || "aba"; while (abas.some(a => a.id === id)) id += "-2";
+  try { const [r] = await api("/rest/v1/abas", { method:"POST", body: JSON.stringify({ id, nome, ordem: abas.length + 1 }) }); abas.push(r); drawAbas(); toast("Aba criada. Coloque produtos nela."); }
+  catch(er) { toast(er.message); }
+});
+
+// ---------- início ----------
+if (ses) entrar().catch(() => sair());
+}
+</script>
+</body>
+</html>

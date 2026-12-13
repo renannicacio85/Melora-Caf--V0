@@ -5,6 +5,7 @@
 | 1 · Fundação | Repositório, CLAUDE.md, publicação automática (GitHub Pages), projeto Supabase | ✅ 12/12/2026 · projeto `melora` (uxmjdmxabvmhbtxoseki, São Paulo) na org Melora Café |
 | 2 · Base de dados | Tabelas, RLS, funções públicas do site (0001–0004) + migração dos dados do app V2.1 | ✅ estrutura aplicada e testada · falta migrar os dados do app V2.1 |
 | 3 · Site | Pedido grava direto no banco (com fallback WhatsApp), "Já paguei" marca "informado", feedback no banco | ✅ 12/12: pedido real MELL0L5R2 gravado no banco (R$ 30 + R$ 2 frete, Pix informado) · ⚠️ WhatsApp principal não abriu no iPhone |
+| 3b · Painel gerencial | /admin/: login do dono, produtos (foto, preço, textos, ativo, ordem) e abas da loja; site lê do banco (0005) | ✅ 13/12 · falta criar o login do dono |
 | 4 · App de vendas V3 | PWA com login: pedidos do site em tempo real, "Conferi o Pix", estoque/produção/compras/clientes/painel | a fazer (migrar por abas: Pedidos → Vender → Estoque → Produção → Compras → Clientes → Painel) |
 | 5 · Automação | Pix com confirmação automática (Mercado Pago/PagBank + Edge Function), backup semanal, relatórios para Google Sheets | opcional |
 

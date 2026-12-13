@@ -762,7 +762,7 @@ const WHATS2 = "5581933008872";     // reserva
 // ---- PIX (dados do recebedor): chave exatamente como cadastrada no banco
 const PIX = { chave: "208649bb-bab6-49c2-bfb4-cd78e2b35e67", nome: "MELORA CAFE", cidade: "RECIFE" };
 
-const P = [
+let P = [
   {id:"trad-moido",cat:"principal",nome:"Café Tradicional Moído",peso:"220 g",preco:25,img:"img/tradicional.jpg",tag:"Mais vendido",desc:"Pronto para o coador. Encorpado, aromático e com final doce.",notas:"Chocolate · Amêndoa · Caramelo"},
   {id:"canela-moido",cat:"principal",nome:"Café com Canela Pura Moído",peso:"220 g",preco:26,img:"img/canela.jpg",tag:"Queridinho",desc:"O tradicional com canela pura no blend. Aconchego em cada gole.",notas:"Chocolate · Caramelo · Canela"},
   {id:"trad-graos",cat:"principal",nome:"Café em Grãos Tradicional",peso:"200 g",preco:24,img:"img/graos.jpg",tag:"Para moer na hora",desc:"Para quem gosta de moer na hora e ajustar a moagem ao método.",notas:"Chocolate · Amêndoa · Caramelo"},
@@ -793,10 +793,33 @@ const render = f => {
 };
 render("todos");
 
-document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+const bindTabs = () => document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", x===b));
   render(b.dataset.f);
 }));
+bindTabs();
+
+// Vitrine vinda do banco (editada no painel /admin). Se falhar, fica a lista fixa acima.
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+(async () => {
+  const S = window.MELORA || {}; if (!S.supabaseUrl) return;
+  const h = { apikey: S.supabaseAnon, Authorization: "Bearer " + S.supabaseAnon };
+  try {
+    const [pr, ab] = await Promise.all([
+      fetch(`${S.supabaseUrl}/rest/v1/produtos?select=site_slug,nome,nome_site,preco,aba_id,peso,tag,descricao,notas,foto_url,foto_pos&ativo=eq.true&site_slug=not.is.null&order=ordem`, {headers:h}).then(r => r.ok ? r.json() : Promise.reject()),
+      fetch(`${S.supabaseUrl}/rest/v1/abas?select=id,nome&ativo=eq.true&order=ordem`, {headers:h}).then(r => r.ok ? r.json() : Promise.reject())
+    ]);
+    if (!pr.length) return;
+    P = pr.map(p => ({id:p.site_slug, cat:p.aba_id||"", nome:esc(p.nome_site||p.nome), peso:esc(p.peso), preco:Number(p.preco),
+      img:esc(p.foto_url||"img/logo-icon.png"), pos:esc(p.foto_pos), tag:esc(p.tag), desc:esc(p.descricao), notas:esc(p.notas)}));
+    const usadas = ab.filter(a => P.some(p => p.cat === a.id));
+    document.querySelector(".tabs").innerHTML = `<button data-f="todos" aria-pressed="true">Todos</button>` +
+      usadas.map(a => `<button data-f="${esc(a.id)}" aria-pressed="false">${esc(a.nome)}</button>`).join("");
+    bindTabs(); render("todos");
+    Object.keys(cart).forEach(id => { if (!P.some(p => p.id === id)) delete cart[id]; }); save();
+    if (window.meloraVitrine) window.meloraVitrine();
+  } catch(e) {}
+})();
 
 const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),1800); };
 
@@ -964,7 +987,9 @@ $("#fbform").addEventListener("submit", e => {
 $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#fbtxt").textContent); toast("Feedback copiado"); } catch(e) { toast("Selecione o texto e copie"); } });
 
 const pt = $("#ptab");
-if (pt) pt.innerHTML = P.map(p => `<tr><td>${p.nome}</td><td>${p.peso}</td><td>${brl(p.preco)}</td></tr>`).join("");
+const drawPtab = () => { if (pt) pt.innerHTML = P.map(p => `<tr><td>${p.nome}</td><td>${p.peso}</td><td>${brl(p.preco)}</td></tr>`).join(""); };
+drawPtab();
+window.meloraVitrine = () => { drawPtab(); drawBag(); };
 const views = {"sugestoes":"v-fb","quem-somos":"v-quem","historia-do-cafe":"v-historia","manual":"v-manual","desafio-do-acucar":"v-desafio"};
 const route = () => {
   const h = decodeURIComponent(location.hash.slice(1));

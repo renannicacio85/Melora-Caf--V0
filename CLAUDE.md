@@ -6,6 +6,7 @@ Responda em português, direto, e mostre a conta quando envolver dinheiro.
 ## Arquitetura
 ```
 site/   → site público (HTML/CSS/JS puro, sem build). GitHub Pages: raiz do domínio.
+site/admin/ → painel gerencial do dono (produtos, fotos, preços, abas). GitHub Pages: /admin/.
 app/    → app de vendas da equipe (PWA, login Supabase). GitHub Pages: /app/. (Fase 4)
 supabase/migrations/ → SQL da base (Postgres + RLS). Aplicar em ordem numérica.
 docs/   → decisões e manuais.
@@ -13,8 +14,9 @@ docs/   → decisões e manuais.
 - **Base:** Supabase (Postgres). Equipe autenticada (tabela `equipe`) lê e grava tudo via RLS.
   Visitante anônimo do site NÃO acessa tabelas; só chama as funções `criar_pedido_site`,
   `informar_pagamento` e `enviar_feedback` e lê `produtos` ativos.
-- **Preços:** a fonte da verdade é a tabela `produtos`. O site mostra preços próprios, mas o banco
-  recalcula o total do pedido. Ao mudar preço, mude nos dois (site/index.html, array `P`) e no banco.
+- **Preços e vitrine:** a fonte da verdade é a tabela `produtos` (+ `abas`), editada pelo dono no painel
+  `site/admin/` (login Supabase, só `papel = 'dono'`; fotos no bucket `produtos`). O site lê do banco ao abrir;
+  o array `P` em site/index.html é só reserva se o banco falhar (atualize de vez em quando). O banco recalcula o total do pedido.
 - **Pix:** QR e Copia e Cola gerados no navegador (padrão BR Code, CRC16). Chave aleatória em `PIX.chave`.
   O cliente só "informa" o pagamento; quem marca "pago" é a equipe, depois de conferir o extrato.
 - **WhatsApp:** principal `wa.me/558194776613` (SEM o 9 extra, conta antiga), reserva `wa.me/5581933008872`.
