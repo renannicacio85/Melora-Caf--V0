@@ -372,12 +372,19 @@ footer{background:var(--alt);color:var(--soft);border-top:1px solid var(--line)}
 .ghost2{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--honey)}.ghost2:hover{background:rgba(200,138,43,.12)}
 .psteps{margin:0;padding-left:20px;color:var(--soft);font-size:14px}.psteps li{padding:2px 0}
 [hidden]{display:none!important}
+.soon{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px;background:var(--esp);color:var(--cream)}
+.acccat{font-size:24px;margin:34px 0 16px}
+.prod .ph.acc{background:var(--cream);display:grid;place-items:center}.prod .ph.acc img{object-fit:contain;object-position:50% 50%}
+.gal{position:relative}.gs{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}.gs::-webkit-scrollbar{display:none}.gs img{flex:none;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
+.gd{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}.gd i{width:8px;height:8px;border-radius:50%;background:rgba(43,27,20,.25)}.gd i.on{background:#2B1B14}
+.gp,.gn{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#2B1B14;font:700 22px/1 Montserrat,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}.gp{left:8px}.gn{right:8px}@media(hover:none){.gp,.gn{display:none}}
+a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}.prod .price.sm{font-size:16px}
 </style>
 </head>
 <body>
 <nav><div class="wrap">
   <a class="brand" href="#inicio" aria-label="Melora Café, página inicial"><img src="img/logo-d.png" alt="Melora Café"></a>
-  <div class="links scroll"><a href="#quem-somos" data-v="quem-somos">Quem somos</a><a href="#loja">Nossos cafés</a><a href="#preparo">Sugestão de preparo</a><a href="#historia-do-cafe" data-v="historia-do-cafe">História do café</a><a href="#manual" data-v="manual">Manual do cafezeiro</a><a href="#desafio-do-acucar" data-v="desafio-do-acucar">Desafio do açúcar</a><a href="#entregas">Entregas</a><a href="#sugestoes" data-v="sugestoes">Sugestões</a></div>
+  <div class="links scroll"><a href="#quem-somos" data-v="quem-somos">Quem somos</a><a href="#loja">Nossos cafés</a><a href="#acessorios" data-v="acessorios">Acessórios</a><a href="#preparo">Sugestão de preparo</a><a href="#historia-do-cafe" data-v="historia-do-cafe">História do café</a><a href="#manual" data-v="manual">Manual do cafezeiro</a><a href="#desafio-do-acucar" data-v="desafio-do-acucar">Desafio do açúcar</a><a href="#entregas">Entregas</a><a href="#sugestoes" data-v="sugestoes">Sugestões</a></div>
   <a class="ig" href="https://www.instagram.com/meloracafee/" target="_blank" rel="noopener" aria-label="Instagram @meloracafee"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Instagram</span></a>
   <button class="bag-btn" id="openBag" aria-label="Abrir sacola">Sacola<span id="count">0</span></button>
 </div></nav>
@@ -700,10 +707,23 @@ footer{background:var(--alt);color:var(--soft);border-top:1px solid var(--line)}
   <p class="src">Um drip por dia do desafio, e ainda sobram 3 para dividir com quem você quer desafiar.</p>
 </div></section>
 </main>
+<main id="v-acess" class="view" hidden>
+<header class="phero band"><div class="wrap">
+  <div><h1>Acessórios <em>Melora</em></h1><p>Tudo o que ajuda a preparar e servir o seu café em casa, com o mesmo cuidado que a gente coloca em cada pacote.</p><p class="sig">Prove antes de adoçar.</p></div>
+  <svg viewBox="0 0 320 240" aria-hidden="true"><path d="M160 14l92 53v106l-92 53-92-53V67z" fill="none" stroke="#e9a23b" stroke-width="5" opacity=".5"/><ellipse cx="160" cy="206" rx="78" ry="7" fill="#000" opacity=".25"/><path d="M96 112h112l-10 70c-2 11-10 18-20 18h-52c-10 0-18-7-20-18z" fill="#fffaf0" stroke="#2B1B14" stroke-width="5" stroke-linejoin="round"/><path d="M208 124c30-2 32 46 0 46" fill="none" stroke="#2B1B14" stroke-width="7"/><ellipse cx="152" cy="112" rx="56" ry="10" fill="#5a3016"/><path d="M128 92c-8-12 8-18 0-32M152 88c-8-12 8-18 0-32M176 92c-8-12 8-18 0-32" fill="none" stroke="#e9a23b" stroke-width="4" stroke-linecap="round" opacity=".8"/><path d="M152 140l14 8v16l-14 8-14-8v-16z" fill="#C88A2B"/></svg>
+</div></header>
+<section class="band shop"><div class="wrap">
+  <span class="soon" id="accsoon">Em breve</span>
+  <h2 style="margin-top:14px">Acessórios para o seu café</h2>
+  <p class="lead" style="margin-top:12px" id="acclead">Toque em "Avise-me" no que você gostou e a gente manda o preço assim que chegar.</p>
+  <div id="accbox"><p class="lead">Carregando os acessórios…</p></div>
+  <div class="cta"><a class="btn" href="#loja">Ver os cafés</a></div>
+</div></section>
+</main>
 <footer class="band"><div class="wrap">
   <img src="img/logo-a.png" alt="Melora Café">
   <p style="margin:0">O sabor que adoça o momento.<br>Recife, PE · Pagamento via PIX<br>WhatsApp: <a href="https://wa.me/558194776613" style="color:var(--ink);font-weight:700">(81) 99477-6613</a> · reserva <a href="https://wa.me/5581933008872" style="color:var(--ink)">(81) 93300-8872</a></p>
-  <nav aria-label="Rodapé"><a href="#quem-somos">Quem somos</a><a href="#loja">Nossos cafés</a><a href="#historia-do-cafe">História do café</a><a href="#manual">Manual do cafezeiro</a><a href="#desafio-do-acucar">Desafio do açúcar</a><a href="#entregas">Entregas</a><a href="#sugestoes">Sugestões e feedbacks</a><a href="https://www.instagram.com/meloracafee/">Instagram @meloracafee</a></nav>
+  <nav aria-label="Rodapé"><a href="#quem-somos">Quem somos</a><a href="#loja">Nossos cafés</a><a href="#acessorios">Acessórios</a><a href="#historia-do-cafe">História do café</a><a href="#manual">Manual do cafezeiro</a><a href="#desafio-do-acucar">Desafio do açúcar</a><a href="#entregas">Entregas</a><a href="#sugestoes">Sugestões e feedbacks</a><a href="https://www.instagram.com/meloracafee/">Instagram @meloracafee</a></nav>
   <p style="margin:0">Indique a Melora: <a href="https://tinyurl.com/meloracafe" style="color:var(--hi);font-weight:800">tinyurl.com/meloracafe</a><br>Prove antes de adoçar.<br><small style="opacity:.7">© 2026 Melora Café</small></p>
 </div></footer>
 
@@ -986,11 +1006,44 @@ $("#fbform").addEventListener("submit", e => {
 });
 $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#fbtxt").textContent); toast("Feedback copiado"); } catch(e) { toast("Selecione o texto e copie"); } });
 
+// Acessórios (tabela "acessorios", editada no painel /admin)
+(async () => {
+  const S = window.MELORA || {}, box = $("#accbox"); if (!box) return;
+  const zap = t => `https://wa.me/${WHATS}?text=${encodeURIComponent(t)}`;
+  try {
+    const h = { apikey: S.supabaseAnon, Authorization: "Bearer " + S.supabaseAnon };
+    const r = await fetch(`${S.supabaseUrl}/rest/v1/acessorios?select=nome,grupo,medida,descricao,preco,status,fotos&order=ordem`, {headers:h});
+    if (!r.ok) throw 0;
+    const L = await r.json();
+    if (!L.length) { box.innerHTML = '<p class="lead">Novidades chegando. Volte logo!</p>'; return; }
+    const grupos = [...new Set(L.map(a => a.grupo))];
+    box.innerHTML = grupos.map(g => `<h3 class="acccat">${esc(g)}</h3><div class="grid">` + L.filter(a => a.grupo === g).map(a => {
+      const venda = a.status === "a_venda", fs = a.fotos.length ? a.fotos : ["img/logo-icon.png"], nm = esc(a.nome);
+      const ph = fs.length > 1
+        ? `<div class="ph acc gal"><div class="gs" tabindex="0" aria-label="Fotos: ${nm}">${fs.map((f,i) => `<img src="${esc(f)}" alt="${nm}, foto ${i+1} de ${fs.length}" loading="lazy">`).join("")}</div><button class="gp" type="button" aria-label="Foto anterior">‹</button><button class="gn" type="button" aria-label="Próxima foto">›</button><div class="gd" aria-hidden="true">${fs.map((f,i) => `<i class="${i?"":"on"}"></i>`).join("")}</div></div>`
+        : `<div class="ph acc"><img src="${esc(fs[0])}" alt="${nm}" loading="lazy"></div>`;
+      const txt = venda ? `Olá! Quero comprar: ${a.nome}${a.medida ? ` (${a.medida})` : ""} · ${brl(Number(a.preco))}.` : `Olá! Quero ser avisado(a) quando chegar: ${a.nome}${a.medida ? ` (${a.medida})` : ""}.`;
+      return `<article class="prod">${ph}<div class="bd"><span class="tag">${venda ? "À venda" : "Em breve"}</span><h3>${nm}</h3><p>${esc(a.descricao)}</p>
+        <div class="buy"><span class="price${venda ? "" : " sm"}"><small>${esc(a.medida)}</small>${venda ? brl(Number(a.preco)) : "Preço em breve"}</span><a class="add" href="${esc(zap(txt))}" target="_blank" rel="noopener">${venda ? "Quero este" : "Avise-me"}</a></div></div></article>`;
+    }).join("") + `</div>`).join("");
+    const algumaVenda = L.some(a => a.status === "a_venda");
+    $("#accsoon").hidden = algumaVenda;
+    if (algumaVenda) $("#acclead").textContent = "Os itens à venda são pedidos pelo WhatsApp. Nos que estão em breve, toque em \"Avise-me\" e a gente manda o preço assim que chegar.";
+    box.querySelectorAll(".gal").forEach(g => {
+      const gs = g.querySelector(".gs"), dots = g.querySelectorAll(".gd i");
+      const ir = d => gs.scrollBy({ left: d * gs.clientWidth });
+      g.querySelector(".gp").addEventListener("click", () => ir(-1));
+      g.querySelector(".gn").addEventListener("click", () => ir(1));
+      gs.addEventListener("scroll", () => { const k = Math.round(gs.scrollLeft / gs.clientWidth); dots.forEach((d,i) => d.classList.toggle("on", i === k)); }, { passive: true });
+    });
+  } catch(e) { box.innerHTML = `<p class="lead">Não conseguimos carregar os acessórios agora. Fale com a gente no <a href="https://wa.me/${WHATS}" style="color:var(--hi);font-weight:800">WhatsApp</a>.</p>`; }
+})();
+
 const pt = $("#ptab");
 const drawPtab = () => { if (pt) pt.innerHTML = P.map(p => `<tr><td>${p.nome}</td><td>${p.peso}</td><td>${brl(p.preco)}</td></tr>`).join(""); };
 drawPtab();
 window.meloraVitrine = () => { drawPtab(); drawBag(); };
-const views = {"sugestoes":"v-fb","quem-somos":"v-quem","historia-do-cafe":"v-historia","manual":"v-manual","desafio-do-acucar":"v-desafio"};
+const views = {"acessorios":"v-acess","sugestoes":"v-fb","quem-somos":"v-quem","historia-do-cafe":"v-historia","manual":"v-manual","desafio-do-acucar":"v-desafio"};
 const route = () => {
   const h = decodeURIComponent(location.hash.slice(1));
   let page = views[h] || null, target = null;

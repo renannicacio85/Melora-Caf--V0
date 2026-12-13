@@ -65,6 +65,8 @@ dialog form{padding:22px;display:grid;gap:14px}
 .foto .prev img{width:100%;height:100%;object-fit:cover}
 .check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--esp)}
 .check input{width:auto;margin:0}
+.fotos{display:flex;gap:8px;flex-wrap:wrap}.fotos figure{position:relative;margin:0;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line);background:var(--cream)}.fotos img{width:100%;height:100%;object-fit:contain}.fotos button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(43,27,20,.8);color:#fff;cursor:pointer;font-weight:800}
+.grp{font:700 18px 'Playfair Display',Georgia,serif;margin:14px 0 2px}
 .foot{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
 .hint{font-size:12px;color:var(--soft);font-weight:400;margin-top:4px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--esp);color:var(--cream);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:20}
@@ -94,12 +96,17 @@ dialog form{padding:22px;display:grid;gap:14px}
   </header>
   <nav class="tabs" aria-label="Seções do painel">
     <button data-s="produtos" aria-pressed="true">Produtos</button>
+    <button data-s="acess" aria-pressed="false">Acessórios</button>
     <button data-s="abas" aria-pressed="false">Abas da loja</button>
   </nav>
   <main>
     <div id="sProdutos">
       <div class="bar"><p>Toque em um produto para editar nome, preço, foto e textos. As mudanças aparecem no site na hora.</p><button class="btn" id="novoProd">+ Novo produto</button></div>
       <div class="list" id="lProd"></div>
+    </div>
+    <div id="sAcess" class="hidden">
+      <div class="bar"><p>Acessórios aparecem na página "Acessórios" do site, separados por grupo. "Em breve" mostra o botão Avise-me; "À venda" mostra o preço.</p><button class="btn" id="novoAcc">+ Novo acessório</button></div>
+      <div class="list" id="lAcc"></div>
     </div>
     <div id="sAbas" class="hidden">
       <div class="bar"><p>As abas filtram a vitrine do site ("Todos" é automática). Aba sem produto ativo não aparece.</p><button class="btn" id="novaAba">+ Nova aba</button></div>
@@ -143,6 +150,30 @@ dialog form{padding:22px;display:grid;gap:14px}
     <div class="foot">
       <button type="button" class="btn danger" id="pApagar">Apagar</button>
       <span style="display:flex;gap:10px"><button type="button" class="btn ghost" id="pCancelar">Cancelar</button><button class="btn" id="pSalvar" value="ok">Salvar</button></span>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgA">
+  <form id="fAcc" method="dialog">
+    <h2 id="aTitulo">Acessório</h2>
+    <label>Fotos<div class="fotos" id="aFotos"></div>
+      <input type="file" id="aFoto" accept="image/jpeg,image/png,image/webp" multiple style="margin-top:8px">
+      <div class="hint">A primeira foto é a capa. Com mais de uma, o site mostra uma galeria.</div></label>
+    <div class="g2">
+      <label>Nome<input id="aNome" required maxlength="80"></label>
+      <label>Grupo<input id="aGrupo" list="aGrupos" required maxlength="40" placeholder="Copos e xícaras"><datalist id="aGrupos"></datalist></label>
+    </div>
+    <div class="g3">
+      <label>Situação<select id="aStatus"><option value="em_breve">Em breve (Avise-me)</option><option value="a_venda">À venda</option><option value="oculto">Oculto (fora do site)</option></select></label>
+      <label>Preço (R$)<input id="aPreco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="opcional"></label>
+      <label>Medida / variação<input id="aMedida" maxlength="40" placeholder="160 ml"></label>
+    </div>
+    <label>Descrição<textarea id="aDesc" maxlength="400"></textarea></label>
+    <div class="err" id="aErr"></div>
+    <div class="foot">
+      <button type="button" class="btn danger" id="aApagar">Apagar</button>
+      <span style="display:flex;gap:10px"><button type="button" class="btn ghost" id="aCancelar">Cancelar</button><button class="btn" id="aSalvar">Salvar</button></span>
     </div>
   </form>
 </dialog>
@@ -203,13 +234,14 @@ $("#fLogin").addEventListener("submit", async e => {
 });
 
 // ---------- dados ----------
-let prods = [], abas = [];
+let prods = [], abas = [], accs = [];
 const carregar = async () => {
   [prods, abas] = await Promise.all([
     api("/rest/v1/produtos?select=*&order=ordem,nome"),
-    api("/rest/v1/abas?select=*&order=ordem,nome")
-  ]);
-  drawProds(); drawAbas();
+    api("/rest/v1/abas?select=*&order=ordem,nome"),
+    api("/rest/v1/acessorios?select=*&order=ordem,nome")
+  ]).then(r => { accs = r[2]; return r.slice(0, 2); });
+  drawProds(); drawAbas(); drawAccs();
 };
 const nomeAba = id => (abas.find(a => a.id === id) || {}).nome || "sem aba";
 
@@ -218,6 +250,7 @@ document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("cl
   document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
   $("#sProdutos").classList.toggle("hidden", b.dataset.s !== "produtos");
   $("#sAbas").classList.toggle("hidden", b.dataset.s !== "abas");
+  $("#sAcess").classList.toggle("hidden", b.dataset.s !== "acess");
 }));
 
 // ---------- produtos ----------
@@ -364,6 +397,82 @@ $("#novaAba").addEventListener("click", async () => {
   let id = slug(nome) || "aba"; while (abas.some(a => a.id === id)) id += "-2";
   try { const [r] = await api("/rest/v1/abas", { method:"POST", body: JSON.stringify({ id, nome, ordem: abas.length + 1 }) }); abas.push(r); drawAbas(); toast("Aba criada. Coloque produtos nela."); }
   catch(er) { toast(er.message); }
+});
+
+// ---------- acessórios ----------
+const SIT = { em_breve: "em breve", a_venda: "à venda", oculto: "oculto" };
+const drawAccs = () => {
+  let g = null;
+  $("#lAcc").innerHTML = accs.map((a, i) => {
+    const h = a.grupo !== g ? `<div class="grp">${esc(g = a.grupo)}</div>` : "";
+    return h + `<div class="row ${a.status === "oculto" ? "off" : ""}">
+      <img src="${esc(fotoSrc(a.fotos[0]))}" alt="" style="object-fit:contain">
+      <div><b>${esc(a.nome)}<span class="pill">${SIT[a.status]}</span></b>
+        <small>${a.medida ? esc(a.medida) + " · " : ""}${a.fotos.length} foto(s)</small>${a.preco != null ? ` · <span class="price">${brl(a.preco)}</span>` : ""}</div>
+      <div class="acts">
+        <button class="btn ghost sm" data-mv="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="Subir">↑</button>
+        <button class="btn ghost sm" data-mv="${i}" data-d="1" ${i < accs.length - 1 ? "" : "disabled"} aria-label="Descer">↓</button>
+        <button class="btn sm" data-ed="${i}">Editar</button>
+      </div>
+    </div>`; }).join("") || "<p>Nenhum acessório ainda.</p>";
+};
+$("#lAcc").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  try {
+    if (b.dataset.ed) abrirAcc(accs[b.dataset.ed]);
+    if (b.dataset.mv) await mover(accs, +b.dataset.mv, +b.dataset.d, "acessorios", drawAccs);
+  } catch(er) { toast(er.message); }
+});
+const dlgA = $("#dlgA");
+let accAtual = null, accFotos = [];
+const drawFotos = () => {
+  $("#aFotos").innerHTML = accFotos.map((f, i) => `<figure><img src="${esc(typeof f === "string" ? fotoSrc(f) : URL.createObjectURL(f))}" alt=""><button type="button" data-rm="${i}" aria-label="Tirar foto">×</button></figure>`).join("") || '<span class="hint">Sem foto ainda.</span>';
+};
+$("#aFotos").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (b) { accFotos.splice(+b.dataset.rm, 1); drawFotos(); } });
+$("#aFoto").addEventListener("change", async () => {
+  for (const f of $("#aFoto").files) { try { accFotos.push(await reduzir(f)); } catch(e) { $("#aErr").textContent = "Não consegui ler uma das imagens."; } }
+  $("#aFoto").value = ""; drawFotos();
+});
+const abrirAcc = a => {
+  accAtual = a; $("#aErr").textContent = "";
+  const v = a || { nome:"", grupo: accs.length ? accs[accs.length - 1].grupo : "", medida:"", descricao:"", preco:null, status:"em_breve", fotos:[] };
+  $("#aTitulo").textContent = a ? "Editar acessório" : "Novo acessório";
+  $("#aGrupos").innerHTML = [...new Set(accs.map(x => x.grupo))].map(g => `<option value="${esc(g)}">`).join("");
+  $("#aNome").value = v.nome; $("#aGrupo").value = v.grupo; $("#aMedida").value = v.medida || ""; $("#aDesc").value = v.descricao || "";
+  $("#aPreco").value = v.preco ?? ""; $("#aStatus").value = v.status; accFotos = [...v.fotos]; drawFotos();
+  $("#aApagar").classList.toggle("hidden", !a);
+  dlgA.showModal();
+};
+$("#novoAcc").addEventListener("click", () => abrirAcc(null));
+$("#aCancelar").addEventListener("click", () => dlgA.close());
+$("#fAcc").addEventListener("submit", async e => {
+  e.preventDefault(); $("#aErr").textContent = "";
+  const pv = String($("#aPreco").value).trim(), preco = pv === "" ? null : Math.round(parseFloat(pv.replace(",", ".")) * 100) / 100;
+  if (preco !== null && !(preco >= 0)) { $("#aErr").textContent = "Preço inválido."; return; }
+  if ($("#aStatus").value === "a_venda" && preco === null) { $("#aErr").textContent = "Para ficar à venda, informe o preço."; return; }
+  const dados = { nome: $("#aNome").value.trim(), grupo: $("#aGrupo").value.trim(), medida: $("#aMedida").value.trim(),
+    descricao: $("#aDesc").value.trim(), preco, status: $("#aStatus").value };
+  $("#aSalvar").disabled = true;
+  try {
+    let id = accAtual && accAtual.id;
+    if (!id) { id = slug(dados.nome) || "acessorio"; while (accs.some(a => a.id === id)) id += "-2"; }
+    dados.fotos = [];
+    for (const f of accFotos) dados.fotos.push(typeof f === "string" ? f : await enviarFoto(f, "acc-" + id));
+    if (accAtual) {
+      const [r] = await api(`/rest/v1/acessorios?id=eq.${encodeURIComponent(id)}`, { method:"PATCH", body: JSON.stringify(dados) });
+      Object.assign(accAtual, r);
+    } else {
+      const [r] = await api("/rest/v1/acessorios", { method:"POST", body: JSON.stringify({ ...dados, id, ordem: accs.length + 1 }) });
+      accs.push(r);
+    }
+    drawAccs(); dlgA.close(); toast("Acessório salvo. Já está no site.");
+  } catch(er) { $("#aErr").textContent = er.message; }
+  $("#aSalvar").disabled = false;
+});
+$("#aApagar").addEventListener("click", async () => {
+  if (!accAtual || !confirm(`Apagar "${accAtual.nome}"? Para só tirar do site, use a situação "Oculto".`)) return;
+  try { await api(`/rest/v1/acessorios?id=eq.${encodeURIComponent(accAtual.id)}`, { method:"DELETE" }); accs = accs.filter(a => a !== accAtual); drawAccs(); dlgA.close(); toast("Acessório apagado"); }
+  catch(er) { $("#aErr").textContent = er.message; }
 });
 
 // ---------- início ----------
