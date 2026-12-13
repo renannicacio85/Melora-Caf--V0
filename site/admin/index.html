@@ -61,7 +61,7 @@ dialog form{padding:22px;display:grid;gap:14px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .foto{display:grid;grid-template-columns:160px 1fr;gap:14px;align-items:start}
-.foto .prev{width:160px;height:160px;border-radius:12px;overflow:hidden;background:var(--cream);border:1.5px solid var(--line)}
+.foto .prev{width:160px;height:176px;border-radius:12px;overflow:hidden;background:var(--cream);border:1.5px solid var(--line)}
 .foto .prev img{width:100%;height:100%;object-fit:cover}
 .check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--esp)}
 .check input{width:auto;margin:0}
@@ -129,6 +129,8 @@ dialog form{padding:22px;display:grid;gap:14px}
           <option value="50% 58%">Padrão do site</option>
           <option value="50% 80%">Mostrar mais a base</option>
         </select></label>
+        <label>Zoom da foto <span id="pZoomTxt">100%</span><input type="range" id="pZoom" min="0.5" max="2.5" step="0.05" value="1">
+          <div class="hint">Para a esquerda afasta, para a direita aproxima.</div></label>
       </div>
     </div>
     <div class="g2">
@@ -292,13 +294,14 @@ const abrir = p => {
   atual = p; novaFoto = null; $("#pErr").textContent = ""; $("#pFoto").value = "";
   $("#dTitulo").textContent = p ? "Editar produto" : "Novo produto";
   $("#pAba").innerHTML = `<option value="">(sem aba)</option>` + abas.map(a => `<option value="${esc(a.id)}">${esc(a.nome)}${a.ativo ? "" : " (oculta)"}</option>`).join("");
-  const v = p || { nome:"", nome_site:"", preco:"", aba_id: abas[0] && abas[0].id, peso:"", tag:"", notas:"", descricao:"", ativo:true, foto_pos:"50% 58%" };
+  const v = p || { nome:"", nome_site:"", preco:"", aba_id: abas[0] && abas[0].id, peso:"", tag:"", notas:"", descricao:"", ativo:true, foto_pos:"50% 58%", foto_zoom:1 };
   $("#pNomeSite").value = v.nome_site || v.nome || ""; $("#pNome").value = v.nome || ""; $("#pPreco").value = v.preco;
   $("#pAba").value = v.aba_id || ""; $("#pPeso").value = v.peso || ""; $("#pTag").value = v.tag || ""; $("#pNotas").value = v.notas || "";
   $("#pDesc").value = v.descricao || ""; $("#pAtivo").checked = !!v.ativo;
   if (![...$("#pPos").options].some(o => o.value === v.foto_pos)) $("#pPos").add(new Option("Personalizado (" + v.foto_pos + ")", v.foto_pos));
   $("#pPos").value = v.foto_pos || "50% 58%";
-  $("#pFotoPrev").src = fotoSrc(v.foto_url); $("#pFotoPrev").style.objectPosition = $("#pPos").value;
+  $("#pZoom").value = Number(v.foto_zoom) || 1;
+  $("#pFotoPrev").src = fotoSrc(v.foto_url); enquadrar();
   $("#pApagar").classList.toggle("hidden", !p);
   dlg.showModal();
 };
@@ -306,7 +309,9 @@ $("#novoProd").addEventListener("click", () => abrir(null));
 $("#pCancelar").addEventListener("click", () => dlg.close());
 $("#pNomeSite").addEventListener("input", () => { if (!atual && !$("#pNome").dataset.mexeu) $("#pNome").value = $("#pNomeSite").value.slice(0,60); });
 $("#pNome").addEventListener("input", () => $("#pNome").dataset.mexeu = 1);
-$("#pPos").addEventListener("change", () => $("#pFotoPrev").style.objectPosition = $("#pPos").value);
+const enquadrar = () => { const im = $("#pFotoPrev"), z = +$("#pZoom").value; im.style.objectPosition = im.style.transformOrigin = $("#pPos").value; im.style.transform = `scale(${z})`; $("#pZoomTxt").textContent = Math.round(z * 100) + "%"; };
+$("#pPos").addEventListener("change", enquadrar);
+$("#pZoom").addEventListener("input", enquadrar);
 $("#pFoto").addEventListener("change", async () => {
   const f = $("#pFoto").files[0]; if (!f) return;
   try { novaFoto = await reduzir(f); $("#pFotoPrev").src = URL.createObjectURL(novaFoto); }
@@ -334,7 +339,7 @@ $("#fProd").addEventListener("submit", async e => {
   if (!(preco >= 0)) { $("#pErr").textContent = "Preço inválido."; return; }
   const dados = { nome_site: $("#pNomeSite").value.trim(), nome: $("#pNome").value.trim() || $("#pNomeSite").value.trim(), preco,
     aba_id: $("#pAba").value || null, peso: $("#pPeso").value.trim(), tag: $("#pTag").value.trim(), notas: $("#pNotas").value.trim(),
-    descricao: $("#pDesc").value.trim(), ativo: $("#pAtivo").checked, foto_pos: $("#pPos").value };
+    descricao: $("#pDesc").value.trim(), ativo: $("#pAtivo").checked, foto_pos: $("#pPos").value, foto_zoom: +$("#pZoom").value };
   $("#pSalvar").disabled = true;
   try {
     if (atual) {

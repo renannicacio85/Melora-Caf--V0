@@ -81,9 +81,9 @@ nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);fl
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-pressed=true]{background:var(--honey);border-color:var(--hi)}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
 .prod{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.prod .ph{aspect-ratio:4/4.4;overflow:hidden;background:#3a2014}
-.prod .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 58%;transition:transform .5s}
-.prod:hover .ph img{transform:scale(1.04)}
+.prod .ph{aspect-ratio:4/4.4;overflow:hidden;background:#F3E8D0}
+.prod .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 58%;transform:scale(var(--z,1));transition:transform .5s}
+.prod:hover .ph img{transform:scale(calc(var(--z,1) * 1.04))}
 .prod .bd{padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
 .tag{align-self:flex-start;font-size:13px;font-weight:800;color:var(--hi);}
 .prod p{color:var(--soft);font-size:15px;margin:0;flex:1}
@@ -801,7 +801,7 @@ const grid = $("#grid");
 const render = f => {
   grid.innerHTML = P.filter(p => f==="todos" || p.cat===f).map(p => `
     <article class="prod">
-      <div class="ph"><img src="${p.img}" alt="${p.nome}" loading="lazy" style="object-position:${p.pos||"50% 58%"}"></div>
+      <div class="ph"><img src="${p.img}" alt="${p.nome}" loading="lazy" style="object-position:${p.pos||"50% 58%"};transform-origin:${p.pos||"50% 58%"};--z:${p.zoom||1}"></div>
       <div class="bd">
         <span class="tag">${p.tag}</span>
         <h3>${p.nome}</h3>
@@ -826,12 +826,12 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
   const h = { apikey: S.supabaseAnon, Authorization: "Bearer " + S.supabaseAnon };
   try {
     const [pr, ab] = await Promise.all([
-      fetch(`${S.supabaseUrl}/rest/v1/produtos?select=site_slug,nome,nome_site,preco,aba_id,peso,tag,descricao,notas,foto_url,foto_pos&ativo=eq.true&site_slug=not.is.null&order=ordem`, {headers:h}).then(r => r.ok ? r.json() : Promise.reject()),
+      fetch(`${S.supabaseUrl}/rest/v1/produtos?select=site_slug,nome,nome_site,preco,aba_id,peso,tag,descricao,notas,foto_url,foto_pos,foto_zoom&ativo=eq.true&site_slug=not.is.null&order=ordem`, {headers:h}).then(r => r.ok ? r.json() : Promise.reject()),
       fetch(`${S.supabaseUrl}/rest/v1/abas?select=id,nome&ativo=eq.true&order=ordem`, {headers:h}).then(r => r.ok ? r.json() : Promise.reject())
     ]);
     if (!pr.length) return;
     P = pr.map(p => ({id:p.site_slug, cat:p.aba_id||"", nome:esc(p.nome_site||p.nome), peso:esc(p.peso), preco:Number(p.preco),
-      img:esc(p.foto_url||"img/logo-icon.png"), pos:esc(p.foto_pos), tag:esc(p.tag), desc:esc(p.descricao), notas:esc(p.notas)}));
+      img:esc(p.foto_url||"img/logo-icon.png"), pos:esc(p.foto_pos), zoom:Number(p.foto_zoom)||1, tag:esc(p.tag), desc:esc(p.descricao), notas:esc(p.notas)}));
     const usadas = ab.filter(a => P.some(p => p.cat === a.id));
     document.querySelector(".tabs").innerHTML = `<button data-f="todos" aria-pressed="true">Todos</button>` +
       usadas.map(a => `<button data-f="${esc(a.id)}" aria-pressed="false">${esc(a.nome)}</button>`).join("");
