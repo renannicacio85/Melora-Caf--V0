@@ -159,6 +159,18 @@ dialog form{padding:22px;display:grid;gap:14px}
 <dialog id="dlgA">
   <form id="fAcc" method="dialog">
     <h2 id="aTitulo">Acessório</h2>
+    <div class="foto">
+      <div class="prev"><img id="aPrev" alt="" style="object-fit:contain"></div>
+      <div style="display:grid;gap:10px">
+        <label>Enquadramento das fotos<select id="aPos">
+          <option value="50% 20%">Mostrar mais o topo</option>
+          <option value="50% 50%">Centro</option>
+          <option value="50% 80%">Mostrar mais a base</option>
+        </select></label>
+        <label>Zoom das fotos <span id="aZoomTxt">100%</span><input type="range" id="aZoom" min="0.5" max="2.5" step="0.05" value="1">
+          <div class="hint">Para a esquerda afasta, para a direita aproxima. Vale para todas as fotos do item.</div></label>
+      </div>
+    </div>
     <label>Fotos<div class="fotos" id="aFotos"></div>
       <input type="file" id="aFoto" accept="image/jpeg,image/png,image/webp" multiple style="margin-top:8px">
       <div class="hint">A primeira foto é a capa. Com mais de uma, o site mostra uma galeria.</div></label>
@@ -431,6 +443,7 @@ $("#lAcc").addEventListener("click", async e => {
 const dlgA = $("#dlgA");
 let accAtual = null, accFotos = [];
 const drawFotos = () => {
+  const c = accFotos[0]; $("#aPrev").src = !c ? fotoSrc("") : typeof c === "string" ? fotoSrc(c) : URL.createObjectURL(c);
   $("#aFotos").innerHTML = accFotos.map((f, i) => `<figure><img src="${esc(typeof f === "string" ? fotoSrc(f) : URL.createObjectURL(f))}" alt=""><button type="button" data-rm="${i}" aria-label="Tirar foto">×</button></figure>`).join("") || '<span class="hint">Sem foto ainda.</span>';
 };
 $("#aFotos").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (b) { accFotos.splice(+b.dataset.rm, 1); drawFotos(); } });
@@ -440,14 +453,19 @@ $("#aFoto").addEventListener("change", async () => {
 });
 const abrirAcc = a => {
   accAtual = a; $("#aErr").textContent = "";
-  const v = a || { nome:"", grupo: accs.length ? accs[accs.length - 1].grupo : "", medida:"", descricao:"", preco:null, status:"em_breve", fotos:[] };
+  const v = a || { nome:"", grupo: accs.length ? accs[accs.length - 1].grupo : "", medida:"", descricao:"", preco:null, status:"em_breve", fotos:[], foto_pos:"50% 50%", foto_zoom:1 };
   $("#aTitulo").textContent = a ? "Editar acessório" : "Novo acessório";
   $("#aGrupos").innerHTML = [...new Set(accs.map(x => x.grupo))].map(g => `<option value="${esc(g)}">`).join("");
   $("#aNome").value = v.nome; $("#aGrupo").value = v.grupo; $("#aMedida").value = v.medida || ""; $("#aDesc").value = v.descricao || "";
   $("#aPreco").value = v.preco ?? ""; $("#aStatus").value = v.status; accFotos = [...v.fotos]; drawFotos();
+  if (![...$("#aPos").options].some(o => o.value === v.foto_pos)) $("#aPos").add(new Option("Personalizado (" + v.foto_pos + ")", v.foto_pos));
+  $("#aPos").value = v.foto_pos; $("#aZoom").value = Number(v.foto_zoom) || 1; enqAcc();
   $("#aApagar").classList.toggle("hidden", !a);
   dlgA.showModal();
 };
+const enqAcc = () => { const im = $("#aPrev"), z = +$("#aZoom").value; im.style.objectPosition = im.style.transformOrigin = $("#aPos").value; im.style.transform = `scale(${z})`; $("#aZoomTxt").textContent = Math.round(z * 100) + "%"; };
+$("#aPos").addEventListener("change", enqAcc);
+$("#aZoom").addEventListener("input", enqAcc);
 $("#novoAcc").addEventListener("click", () => abrirAcc(null));
 $("#aCancelar").addEventListener("click", () => dlgA.close());
 $("#fAcc").addEventListener("submit", async e => {
@@ -456,7 +474,7 @@ $("#fAcc").addEventListener("submit", async e => {
   if (preco !== null && !(preco >= 0)) { $("#aErr").textContent = "Preço inválido."; return; }
   if ($("#aStatus").value === "a_venda" && preco === null) { $("#aErr").textContent = "Para ficar à venda, informe o preço."; return; }
   const dados = { nome: $("#aNome").value.trim(), grupo: $("#aGrupo").value.trim(), medida: $("#aMedida").value.trim(),
-    descricao: $("#aDesc").value.trim(), preco, status: $("#aStatus").value };
+    descricao: $("#aDesc").value.trim(), preco, status: $("#aStatus").value, foto_pos: $("#aPos").value, foto_zoom: +$("#aZoom").value };
   $("#aSalvar").disabled = true;
   try {
     let id = accAtual && accAtual.id;

@@ -375,7 +375,7 @@ footer{background:var(--alt);color:var(--soft);border-top:1px solid var(--line)}
 .soon{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px;background:var(--esp);color:var(--cream)}
 .acccat{font-size:24px;margin:34px 0 16px}
 .prod .ph.acc{background:var(--cream);display:grid;place-items:center}.prod .ph.acc img{object-fit:contain;object-position:50% 50%}
-.gal{position:relative}.gs{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}.gs::-webkit-scrollbar{display:none}.gs img{flex:none;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
+.gal{position:relative}.gs{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}.gs::-webkit-scrollbar{display:none}.gs .sl{flex:none;width:100%;height:100%;overflow:hidden;scroll-snap-align:center}.gs img{width:100%;height:100%;object-fit:contain}
 .gd{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}.gd i{width:8px;height:8px;border-radius:50%;background:rgba(43,27,20,.25)}.gd i.on{background:#2B1B14}
 .gp,.gn{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#2B1B14;font:700 22px/1 Montserrat,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}.gp{left:8px}.gn{right:8px}@media(hover:none){.gp,.gn{display:none}}
 a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}.prod .price.sm{font-size:16px}
@@ -1012,16 +1012,17 @@ $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipb
   const zap = t => `https://wa.me/${WHATS}?text=${encodeURIComponent(t)}`;
   try {
     const h = { apikey: S.supabaseAnon, Authorization: "Bearer " + S.supabaseAnon };
-    const r = await fetch(`${S.supabaseUrl}/rest/v1/acessorios?select=nome,grupo,medida,descricao,preco,status,fotos&order=ordem`, {headers:h});
+    const r = await fetch(`${S.supabaseUrl}/rest/v1/acessorios?select=nome,grupo,medida,descricao,preco,status,fotos,foto_pos,foto_zoom&order=ordem`, {headers:h});
     if (!r.ok) throw 0;
     const L = await r.json();
     if (!L.length) { box.innerHTML = '<p class="lead">Novidades chegando. Volte logo!</p>'; return; }
     const grupos = [...new Set(L.map(a => a.grupo))];
     box.innerHTML = grupos.map(g => `<h3 class="acccat">${esc(g)}</h3><div class="grid">` + L.filter(a => a.grupo === g).map(a => {
+      const st = `style="object-position:${esc(a.foto_pos)};transform-origin:${esc(a.foto_pos)};--z:${Number(a.foto_zoom)||1}"`;
       const venda = a.status === "a_venda", fs = a.fotos.length ? a.fotos : ["img/logo-icon.png"], nm = esc(a.nome);
       const ph = fs.length > 1
-        ? `<div class="ph acc gal"><div class="gs" tabindex="0" aria-label="Fotos: ${nm}">${fs.map((f,i) => `<img src="${esc(f)}" alt="${nm}, foto ${i+1} de ${fs.length}" loading="lazy">`).join("")}</div><button class="gp" type="button" aria-label="Foto anterior">‹</button><button class="gn" type="button" aria-label="Próxima foto">›</button><div class="gd" aria-hidden="true">${fs.map((f,i) => `<i class="${i?"":"on"}"></i>`).join("")}</div></div>`
-        : `<div class="ph acc"><img src="${esc(fs[0])}" alt="${nm}" loading="lazy"></div>`;
+        ? `<div class="ph acc gal"><div class="gs" tabindex="0" aria-label="Fotos: ${nm}">${fs.map((f,i) => `<span class="sl"><img src="${esc(f)}" alt="${nm}, foto ${i+1} de ${fs.length}" loading="lazy" ${st}></span>`).join("")}</div><button class="gp" type="button" aria-label="Foto anterior">‹</button><button class="gn" type="button" aria-label="Próxima foto">›</button><div class="gd" aria-hidden="true">${fs.map((f,i) => `<i class="${i?"":"on"}"></i>`).join("")}</div></div>`
+        : `<div class="ph acc"><img src="${esc(fs[0])}" alt="${nm}" loading="lazy" ${st}></div>`;
       const txt = venda ? `Olá! Quero comprar: ${a.nome}${a.medida ? ` (${a.medida})` : ""} · ${brl(Number(a.preco))}.` : `Olá! Quero ser avisado(a) quando chegar: ${a.nome}${a.medida ? ` (${a.medida})` : ""}.`;
       return `<article class="prod">${ph}<div class="bd"><span class="tag">${venda ? "À venda" : "Em breve"}</span><h3>${nm}</h3><p>${esc(a.descricao)}</p>
         <div class="buy"><span class="price${venda ? "" : " sm"}"><small>${esc(a.medida)}</small>${venda ? brl(Number(a.preco)) : "Preço em breve"}</span><a class="add" href="${esc(zap(txt))}" target="_blank" rel="noopener">${venda ? "Quero este" : "Avise-me"}</a></div></div></article>`;
