@@ -72,6 +72,25 @@ dialog form{padding:22px;display:grid;gap:14px}
 .hint{font-size:12px;color:var(--soft);font-weight:400;margin-top:4px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--esp);color:var(--cream);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:20}
 #toast.show{opacity:1}
+/* fidelidade */
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.card h3{font-size:19px;margin-bottom:10px}
+.fidtop{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font:700 26px "Playfair Display",Georgia,serif}
+.stat small{color:var(--soft);font-size:12px;font-weight:700}
+.nfc{display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:start}
+.nfc .qr{width:140px;height:140px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:6px}
+.nfc .qr svg{width:100%;height:100%}
+.nfc input{font-size:12px}
+.acts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cuprow{grid-template-columns:120px 1fr auto}
+.cuprow code{font:800 15px Montserrat,monospace;letter-spacing:.08em}
+.pill.ativo{background:#eef0e6;color:var(--olive)}.pill.usado{background:var(--cream);color:var(--hi)}.pill.cancelado,.pill.expirado,.pill.vencido{background:#efe7e2;color:#7a3b1d}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.filtros select,.filtros input{width:auto;margin:0}
+@media(max-width:860px){.fidtop{grid-template-columns:1fr}}
+@media(max-width:600px){.nfc{grid-template-columns:1fr}.cuprow{grid-template-columns:1fr}}
 @media(max-width:600px){.g2,.g3,.foto{grid-template-columns:1fr}.row{grid-template-columns:52px 1fr}.row img{width:52px;height:52px}.row .acts{grid-column:1/-1;justify-content:flex-start}}
 </style>
 </head>
@@ -99,6 +118,7 @@ dialog form{padding:22px;display:grid;gap:14px}
     <button data-s="produtos" aria-pressed="true">Produtos</button>
     <button data-s="acess" aria-pressed="false">Acessórios</button>
     <button data-s="abas" aria-pressed="false">Abas da loja</button>
+    <button data-s="fid" aria-pressed="false">Fidelidade</button>
   </nav>
   <main>
     <div id="sProdutos">
@@ -112,6 +132,55 @@ dialog form{padding:22px;display:grid;gap:14px}
     <div id="sAbas" class="hidden">
       <div class="bar"><p>As abas filtram a vitrine do site ("Todos" é automática). Aba sem produto ativo não aparece.</p><button class="btn" id="novaAba">+ Nova aba</button></div>
       <div class="list" id="lAbas"></div>
+    </div>
+    <div id="sFid" class="hidden">
+      <div class="bar"><p>Cliente aproxima o celular da tag NFC, informa nome e WhatsApp e recebe um cupom individual. O cupom só vale no site, uma vez, com o mesmo WhatsApp. O desconto é calculado no banco.</p></div>
+      <div class="stats" id="fStats"></div>
+      <div class="fidtop">
+        <form class="card" id="fFid">
+          <h3>Regras e textos da página</h3>
+          <label class="check" style="margin-bottom:12px"><input type="checkbox" id="fAtivo"> Promoção ativa (desmarcado: a página avisa que está pausada e não gera cupons)</label>
+          <div class="g3">
+            <label>Desconto (%)<input id="fPct" type="number" min="1" max="50" step="0.5" required></label>
+            <label>Compra mínima (R$)<input id="fMin" type="number" min="0" step="0.01" required></label>
+            <label>Validade (dias)<input id="fVal" type="number" min="1" max="365" required></label>
+          </div>
+          <div class="g2" style="margin-top:12px">
+            <label>Novo cupom para o mesmo WhatsApp após (dias)<input id="fCar" type="number" min="0" max="365" required><div class="hint">Conta a partir do cupom anterior. 0 = assim que o anterior for usado ou vencer.</div></label>
+            <label>Máximo de cupons por dia<input id="fLim" type="number" min="1" max="1000" required><div class="hint">Trava de segurança se o link vazar.</div></label>
+          </div>
+          <label style="margin-top:12px">Título da página<input id="fTit" maxlength="80" required></label>
+          <label style="margin-top:12px">Texto da página<textarea id="fTxt" maxlength="300" required></textarea></label>
+          <div class="hint">Mudanças valem para os próximos cupons. Cupons já gerados mantêm a regra de quando foram criados.</div>
+          <div class="err" id="fErr"></div>
+          <div class="foot"><span></span><button class="btn" id="fSalvar">Salvar regras</button></div>
+        </form>
+        <div class="card">
+          <h3>Link da tag NFC</h3>
+          <div class="nfc">
+            <div class="qr" id="fQr" aria-label="QR Code do link"></div>
+            <div>
+              <label>Grave este link na tag<input id="fLink" readonly></label>
+              <div class="acts2">
+                <button type="button" class="btn sm" id="fCopiar">Copiar link</button>
+                <a class="btn ghost sm" id="fAbrir" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Testar</a>
+              </div>
+              <div class="hint" style="margin-top:10px">Use um app como NFC Tools: Escrever → Adicionar registro → URL → cole o link. Depois, bloqueie a tag contra regravação. O QR serve para testar ou imprimir no balcão.</div>
+            </div>
+          </div>
+          <div class="hint" style="margin-top:14px"><b>Link vazou ou foi parar na internet?</b> Troque o link: o antigo para de gerar cupons na hora e você regrava as tags.</div>
+          <button type="button" class="btn danger sm" id="fTrocar" style="margin-top:8px">Trocar link (invalida o atual)</button>
+        </div>
+      </div>
+      <div class="bar">
+        <h3 class="grp" style="margin:0">Cupons gerados</h3>
+        <div class="filtros">
+          <select id="fFiltro" aria-label="Filtrar cupons"><option value="">Todos</option><option value="ativo">Ativos</option><option value="usado">Usados</option><option value="vencido">Vencidos</option><option value="cancelado">Cancelados</option></select>
+          <input id="fBusca" type="search" placeholder="Buscar nome, WhatsApp ou código" aria-label="Buscar cupom">
+        </div>
+      </div>
+      <p class="hint" style="margin:-6px 0 12px">Na hora de confirmar o pedido no WhatsApp, confira se o número da conversa é o mesmo do cupom.</p>
+      <div class="list" id="lCup"></div>
     </div>
   </main>
 </section>
@@ -196,6 +265,7 @@ dialog form{padding:22px;display:grid;gap:14px}
 <div id="toast" role="status"></div>
 
 <script src="../config.js"></script>
+<script src="../js/qrcode.js"></script>
 <script>
 {
 const S = window.MELORA, URL0 = S.supabaseUrl, ANON = S.supabaseAnon, KEY = "melora-painel";
@@ -266,6 +336,8 @@ document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("cl
   $("#sProdutos").classList.toggle("hidden", b.dataset.s !== "produtos");
   $("#sAbas").classList.toggle("hidden", b.dataset.s !== "abas");
   $("#sAcess").classList.toggle("hidden", b.dataset.s !== "acess");
+  $("#sFid").classList.toggle("hidden", b.dataset.s !== "fid");
+  if (b.dataset.s === "fid") carregarFid().catch(er => toast(er.message));
 }));
 
 // ---------- produtos ----------
@@ -510,6 +582,102 @@ $("#aApagar").addEventListener("click", async () => {
   if (!accAtual || !confirm(`Apagar "${accAtual.nome}"? Para só tirar do site, use a situação "Oculto".`)) return;
   try { await api(`/rest/v1/acessorios?id=eq.${encodeURIComponent(accAtual.id)}`, { method:"DELETE" }); accs = accs.filter(a => a !== accAtual); drawAccs(); dlgA.close(); toast("Acessório apagado"); }
   catch(er) { $("#aErr").textContent = er.message; }
+});
+
+// ---------- fidelidade ----------
+let fcfg = null, cups = [], fvendas = [];
+const dataBR = d => d ? new Date(d).toLocaleDateString("pt-BR", { day:"2-digit", month:"2-digit", year:"2-digit", timeZone:"America/Recife" }) : "";
+const telBR = d => !d ? "" : d.length === 11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+const situacao = c => c.status === "ativo" && new Date(c.expira_em) <= new Date() ? "vencido" : c.status === "expirado" ? "vencido" : c.status;
+const linkNfc = () => new URL(`../fidelidade/?t=${fcfg.token}`, location.href).href;
+const carregarFid = async () => {
+  const [cfg, cs, vs] = await Promise.all([
+    api("/rest/v1/fidelidade_config?select=*&id=eq.1"),
+    api("/rest/v1/cupons_fidelidade?select=*,pedido:pedidos!cupons_fidelidade_pedido_id_fkey(codigo,status)&order=criado_em.desc&limit=1000"),
+    api("/rest/v1/pedidos?select=total,desconto,frete,status&cupom_id=not.is.null&status=neq.cancelado")
+  ]);
+  fcfg = cfg[0]; cups = cs; fvendas = vs;
+  drawFidCfg(); drawFidStats(); drawCups();
+};
+const drawFidCfg = () => {
+  if (!fcfg) return;
+  $("#fAtivo").checked = fcfg.ativo; $("#fPct").value = Number(fcfg.desconto_pct); $("#fMin").value = Number(fcfg.minimo);
+  $("#fVal").value = fcfg.validade_dias; $("#fCar").value = fcfg.carencia_dias; $("#fLim").value = fcfg.limite_dia;
+  $("#fTit").value = fcfg.titulo; $("#fTxt").value = fcfg.texto;
+  const l = linkNfc(); $("#fLink").value = l; $("#fAbrir").href = l;
+  try { const q = qrcode(0, "M"); q.addData(l); q.make(); $("#fQr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+  catch(e) { $("#fQr").textContent = ""; }
+};
+const drawFidStats = () => {
+  const d30 = Date.now() - 30 * 864e5;
+  const n = s => cups.filter(c => situacao(c) === s).length;
+  const usados = n("usado"), total = cups.length;
+  const vendido = fvendas.reduce((s, p) => s + Number(p.total) - Number(p.desconto), 0);
+  const desc = fvendas.reduce((s, p) => s + Number(p.desconto), 0);
+  $("#fStats").innerHTML = [
+    [cups.filter(c => new Date(c.criado_em) > d30).length, "cupons nos últimos 30 dias"],
+    [n("ativo"), "ativos agora"],
+    [usados, `usados (${total ? Math.round(usados / total * 100) : 0}% de uso)`],
+    [brl(vendido), "vendido com cupom (já com desconto)"],
+    [brl(desc), "desconto concedido"]
+  ].map(([v, t]) => `<div class="stat"><b>${v}</b><small>${t}</small></div>`).join("");
+};
+const drawCups = () => {
+  const f = $("#fFiltro").value, b = $("#fBusca").value.trim().toLowerCase(), bd = b.replace(/\D/g, "");
+  const lista = cups.filter(c => (!f || situacao(c) === f) && (!b || c.nome.toLowerCase().includes(b) || c.codigo.toLowerCase().includes(b) || (bd && c.tel.includes(bd))));
+  $("#lCup").innerHTML = lista.map(c => {
+    const st = situacao(c), i = cups.indexOf(c);
+    return `<div class="row cuprow ${st === "ativo" || st === "usado" ? "" : "off"}">
+      <div><code>${esc(c.codigo)}</code><br><span class="pill ${st}" style="margin:4px 0 0">${st}</span></div>
+      <div><b>${esc(c.nome)}</b><small><a href="https://wa.me/55${esc(c.tel)}" target="_blank" rel="noopener" style="color:var(--hi)">${telBR(c.tel)}</a> · ${Number(c.desconto_pct)}% a partir de ${brl(c.minimo)}</small><br>
+        <small>Gerado ${dataBR(c.criado_em)} · vale até ${dataBR(c.expira_em)}${c.usado_em ? ` · usado ${dataBR(c.usado_em)}` : ""}${c.pedido ? ` no pedido <b>${esc(c.pedido.codigo)}</b>` : ""}</small></div>
+      <div class="acts">${st === "ativo" ? `<button class="btn danger sm" data-cc="${i}">Cancelar</button>` : ""}${st === "cancelado" || st === "vencido" ? `<button class="btn ghost sm" data-cr="${i}">Reativar</button>` : ""}</div>
+    </div>`;
+  }).join("") || "<p>Nenhum cupom por aqui ainda.</p>";
+};
+$("#fFiltro").addEventListener("change", drawCups);
+$("#fBusca").addEventListener("input", drawCups);
+$("#lCup").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const c = cups[b.dataset.cc ?? b.dataset.cr]; if (!c) return;
+  try {
+    if (b.dataset.cc) {
+      if (!confirm(`Cancelar o cupom ${c.codigo} de ${c.nome}? Ele deixa de valer no site.`)) return;
+      const [r] = await api(`/rest/v1/cupons_fidelidade?id=eq.${c.id}`, { method:"PATCH", body: JSON.stringify({ status: "cancelado" }) });
+      Object.assign(c, r); toast("Cupom cancelado");
+    } else {
+      const venceu = new Date(c.expira_em) <= new Date();
+      if (!confirm(`Reativar o cupom ${c.codigo}?${venceu ? ` Ele ganha mais ${fcfg.validade_dias} dias de validade.` : ""}`)) return;
+      const dados = { status: "ativo" };
+      if (venceu) dados.expira_em = new Date(Date.now() + fcfg.validade_dias * 864e5).toISOString();
+      const [r] = await api(`/rest/v1/cupons_fidelidade?id=eq.${c.id}`, { method:"PATCH", body: JSON.stringify(dados) });
+      Object.assign(c, r); toast("Cupom reativado");
+    }
+    drawFidStats(); drawCups();
+  } catch(er) { toast(er.code === "23505" ? "Este WhatsApp já tem outro cupom ativo." : er.message); }
+});
+$("#fFid").addEventListener("submit", async e => {
+  e.preventDefault(); $("#fErr").textContent = "";
+  const dados = { ativo: $("#fAtivo").checked, desconto_pct: Number($("#fPct").value), minimo: Number($("#fMin").value),
+    validade_dias: parseInt($("#fVal").value, 10), carencia_dias: parseInt($("#fCar").value, 10), limite_dia: parseInt($("#fLim").value, 10),
+    titulo: $("#fTit").value.trim(), texto: $("#fTxt").value.trim(), atualizado_em: new Date().toISOString() };
+  if (!(dados.desconto_pct > 0 && dados.desconto_pct <= 50)) return $("#fErr").textContent = "Desconto entre 1% e 50%.";
+  if (!(dados.minimo >= 0) || !(dados.validade_dias >= 1) || !(dados.carencia_dias >= 0) || !(dados.limite_dia >= 1)) return $("#fErr").textContent = "Confira os números.";
+  if (!dados.titulo || !dados.texto) return $("#fErr").textContent = "Preencha título e texto.";
+  $("#fSalvar").disabled = true;
+  try { const [r] = await api("/rest/v1/fidelidade_config?id=eq.1", { method:"PATCH", body: JSON.stringify(dados) }); fcfg = r; drawFidCfg(); toast("Regras salvas. Já valem na página."); }
+  catch(er) { $("#fErr").textContent = er.message; }
+  $("#fSalvar").disabled = false;
+});
+$("#fCopiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#fLink").value); toast("Link copiado"); } catch(e) { $("#fLink").select(); toast("Link selecionado: copie"); }
+});
+$("#fTrocar").addEventListener("click", async () => {
+  if (!confirm("Trocar o link? As tags gravadas com o link atual param de gerar cupons na hora e precisam ser regravadas. Cupons já gerados continuam valendo.")) return;
+  const b = new Uint8Array(8); crypto.getRandomValues(b);
+  const token = [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+  try { const [r] = await api("/rest/v1/fidelidade_config?id=eq.1", { method:"PATCH", body: JSON.stringify({ token, atualizado_em: new Date().toISOString() }) }); fcfg = r; drawFidCfg(); toast("Link trocado. Regrave as tags."); }
+  catch(er) { toast(er.message); }
 });
 
 // ---------- início ----------

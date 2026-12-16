@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Melora Café · Seu cupom de fidelidade</title>
+<link rel="icon" href="../img/logo-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--esp:#2B1B14;--honey:#C88A2B;--hi:#8F5E16;--cream:#F3E8D0;--bg:#FBF7EF;--olive:#5C6540;--line:#e5d4b4;--soft:#6b4a36}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--esp);font:16px/1.55 Montserrat,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+h1,h2{font-family:"Playfair Display",Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+header{background:var(--cream);border-bottom:1px solid var(--line);padding:12px 18px;display:flex;justify-content:center}
+header img{height:46px;width:auto}
+.hero{background:var(--esp) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v33L28 65 0 49V16zM28 65v32' fill='none' stroke='%23C88A2B' stroke-opacity='.3' stroke-width='1.2'/%3E%3C/svg%3E") right -20px top -10px/112px auto;color:var(--cream);padding:34px 20px 70px;text-align:center}
+.hero .off{display:inline-block;font:800 64px/1 "Playfair Display",serif;color:var(--honey)}
+.hero .off small{font:800 18px Montserrat,sans-serif;letter-spacing:.06em;display:block;color:#e6d3b8;margin-top:6px}
+.hero h1{font-size:clamp(26px,7vw,36px);color:#fff;margin-top:18px}
+.hero p{color:#e6d3b8;max-width:40ch;margin:12px auto 0}
+main{width:min(460px,100%);margin:-46px auto 0;padding:0 16px 40px;flex:1}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 10px 30px rgba(43,27,20,.08)}
+label{display:block;font-size:14px;font-weight:700;color:var(--soft);margin-bottom:14px}
+input{display:block;width:100%;margin-top:6px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:inherit}
+input:focus{outline:2px solid var(--honey);border-color:var(--honey)}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--soft)}
+.check input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--esp)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 20px;border-radius:999px;border:0;background:var(--esp);color:var(--cream);font:800 16px Montserrat,sans-serif;cursor:pointer;text-decoration:none;margin-top:10px}
+.btn.honey{background:var(--honey);color:#fff}
+.btn.ghost{background:transparent;color:var(--esp);box-shadow:inset 0 0 0 2px var(--esp)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+.err{color:#7a3b1d;font-weight:700;font-size:14px;min-height:1.2em;margin:4px 0 0}
+.fine{font-size:13px;color:var(--soft);margin:12px 0 0}
+.code{margin:6px 0 4px;padding:18px 10px;border:2px dashed var(--honey);border-radius:16px;background:var(--cream);text-align:center;font:800 clamp(30px,10vw,40px)/1 Montserrat,monospace;letter-spacing:.12em;color:var(--esp);user-select:all}
+.rules{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.rules li{display:flex;gap:10px;font-size:14px}
+.rules li::before{content:"";flex:none;width:10px;height:11px;margin-top:5px;background:var(--honey);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.ok{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--olive);background:#eef0e6;border-radius:999px;padding:4px 10px}
+h2{font-size:24px;margin:10px 0 6px}
+.center{text-align:center}
+footer{text-align:center;font-size:13px;color:var(--soft);padding:20px 16px 28px}
+footer a{color:var(--hi);font-weight:700}
+.sig{font:italic 700 17px "Playfair Display",serif;color:var(--hi);margin:6px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="../"><img src="../img/logo-d.png" alt="Melora Café"></a></header>
+
+<section class="hero">
+  <span class="off" id="hOff">10%<small>DE DESCONTO</small></span>
+  <h1 id="hTitulo">Que bom ter você por aqui!</h1>
+  <p id="hTexto">Você ganhou um desconto na sua próxima compra no site.</p>
+</section>
+
+<main>
+  <!-- carregando -->
+  <div class="card center" id="vLoad"><p>Preparando o seu cupom…</p></div>
+
+  <!-- link inválido / campanha pausada -->
+  <div class="card center" id="vErro" hidden>
+    <h2 id="eTitulo">Este link não está ativo</h2>
+    <p id="eTexto" class="fine" style="font-size:15px">Aproxime o celular da tag Melora de novo ou fale com a gente no WhatsApp.</p>
+    <a class="btn" href="https://wa.me/558194776613" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    <a class="btn ghost" href="../#loja">Ver os cafés</a>
+  </div>
+
+  <!-- formulário -->
+  <form class="card" id="vForm" hidden novalidate>
+    <label>Seu nome<input id="fNome" autocomplete="name" maxlength="80" required></label>
+    <label>Seu WhatsApp (com DDD)<input id="fTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(81) 99999-9999" maxlength="20" required></label>
+    <label class="check"><input type="checkbox" id="fAceite"> <span>Entendi que o cupom é pessoal, vale só para pedidos feitos com este WhatsApp, e aceito que a Melora guarde meu nome e número para esta promoção.</span></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <button class="btn honey" id="fBtn">Gerar meu cupom</button>
+    <ul class="rules" id="fRegras"></ul>
+  </form>
+
+  <!-- cupom -->
+  <div class="card" id="vCupom" hidden>
+    <div class="center"><span class="ok" id="cSelo">Cupom gerado</span></div>
+    <h2 class="center" id="cOla">Seu cupom</h2>
+    <div class="code" id="cCod" aria-label="Código do cupom"></div>
+    <p class="fine center" id="cVal"></p>
+    <ul class="rules" id="cRegras"></ul>
+    <a class="btn honey" href="../#loja" id="cUsar">Usar agora no site</a>
+    <button class="btn ghost" type="button" id="cCopiar">Copiar código</button>
+    <button class="btn ghost" type="button" id="cWa">Guardar no meu WhatsApp</button>
+    <p class="fine center">Na sacola do site, toque em <b>Tenho cupom de fidelidade</b> e informe o código e o mesmo WhatsApp.</p>
+    <p class="fine center" id="cOutro" hidden><a href="#" style="color:var(--hi);font-weight:700">Não é o seu WhatsApp? Gerar para outro número</a></p>
+  </div>
+</main>
+
+<footer>
+  <p class="sig">O sabor que adoça o momento.</p>
+  <p>Dúvidas? <a href="https://wa.me/558194776613" target="_blank" rel="noopener">(81) 99477-6613</a></p>
+</footer>
+
+<script src="../config.js"></script>
+<script>
+{
+const S = window.MELORA || {}, $ = s => document.querySelector(s), KEY = "melora-cupom";
+const brl = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const pct = v => Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
+const data = d => new Date(d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Recife" });
+const digits = t => String(t || "").replace(/\D/g, "");
+const telOk = t => { let d = digits(t); if ((d.length === 12 || d.length === 13) && d.startsWith("55")) d = d.slice(2); return (d.length === 10 || d.length === 11) && d[0] !== "0" ? d : null; };
+const fmtTel = d => d.length === 11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+const show = id => ["vLoad","vErro","vForm","vCupom"].forEach(v => $("#" + v).hidden = v !== id);
+const rpc = async (fn, body) => {
+  const r = await fetch(`${S.supabaseUrl}/rest/v1/rpc/${fn}`, { method: "POST",
+    headers: { apikey: S.supabaseAnon, Authorization: "Bearer " + S.supabaseAnon, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error("rede");
+  return r.json();
+};
+const regras = (c, el) => {
+  $(el).innerHTML = [`${pct(c.desconto_pct)} de desconto nos produtos`, `Para compras a partir de ${brl(c.minimo)}`,
+    c.expira_em ? `Válido até ${data(c.expira_em)}` : `Válido por ${c.validade_dias} dias`, "Uso único, no site, com o seu WhatsApp"]
+    .map(t => `<li>${t}</li>`).join("");
+};
+const hero = c => {
+  $("#hOff").firstChild.textContent = pct(c.desconto_pct);
+  if (c.titulo) $("#hTitulo").textContent = c.titulo;
+  if (c.texto) $("#hTexto").textContent = c.texto;
+};
+const salvo = () => { try { const c = JSON.parse(localStorage.getItem(KEY) || "null"); return c && new Date(c.expira_em) > new Date() ? c : null; } catch(e) { return null; } };
+const mostrarCupom = (c, novo) => {
+  hero(c);
+  $("#cSelo").textContent = novo === false ? "Você já tem um cupom ativo" : "Cupom gerado";
+  $("#cOla").textContent = c.nome ? `${c.nome.split(" ")[0]}, este é o seu cupom` : "Seu cupom";
+  $("#cCod").textContent = c.codigo;
+  $("#cVal").textContent = `Vale para o WhatsApp ${fmtTel(c.tel)} até ${data(c.expira_em)}.`;
+  regras(c, "#cRegras");
+  $("#cOutro").hidden = !tokenOk;
+  show("vCupom");
+};
+let tokenOk = false;
+const erro = (t, x) => { $("#eTitulo").textContent = t; $("#eTexto").textContent = x; show("vErro"); };
+
+// O token fica só nesta aba: sai da barra de endereço para o link não ser compartilhado por engano.
+const q = new URLSearchParams(location.search);
+let token = q.get("t") || sessionStorage.getItem("melora-fid-t") || "";
+if (q.get("t")) { sessionStorage.setItem("melora-fid-t", token); history.replaceState(null, "", location.pathname); }
+
+(async () => {
+  const meu = salvo();
+  if (!token) { if (meu) return mostrarCupom(meu); return erro("Aproxime o celular da tag", "Este cupom é liberado quando você aproxima o celular da tag Melora."); }
+  if (!S.supabaseUrl) return erro("Sem conexão", "Tente de novo em instantes.");
+  let info;
+  try { info = await rpc("fidelidade_info", { p_token: token }); }
+  catch(e) { return erro("Sem conexão", "Não conseguimos falar com o nosso sistema. Verifique a internet e tente de novo."); }
+  if (!info.ok) {
+    if (meu) return mostrarCupom(meu);
+    return info.motivo === "pausado"
+      ? erro("Promoção pausada", "A promoção de fidelidade está pausada no momento. Fale com a gente no WhatsApp.")
+      : erro("Este link não está ativo", "Aproxime o celular da tag Melora de novo ou fale com a gente no WhatsApp.");
+  }
+  tokenOk = true; hero(info); regras(info, "#fRegras");
+  if (meu) return mostrarCupom(meu);
+  show("vForm");
+})();
+
+$("#fTel").addEventListener("input", e => { const d = digits(e.target.value).slice(0, 11); if (d.length >= 10) e.target.value = fmtTel(d); });
+$("#vForm").addEventListener("submit", async e => {
+  e.preventDefault(); $("#fErr").textContent = "";
+  const nome = $("#fNome").value.trim(), tel = telOk($("#fTel").value);
+  if (nome.length < 2) { $("#fNome").focus(); return $("#fErr").textContent = "Informe seu nome."; }
+  if (!tel) { $("#fTel").focus(); return $("#fErr").textContent = "Informe um WhatsApp válido, com DDD."; }
+  if (!$("#fAceite").checked) return $("#fErr").textContent = "Marque a caixa de confirmação para continuar.";
+  const b = $("#fBtn"); b.disabled = true; b.textContent = "Gerando…";
+  try {
+    const r = await rpc("gerar_cupom_fidelidade", { p_token: token, p_nome: nome, p_tel: tel });
+    if (r.ok) {
+      const c = { codigo: r.codigo, expira_em: r.expira_em, desconto_pct: r.desconto_pct, minimo: r.minimo, tel, nome };
+      try { localStorage.setItem(KEY, JSON.stringify(c)); } catch(er) {}
+      mostrarCupom(c, r.novo);
+    } else {
+      $("#fErr").textContent = ({
+        carencia: `Este WhatsApp já recebeu um cupom recentemente. Um novo fica disponível em ${r.liberado_em ? data(r.liberado_em) : "breve"}.`,
+        limite_ip: "Muitos cupons gerados neste aparelho hoje. Tente amanhã.",
+        limite_dia: "Os cupons de hoje acabaram. Volte amanhã!",
+        pausado: "A promoção está pausada no momento.",
+        link_invalido: "Este link não está mais ativo. Aproxime o celular da tag de novo.",
+        tel: "Informe um WhatsApp válido, com DDD.", nome: "Informe seu nome."
+      })[r.motivo] || "Não foi possível gerar o cupom.";
+    }
+  } catch(er) { $("#fErr").textContent = "Sem conexão. Tente de novo."; }
+  b.disabled = false; b.textContent = "Gerar meu cupom";
+});
+
+$("#cOutro").addEventListener("click", e => { e.preventDefault(); try { localStorage.removeItem(KEY); } catch(er) {} $("#fNome").value = ""; $("#fTel").value = ""; $("#fAceite").checked = false; show("vForm"); });
+$("#cCopiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#cCod").textContent); $("#cCopiar").textContent = "Código copiado ✓"; }
+  catch(e) { getSelection().selectAllChildren($("#cCod")); $("#cCopiar").textContent = "Código selecionado: copie"; }
+});
+$("#cWa").addEventListener("click", () => {
+  const c = salvo(); if (!c) return;
+  const txt = `Meu cupom Melora Café: ${c.codigo}\n${pct(c.desconto_pct)} de desconto em compras a partir de ${brl(c.minimo)}, válido até ${data(c.expira_em)}.\nUsar com o WhatsApp ${fmtTel(c.tel)} no site: ${new URL("../", location.href).href}`;
+  location.href = `https://wa.me/55${c.tel}?text=${encodeURIComponent(txt)}`;
+});
+}
+</script>
+</body>
+</html>

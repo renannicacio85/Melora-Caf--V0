@@ -314,6 +314,8 @@ footer nav{all:unset;display:flex;flex-wrap:wrap;gap:6px 18px}footer nav a{color
 .checkout label{font-size:14px;font-weight:700;display:grid;gap:4px}
 .checkout input,.checkout select,.checkout textarea{font:16px Montserrat,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cupom{border:1.5px dashed var(--honey);border-radius:12px;padding:10px 12px;background:var(--bg)}.cupom summary{font-size:15px;color:var(--hi)}.cupom[open]{display:grid;gap:10px}.cupom .btn{min-height:42px;font-size:15px}
+.cupom #cupcod{text-transform:uppercase;letter-spacing:.08em;font-weight:700}.sub.desc{color:var(--olive);font-weight:700}
 .total{display:flex;justify-content:space-between;font-weight:800;font-size:18px}
 .msg{font-size:14px;color:var(--soft);white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px;max-height:160px;overflow:auto}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);visibility:hidden;background:var(--esp);color:var(--cream);padding:12px 20px;border-radius:999px;font-weight:700;z-index:40;transition:transform .3s}
@@ -732,7 +734,7 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
   <header><h3>Sua sacola</h3><button class="x" id="closeBag" aria-label="Fechar">×</button></header>
   <div class="items" id="items"></div>
   <form class="checkout" id="form" novalidate>
-    <div class="sub"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div><div class="sub"><span>Entrega</span><span id="frete">—</span></div><div class="total"><span>Total</span><span id="total">R$ 0,00</span></div>
+    <div class="sub"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div><div class="sub desc" id="descrow" hidden><span>Cupom fidelidade</span><span id="desc">−R$ 0,00</span></div><div class="sub"><span>Entrega</span><span id="frete">—</span></div><div class="total"><span>Total</span><span id="total">R$ 0,00</span></div>
     <div class="row2">
       <label>Seu nome<input id="nome" autocomplete="name" required></label>
       <label>Entrega<select id="entrega"><option value="app">Entregador de app (você chama)</option><option value="norte">Entrega Melora · sábado · Zona Norte (+R$ 2)</option><option value="sul">Entrega Melora · domingo · Zona Sul (+R$ 2)</option></select></label>
@@ -740,6 +742,12 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
     <div id="colbox"><label>Ponto de coleta<select id="coleta"><option>Rua Jorge de Lima, 245 – Imbiribeira</option><option>Estrada dos Remédios, 691 – Afogados</option></select></label></div>
     <div id="endbox" hidden><div class="row2"><label>Endereço e bairro<input id="endereco" autocomplete="street-address" placeholder="Rua, nº, bairro"></label><label>Turno<select id="turno"><option>Manhã (9h–12h)</option><option>Tarde (14h–17h)</option></select></label></div></div>
     <p class="fine" id="shipnote"></p>
+    <details class="cupom" id="cupbox"><summary>Tenho cupom de fidelidade</summary>
+      <div class="row2"><label>Código do cupom<input id="cupcod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" maxlength="9"></label>
+      <label>WhatsApp do cupom<input id="cuptel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(81) 99999-9999" maxlength="20"></label></div>
+      <button type="button" class="btn ghost2" id="cupok">Aplicar cupom</button>
+      <p class="fine" id="cupmsg" role="status"></p>
+    </details>
     <label>Observações<textarea id="obs" rows="2" placeholder="Ex.: kit com 3 Canela Pura + 2 Tradicional"></textarea></label>
     <button class="btn" type="submit" id="send">Ir para o pagamento com Pix</button>
     <p class="fine" style="text-align:center">No próximo passo aparecem o QR Code e o Pix Copia e Cola.</p>
@@ -849,8 +857,19 @@ const ENT = {app:{label:"Entregador de app (cliente chama)",fee:0,note:"Horário
   sul:{label:"Entrega Melora · domingo · Zona Sul",fee:2,note:"Pedido mínimo R$ 30. Pedidos até sábado, 20h. PIX antes da rota."}};
 const sub = () => Object.entries(cart).reduce((s,[id,q]) => s + (P.find(p=>p.id===id)?.preco||0)*q, 0);
 const ent = () => ENT[$("#entrega").value] || ENT.app;
-const total = () => sub() + (sub() ? ent().fee : 0);
-const drawShip = () => { const e = ent(); $("#endbox").hidden = !e.fee; $("#colbox").hidden = !!e.fee; $("#shipnote").textContent = e.note; $("#frete").textContent = !sub() ? "—" : e.fee ? brl(e.fee) : "pago no app"; $("#subtotal").textContent = brl(sub()); $("#total").textContent = brl(total()); };
+// Cupom de fidelidade (NFC): conferido no banco; aqui é só a prévia. O banco recalcula o desconto no pedido.
+let cupom = null;
+const desconto = () => cupom && sub() >= cupom.minimo ? Math.round(sub() * cupom.pct + 1e-6) / 100 : 0;
+const pctTxt = v => Number(v).toLocaleString("pt-BR", {maximumFractionDigits: 2}) + "%";
+const total = () => sub() - desconto() + (sub() ? ent().fee : 0);
+const drawCupom = () => {
+  $("#descrow").hidden = !desconto(); $("#desc").textContent = "−" + brl(desconto());
+  if (!cupom) return;
+  $("#cupmsg").textContent = sub() >= cupom.minimo
+    ? `Cupom ${cupom.codigo} aplicado: ${pctTxt(cupom.pct)} de desconto nos produtos.`
+    : `Cupom ${cupom.codigo} válido. Faltam ${brl(cupom.minimo - sub())} para chegar a ${brl(cupom.minimo)} e ganhar ${pctTxt(cupom.pct)}.`;
+};
+const drawShip = () => { const e = ent(); $("#endbox").hidden = !e.fee; $("#colbox").hidden = !!e.fee; $("#shipnote").textContent = e.note; $("#frete").textContent = !sub() ? "—" : e.fee ? brl(e.fee) : "pago no app"; $("#subtotal").textContent = brl(sub()); $("#total").textContent = brl(total()); drawCupom(); };
 const drawBag = () => {
   const ids = Object.keys(cart).filter(id => cart[id]>0 && P.find(p=>p.id===id));
   $("#count").textContent = ids.reduce((s,id)=>s+cart[id],0);
@@ -894,7 +913,7 @@ const pixPayload = (valor, txid) => {
     + emv("62", emv("05", txid)) + "6304";
   return p + crc16(p);
 };
-let pcode = "", online = false;
+let pcode = "", online = false, valor = 0;
 const SUPA = window.MELORA || {};
 const rpc = async (fn, body) => {
   if (!SUPA.supabaseUrl || !SUPA.supabaseAnon) throw new Error("offline");
@@ -911,17 +930,17 @@ const pedido = () => {
   const obs = $("#obs").value.trim();
   const e = ent(); const end = $("#endereco").value.trim();
   const entTxt = e.fee ? `${e.label} (${brl(e.fee)})\nTurno: ${$("#turno").value}\nEndereço: ${end}` : `${e.label}\nPonto de coleta: ${$("#coleta").value}\nAssim que combinarmos o horário, mando o print do entregador.`;
-  return `${linhas.join("\n")}\n\nSubtotal: ${brl(sub())}${e.fee?`\nEntrega: ${brl(e.fee)}`:""}\nTotal: ${brl(total())}\n\nNome: ${$("#nome").value.trim()}\nEntrega: ${entTxt}${obs?`\nObs.: ${obs}`:""}`;
+  return `${linhas.join("\n")}\n\nSubtotal: ${brl(sub())}${desconto()?`\nCupom fidelidade ${cupom.codigo}: −${brl(desconto())}`:""}${e.fee?`\nEntrega: ${brl(e.fee)}`:""}\nTotal: ${brl(valor)}\n\nNome: ${$("#nome").value.trim()}\nEntrega: ${entTxt}${obs?`\nObs.: ${obs}`:""}`;
 };
 const refApp = pago => {
   const o = {v:1, id:pcode, it:Object.keys(cart).filter(id=>cart[id]>0).map(id=>[id,cart[id]]), ent:$("#entrega").value,
     col:$("#coleta").value, end:$("#endereco").value.trim(), turno:ent().fee?$("#turno").value:"", nome:$("#nome").value.trim(),
-    obs:$("#obs").value.trim(), tot:total(), fee:sub()?ent().fee:0, pago:!!pago};
+    obs:$("#obs").value.trim(), tot:valor, fee:sub()?ent().fee:0, pago:!!pago, cup:cupom?cupom.codigo:"", tel:cupom?cupom.tel:""};
   return "MLR1." + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 };
 const mensagem = pago => (pago
-  ? `✅ PIX PAGO · CONFERIR NA CONTA\nPedido ${pcode} · Valor ${brl(total())}\nO comprovante vai na próxima mensagem.\n\nOlá, Melora! Meu pedido:\n\n${pedido()}`
-  : `⏳ PIX PENDENTE\nPedido ${pcode} · Valor ${brl(total())}\n\nOlá, Melora! Meu pedido (vou pagar depois):\n\n${pedido()}`)
+  ? `✅ PIX PAGO · CONFERIR NA CONTA\nPedido ${pcode} · Valor ${brl(valor)}\nO comprovante vai na próxima mensagem.\n\nOlá, Melora! Meu pedido:\n\n${pedido()}`
+  : `⏳ PIX PENDENTE\nPedido ${pcode} · Valor ${brl(valor)}\n\nOlá, Melora! Meu pedido (vou pagar depois):\n\n${pedido()}`)
   + (online ? `\n\n(Pedido já registrado no sistema da Melora.)` : `\n\nCódigo do pedido para o nosso sistema (pode enviar junto):\n${refApp(pago)}`);
 const wa = (num, txt) => { const a = document.createElement("a"); a.href = `https://wa.me/${num}?text=${encodeURIComponent(txt)}`; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); $("#msg").textContent = txt; $("#wa1").href = `https://wa.me/${WHATS}?text=${encodeURIComponent(txt)}`; $("#wa2").href = `https://wa.me/${WHATS2}?text=${encodeURIComponent(txt)}`; $("#fallback").hidden = false; };
 $("#form").addEventListener("submit", async e => {
@@ -930,20 +949,24 @@ $("#form").addEventListener("submit", async e => {
   if (!$("#nome").value.trim()) { $("#nome").focus(); toast("Informe seu nome"); return; }
   if (ent().fee && sub() < MIN) { toast(`Entrega Melora a partir de ${brl(MIN)}`); return; }
   if (ent().fee && !$("#endereco").value.trim()) { $("#endereco").focus(); toast("Informe o endereço de entrega"); return; }
+  if (cupom && sub() < cupom.minimo) { toast(`O cupom vale a partir de ${brl(cupom.minimo)}. Adicione itens ou remova o cupom.`); return; }
   pcode = "MEL" + Date.now().toString(36).toUpperCase().slice(-6);
   const btn = $("#send"); btn.disabled = true; btn.textContent = "Registrando seu pedido…";
-  online = false;
+  online = false; valor = total();
   try {
     const r = await rpc("criar_pedido_site", { payload: { codigo: pcode, nome: $("#nome").value.trim(),
       itens: Object.keys(cart).filter(id => cart[id] > 0).map(id => [id, cart[id]]), entrega: $("#entrega").value,
-      coleta: $("#coleta").value, endereco: $("#endereco").value.trim(), turno: ent().fee ? $("#turno").value : "", obs: $("#obs").value.trim() } });
+      coleta: $("#coleta").value, endereco: $("#endereco").value.trim(), turno: ent().fee ? $("#turno").value : "", obs: $("#obs").value.trim(),
+      tel: cupom ? cupom.tel : "", cupom: cupom ? cupom.codigo : "" } });
     online = true; if (r && r.codigo) pcode = r.codigo;
+    valor = r && r.total != null ? Number(r.total) : total();
+    if (cupom) { try { localStorage.removeItem("melora-cupom"); } catch(er) {} }
   } catch (err) { if (err.server) { toast(err.message); btn.disabled = false; btn.textContent = "Ir para o pagamento com Pix"; return; } }
   btn.disabled = false; btn.textContent = "Ir para o pagamento com Pix";
-  $("#ptotal").textContent = brl(total()); $("#pcode").textContent = pcode;
+  $("#ptotal").textContent = brl(valor); $("#pcode").textContent = pcode;
   const on = !!PIX.chave; $("#pixon").hidden = !on; $("#pixoff").hidden = on;
   if (on) {
-    const code = pixPayload(total(), pcode); $("#pcc").value = code;
+    const code = pixPayload(valor, pcode); $("#pcc").value = code;
     try { const q = qrcode(0, "M"); q.addData(code); q.make(); $("#pqr").innerHTML = q.createSvgTag({cellSize: 5, margin: 3, scalable: true}); }
     catch (err) { $("#pqr").textContent = "Use o Pix Copia e Cola abaixo."; }
   }
@@ -958,6 +981,31 @@ $("#copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("#msg").textContent); toast("Pedido copiado"); }
   catch(e) { toast("Selecione o texto e copie"); }
 });
+// ---- cupom de fidelidade
+const telOk = t => { let d = String(t||"").replace(/\D/g,""); if ((d.length === 12 || d.length === 13) && d.startsWith("55")) d = d.slice(2); return (d.length === 10 || d.length === 11) && d[0] !== "0" ? d : null; };
+const CUPERR = {invalido:"Código ou WhatsApp não conferem.", usado:"Este cupom já foi usado.", expirado:"Este cupom venceu.",
+  cancelado:"Este cupom foi cancelado.", bloqueado:"Muitas tentativas erradas. Tente de novo em 1 hora."};
+const cupLock = on => { $("#cupcod").disabled = on; $("#cuptel").disabled = on; $("#cupok").textContent = on ? "Remover cupom" : "Aplicar cupom"; };
+const aplicarCupom = async silencioso => {
+  if (cupom) { cupom = null; cupLock(false); $("#cupmsg").textContent = "Cupom removido."; drawShip(); return; }
+  const cod = $("#cupcod").value.toUpperCase().replace(/[^A-Z0-9]/g, ""), tel = telOk($("#cuptel").value);
+  if (cod.length !== 8) { $("#cupmsg").textContent = "O código tem 8 letras e números (ex.: ABCD-2345)."; return; }
+  if (!tel) { $("#cupmsg").textContent = "Informe o WhatsApp usado para gerar o cupom, com DDD."; return; }
+  const b = $("#cupok"); b.disabled = true; b.textContent = "Conferindo…";
+  try {
+    const r = await rpc("validar_cupom_fidelidade", { p_codigo: cod, p_tel: tel });
+    if (r && r.ok) { cupom = { codigo: r.codigo, tel, pct: Number(r.desconto_pct), minimo: Number(r.minimo) }; $("#cupcod").value = r.codigo; cupLock(true); drawShip(); if (!silencioso) toast("Cupom aplicado"); }
+    else { $("#cupmsg").textContent = CUPERR[r && r.motivo] || "Cupom não aceito."; cupLock(false); }
+  } catch(e) { $("#cupmsg").textContent = "Sem conexão para conferir o cupom. Tente de novo."; cupLock(false); }
+  b.disabled = false;
+};
+$("#cupok").addEventListener("click", () => aplicarCupom(false));
+$("#cupcod").addEventListener("input", e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); e.target.value = v.length > 4 ? v.slice(0,4) + "-" + v.slice(4) : v; });
+// Veio da página do NFC? O cupom salvo neste aparelho já entra na sacola.
+try {
+  const c = JSON.parse(localStorage.getItem("melora-cupom") || "null");
+  if (c && c.codigo && new Date(c.expira_em) > new Date()) { const t = String(c.tel || ""); $("#cupcod").value = c.codigo; $("#cuptel").value = t.length === 11 ? `(${t.slice(0,2)}) ${t.slice(2,7)}-${t.slice(7)}` : t; $("#cupbox").open = true; aplicarCupom(true); }
+} catch(e) {}
 // ---- desafio do açúcar
 const DK = "melora-desafio";
 let dz = {n:2, done:[], team:""};
