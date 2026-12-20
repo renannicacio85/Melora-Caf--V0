@@ -20,5 +20,5 @@
 - Migrar dados do app V2.1 (artefato acae0d93-37a9-48cf-83ab-4ef86276a330) para o Supabase: direto no banco, nunca no repositório.
 - Fase 4: app V3 começando pela aba Pedidos (tempo real + "Conferi o Pix").
 - Dados a confirmar: endereço do ponto 1, número na Estrada dos Remédios (691 ou 688), horários de coleta, fotos reais, logo D oficial, domínio meloracafe.com.br.
-- tinyurl.com/meloracafe ainda aponta para o site antigo (artefato no Claude): trocar para https://renannicacio85.github.io/Melora-Caf--V0/.
+- Link curto: tinyurl.com/meloracafe-loja (rodapé do site). O antigo tinyurl.com/meloracafe segue no artefato e não pode ser editado no plano grátis.
 - Sugestão de segurança: atacarejo como 1ª opção de coleta.

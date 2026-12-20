@@ -380,6 +380,7 @@ footer{background:var(--alt);color:var(--soft);border-top:1px solid var(--line)}
 .gal{position:relative}.gs{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}.gs::-webkit-scrollbar{display:none}.gs .sl{flex:none;width:100%;height:100%;overflow:hidden;scroll-snap-align:center}.gs img{width:100%;height:100%;object-fit:contain}
 .gd{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}.gd i{width:8px;height:8px;border-radius:50%;background:rgba(43,27,20,.25)}.gd i.on{background:#2B1B14}
 .gp,.gn{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#2B1B14;font:700 22px/1 Montserrat,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}.gp{left:8px}.gn{right:8px}@media(hover:none){.gp,.gn{display:none}}
+.cores{display:flex;flex-wrap:wrap;gap:6px}.cores button{min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 13px Montserrat,sans-serif;cursor:pointer}.cores button[aria-pressed=true]{background:var(--esp);border-color:var(--esp);color:var(--cream)}.cores button:disabled{opacity:.45;text-decoration:line-through;cursor:default}
 a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}.prod .price.sm{font-size:16px}
 </style>
 </head>
@@ -726,7 +727,7 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
   <img src="img/logo-a.png" alt="Melora Café">
   <p style="margin:0">O sabor que adoça o momento.<br>Recife, PE · Pagamento via PIX<br>WhatsApp: <a href="https://wa.me/558194776613" style="color:var(--ink);font-weight:700">(81) 99477-6613</a> · reserva <a href="https://wa.me/5581933008872" style="color:var(--ink)">(81) 93300-8872</a></p>
   <nav aria-label="Rodapé"><a href="#quem-somos">Quem somos</a><a href="#loja">Nossos cafés</a><a href="#acessorios">Acessórios</a><a href="#historia-do-cafe">História do café</a><a href="#manual">Manual do cafezeiro</a><a href="#desafio-do-acucar">Desafio do açúcar</a><a href="#entregas">Entregas</a><a href="#sugestoes">Sugestões e feedbacks</a><a href="https://www.instagram.com/meloracafee/">Instagram @meloracafee</a></nav>
-  <p style="margin:0">Indique a Melora: <a href="https://tinyurl.com/meloracafe" style="color:var(--hi);font-weight:800">tinyurl.com/meloracafe</a><br>Prove antes de adoçar.<br><small style="opacity:.7">© 2026 Melora Café</small></p>
+  <p style="margin:0">Indique a Melora: <a href="https://tinyurl.com/meloracafe-loja" style="color:var(--hi);font-weight:800">tinyurl.com/meloracafe-loja</a><br>Prove antes de adoçar.<br><small style="opacity:.7">© 2026 Melora Café</small></p>
 </div></footer>
 
 <div class="scrim" id="scrim"></div>
@@ -1058,23 +1059,37 @@ $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipb
 (async () => {
   const S = window.MELORA || {}, box = $("#accbox"); if (!box) return;
   const zap = t => `https://wa.me/${WHATS}?text=${encodeURIComponent(t)}`;
+  const accMsg = (nome, medida, preco, modo, cor) => {
+    const it = `${nome}${medida ? ` (${medida})` : ""}${cor ? `, cor ${cor}` : ""}`;
+    return modo === "venda" ? `Olá! Quero comprar: ${it} · ${brl(preco)}.` : modo === "volta" ? `Olá! Quero ser avisado(a) quando voltar ao estoque: ${it}.` : `Olá! Quero ser avisado(a) quando chegar: ${it}.`;
+  };
   try {
     const h = { apikey: S.supabaseAnon, Authorization: "Bearer " + S.supabaseAnon };
-    const r = await fetch(`${S.supabaseUrl}/rest/v1/acessorios?select=nome,grupo,medida,descricao,preco,status,fotos,fotos_ajuste,foto_pos,foto_zoom&order=ordem`, {headers:h});
+    const r = await fetch(`${S.supabaseUrl}/rest/v1/acessorios?select=nome,grupo,medida,descricao,preco,status,cores,fotos,fotos_ajuste,foto_pos,foto_zoom&order=ordem`, {headers:h});
     if (!r.ok) throw 0;
     const L = await r.json();
     if (!L.length) { box.innerHTML = '<p class="lead">Novidades chegando. Volte logo!</p>'; return; }
     const grupos = [...new Set(L.map(a => a.grupo))];
     box.innerHTML = grupos.map(g => `<h3 class="acccat">${esc(g)}</h3><div class="grid">` + L.filter(a => a.grupo === g).map(a => {
       const st = i => { const j = (a.fotos_ajuste || [])[i] || {}, p = esc(j.pos || a.foto_pos), z = Number(j.zoom || a.foto_zoom) || 1; return `style="object-position:${p};transform-origin:${p};--z:${z}"`; };
-      const venda = a.status === "a_venda", fs = a.fotos.length ? a.fotos : ["img/logo-icon.png"], nm = esc(a.nome);
+      const cores = (a.cores || []).filter(c => c && c.nome), temCor = cores.some(c => c.qtd > 0);
+      const esgot = a.status === "a_venda" && cores.length > 0 && !temCor;
+      const venda = a.status === "a_venda" && !esgot, fs = a.fotos.length ? a.fotos : ["img/logo-icon.png"], nm = esc(a.nome);
       const ph = fs.length > 1
         ? `<div class="ph acc gal"><div class="gs" tabindex="0" aria-label="Fotos: ${nm}">${fs.map((f,i) => `<span class="sl"><img src="${esc(f)}" alt="${nm}, foto ${i+1} de ${fs.length}" loading="lazy" ${st(i)}></span>`).join("")}</div><button class="gp" type="button" aria-label="Foto anterior">‹</button><button class="gn" type="button" aria-label="Próxima foto">›</button><div class="gd" aria-hidden="true">${fs.map((f,i) => `<i class="${i?"":"on"}"></i>`).join("")}</div></div>`
         : `<div class="ph acc"><img src="${esc(fs[0])}" alt="${nm}" loading="lazy" ${st(0)}></div>`;
-      const txt = venda ? `Olá! Quero comprar: ${a.nome}${a.medida ? ` (${a.medida})` : ""} · ${brl(Number(a.preco))}.` : `Olá! Quero ser avisado(a) quando chegar: ${a.nome}${a.medida ? ` (${a.medida})` : ""}.`;
-      return `<article class="prod">${ph}<div class="bd"><span class="tag">${venda ? "À venda" : "Em breve"}</span><h3>${nm}</h3><p>${esc(a.descricao)}</p>
-        <div class="buy"><span class="price${venda ? "" : " sm"}"><small>${esc(a.medida)}</small>${venda ? brl(Number(a.preco)) : "Preço em breve"}</span><a class="add" href="${esc(zap(txt))}" target="_blank" rel="noopener">${venda ? "Quero este" : "Avise-me"}</a></div></div></article>`;
+      const cor1 = venda ? (cores.find(c => c.qtd > 0) || {}).nome || "" : "";
+      const chips = cores.length ? `<div class="cores" role="group" aria-label="Cores disponíveis">${cores.map(c => `<button type="button" data-cor="${esc(c.nome)}" aria-pressed="${c.nome === cor1}" ${venda && !(c.qtd > 0) ? 'disabled title="Esgotada"' : ""}>${esc(c.nome)}${c.qtd > 0 ? "" : " · esgotada"}</button>`).join("")}</div>` : "";
+      const dt = `data-nome="${nm}" data-medida="${esc(a.medida)}" data-preco="${Number(a.preco) || 0}" data-modo="${venda ? "venda" : esgot ? "volta" : "breve"}"`;
+      return `<article class="prod">${ph}<div class="bd"><span class="tag">${venda ? "À venda" : esgot ? "Esgotado" : "Em breve"}</span><h3>${nm}</h3><p>${esc(a.descricao)}</p>${chips}
+        <div class="buy"><span class="price${venda || esgot ? "" : " sm"}"><small>${esc(a.medida)}</small>${venda || esgot ? brl(Number(a.preco)) : "Preço em breve"}</span><a class="add" ${dt} href="${esc(zap(accMsg(a.nome, a.medida, Number(a.preco), venda ? "venda" : esgot ? "volta" : "breve", cor1)))}" target="_blank" rel="noopener">${venda ? "Quero este" : "Avise-me"}</a></div></div></article>`;
     }).join("") + `</div>`).join("");
+    box.addEventListener("click", e => {
+      const b = e.target.closest(".cores button"); if (!b || b.disabled) return;
+      const card = b.closest(".prod"), ln = card.querySelector("a.add"), on = b.getAttribute("aria-pressed") !== "true";
+      card.querySelectorAll(".cores button").forEach(x => x.setAttribute("aria-pressed", x === b && on));
+      const d = ln.dataset; ln.href = zap(accMsg(d.nome, d.medida, +d.preco, d.modo, on ? b.dataset.cor : ""));
+    });
     const algumaVenda = L.some(a => a.status === "a_venda");
     $("#accsoon").hidden = algumaVenda;
     if (algumaVenda) $("#acclead").textContent = "Os itens à venda são pedidos pelo WhatsApp. Nos que estão em breve, toque em \"Avise-me\" e a gente manda o preço assim que chegar.";

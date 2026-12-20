@@ -65,6 +65,7 @@ dialog form{padding:22px;display:grid;gap:14px}
 .foto .prev img{width:100%;height:100%;object-fit:cover}
 .check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--esp)}
 .check input{width:auto;margin:0}
+.cores{display:grid;gap:6px;margin-top:6px}.cor{display:grid;grid-template-columns:1fr 90px 34px;gap:6px;align-items:center}.cor input{margin:0}.cor button{min-height:34px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:800}
 .fotos{display:flex;gap:8px;flex-wrap:wrap}.fotos figure{position:relative;margin:0;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line);background:var(--cream)}.fotos img{width:100%;height:100%;object-fit:contain}.fotos figure{cursor:pointer}.fotos figure.sel{border:3px solid var(--honey)}.fotos .mv{top:auto;bottom:2px}.fotos .mv.l{right:auto;left:2px}
 .fotos button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(43,27,20,.8);color:#fff;cursor:pointer;font-weight:800}
 .grp{font:700 18px 'Playfair Display',Georgia,serif;margin:14px 0 2px}
@@ -253,6 +254,9 @@ dialog form{padding:22px;display:grid;gap:14px}
       <label>Preço (R$)<input id="aPreco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="opcional"></label>
       <label>Medida / variação<input id="aMedida" maxlength="40" placeholder="160 ml"></label>
     </div>
+    <div class="lbl">Cores e estoque<div id="aCores" class="cores"></div>
+      <button type="button" class="btn ghost sm" id="aAddCor" style="margin-top:6px">+ Adicionar cor</button>
+      <div class="hint">Informe a quantidade de cada cor. Cor com 0 aparece esgotada no site; se todas zerarem, o item à venda fica "Esgotado". Sem cores, nada muda.</div></div>
     <label>Descrição<textarea id="aDesc" maxlength="400"></textarea></label>
     <div class="err" id="aErr"></div>
     <div class="foot">
@@ -490,6 +494,10 @@ $("#novaAba").addEventListener("click", async () => {
 });
 
 // ---------- acessórios ----------
+const estq = a => { const c = (a.cores || []); if (!c.length) return ""; const t = c.reduce((s, x) => s + (+x.qtd || 0), 0); return t ? ` · estoque ${t}` : ' · <b style="color:#7a3b1d">esgotado</b>'; };
+const corRow = (n = "", q = 0) => `<div class="cor"><input placeholder="Cor (ex.: Preta)" maxlength="30" value="${esc(n)}" aria-label="Cor"><input type="number" min="0" step="1" inputmode="numeric" value="${+q || 0}" aria-label="Quantidade"><button type="button" aria-label="Tirar cor">×</button></div>`;
+$("#aAddCor").addEventListener("click", () => { $("#aCores").insertAdjacentHTML("beforeend", corRow()); $("#aCores .cor:last-child input").focus(); });
+$("#aCores").addEventListener("click", e => { const b = e.target.closest("button"); if (b) b.closest(".cor").remove(); });
 const SIT = { em_breve: "em breve", a_venda: "à venda", oculto: "oculto" };
 const drawAccs = () => {
   let g = null;
@@ -498,7 +506,7 @@ const drawAccs = () => {
     return h + `<div class="row ${a.status === "oculto" ? "off" : ""}">
       <img src="${esc(fotoSrc(a.fotos[0]))}" alt="" style="object-fit:contain">
       <div><b>${esc(a.nome)}<span class="pill">${SIT[a.status]}</span></b>
-        <small>${a.medida ? esc(a.medida) + " · " : ""}${a.fotos.length} foto(s)</small>${a.preco != null ? ` · <span class="price">${brl(a.preco)}</span>` : ""}</div>
+        <small>${a.medida ? esc(a.medida) + " · " : ""}${a.fotos.length} foto(s)${estq(a)}</small>${a.preco != null ? ` · <span class="price">${brl(a.preco)}</span>` : ""}</div>
       <div class="acts">
         <button class="btn ghost sm" data-mv="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="Subir">↑</button>
         <button class="btn ghost sm" data-mv="${i}" data-d="1" ${i < accs.length - 1 ? "" : "disabled"} aria-label="Descer">↓</button>
@@ -541,7 +549,7 @@ const abrirAcc = a => {
   $("#aTitulo").textContent = a ? "Editar acessório" : "Novo acessório";
   $("#aGrupos").innerHTML = [...new Set(accs.map(x => x.grupo))].map(g => `<option value="${esc(g)}">`).join("");
   $("#aNome").value = v.nome; $("#aGrupo").value = v.grupo; $("#aMedida").value = v.medida || ""; $("#aDesc").value = v.descricao || "";
-  $("#aPreco").value = v.preco ?? ""; $("#aStatus").value = v.status; const aj = v.fotos_ajuste || [];
+  $("#aPreco").value = v.preco ?? ""; $("#aStatus").value = v.status; $("#aCores").innerHTML = (v.cores || []).map(c => corRow(c.nome, c.qtd)).join(""); const aj = v.fotos_ajuste || [];
   accFotos = v.fotos.map((f, i) => ({ f, pos: (aj[i] && aj[i].pos) || v.foto_pos || "50% 50%", zoom: Number((aj[i] && aj[i].zoom) || v.foto_zoom) || 1 }));
   sel = 0; drawFotos();
   $("#aApagar").classList.toggle("hidden", !a);
@@ -559,7 +567,8 @@ $("#fAcc").addEventListener("submit", async e => {
   if (preco !== null && !(preco >= 0)) { $("#aErr").textContent = "Preço inválido."; return; }
   if ($("#aStatus").value === "a_venda" && preco === null) { $("#aErr").textContent = "Para ficar à venda, informe o preço."; return; }
   const dados = { nome: $("#aNome").value.trim(), grupo: $("#aGrupo").value.trim(), medida: $("#aMedida").value.trim(),
-    descricao: $("#aDesc").value.trim(), preco, status: $("#aStatus").value, foto_pos: $("#aPos").value, foto_zoom: +$("#aZoom").value };
+    descricao: $("#aDesc").value.trim(), preco, status: $("#aStatus").value,
+    cores: [...document.querySelectorAll("#aCores .cor")].map(r => ({ nome: r.children[0].value.trim(), qtd: Math.max(0, parseInt(r.children[1].value, 10) || 0) })).filter(c => c.nome), foto_pos: $("#aPos").value, foto_zoom: +$("#aZoom").value };
   $("#aSalvar").disabled = true;
   try {
     let id = accAtual && accAtual.id;
