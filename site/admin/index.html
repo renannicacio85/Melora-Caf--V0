@@ -218,6 +218,9 @@ dialog form{padding:22px;display:grid;gap:14px}
       <label>Notas<input id="pNotas" maxlength="80" placeholder="Chocolate · Caramelo"></label>
     </div>
     <label>Descrição<textarea id="pDesc" maxlength="400"></textarea></label>
+    <div class="lbl">Vídeo (opcional)<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px"><span id="pVidTxt" style="color:var(--esp)"></span><button type="button" class="btn danger sm" id="pVidRm">Remover vídeo</button></div>
+      <input type="file" id="pVid" accept="video/mp4,video/quicktime,video/webm" style="margin-top:6px">
+      <div class="hint">Até 20 MB. Prefira vídeos curtos (15 a 30 s): carregam rápido e gastam menos da franquia grátis.</div></div>
     <label class="check"><input type="checkbox" id="pAtivo"> Ativo (aparece no site e pode ser vendido)</label>
     <div class="err" id="pErr"></div>
     <div class="foot">
@@ -257,6 +260,9 @@ dialog form{padding:22px;display:grid;gap:14px}
     <div class="lbl">Cores e estoque<div id="aCores" class="cores"></div>
       <button type="button" class="btn ghost sm" id="aAddCor" style="margin-top:6px">+ Adicionar cor</button>
       <div class="hint">Informe a quantidade de cada cor. Cor com 0 aparece esgotada no site; se todas zerarem, o item à venda fica "Esgotado". Sem cores, nada muda.</div></div>
+    <div class="lbl">Vídeo (opcional)<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px"><span id="aVidTxt" style="color:var(--esp)"></span><button type="button" class="btn danger sm" id="aVidRm">Remover vídeo</button></div>
+      <input type="file" id="aVid" accept="video/mp4,video/quicktime,video/webm" style="margin-top:6px">
+      <div class="hint">Até 20 MB. Prefira vídeos curtos (15 a 30 s): carregam rápido e gastam menos da franquia grátis.</div></div>
     <label>Descrição<textarea id="aDesc" maxlength="400"></textarea></label>
     <div class="err" id="aErr"></div>
     <div class="foot">
@@ -391,7 +397,7 @@ const abrir = p => {
   $("#pPos").value = v.foto_pos || "50% 58%";
   $("#pZoom").value = Number(v.foto_zoom) || 1;
   $("#pFotoPrev").src = fotoSrc(v.foto_url); enquadrar();
-  $("#pApagar").classList.toggle("hidden", !p);
+  $("#pApagar").classList.toggle("hidden", !p); vidP.set(p && p.video_url);
   dlg.showModal();
 };
 $("#novoProd").addEventListener("click", () => abrir(null));
@@ -416,12 +422,25 @@ const reduzir = f => new Promise((ok, no) => {
   };
   img.src = URL.createObjectURL(f);
 });
-const enviarFoto = async (blob, base) => {
-  const t = await token(), nome = `${base}-${Date.now()}.jpg`;
-  const r = await fetch(`${URL0}/storage/v1/object/produtos/${nome}`, { method:"POST", headers:{ apikey:ANON, Authorization:"Bearer " + t, "Content-Type":"image/jpeg" }, body: blob });
-  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error("Falha ao enviar a foto: " + (j.message || j.error || r.status)); }
+const enviarArquivo = async (blob, base, tipo, ext, oque) => {
+  const t = await token(), nome = `${base}-${Date.now()}.${ext}`;
+  const r = await fetch(`${URL0}/storage/v1/object/produtos/${nome}`, { method:"POST", headers:{ apikey:ANON, Authorization:"Bearer " + t, "Content-Type": tipo }, body: blob });
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(`Falha ao enviar ${oque}: ` + (j.message || j.error || r.status)); }
   return `${URL0}/storage/v1/object/public/produtos/${nome}`;
 };
+const enviarFoto = (blob, base) => enviarArquivo(blob, base, "image/jpeg", "jpg", "a foto");
+// Vídeo: 1 por item (cafés: prefixo "p"; acessórios: "a")
+const vidCtl = (k, errId) => {
+  const st = { url: null, file: null }, inp = $(`#${k}Vid`);
+  const draw = () => { $(`#${k}VidTxt`).textContent = st.file ? `Novo: ${st.file.name} (${(st.file.size / 1048576).toFixed(1)} MB)` : st.url ? "Vídeo cadastrado ✓" : "Sem vídeo"; $(`#${k}VidRm`).classList.toggle("hidden", !st.file && !st.url); };
+  inp.addEventListener("change", () => { const f = inp.files[0]; if (!f) return;
+    if (f.size > 20 * 1048576) { $(errId).textContent = `Vídeo com ${(f.size / 1048576).toFixed(0)} MB: o limite é 20 MB. Corte ou comprima o vídeo.`; inp.value = ""; return; }
+    $(errId).textContent = ""; st.file = f; draw(); });
+  $(`#${k}VidRm`).addEventListener("click", () => { st.url = null; st.file = null; inp.value = ""; draw(); });
+  return { set(u) { st.url = u || null; st.file = null; inp.value = ""; draw(); },
+    async valor(base) { if (st.file) { const tp = st.file.type || "video/mp4", ext = tp.includes("quicktime") ? "mov" : tp.includes("webm") ? "webm" : "mp4"; st.url = await enviarArquivo(st.file, base + "-video", tp, ext, "o vídeo"); st.file = null; } return st.url; } };
+};
+const vidP = vidCtl("p", "#pErr"), vidA = vidCtl("a", "#aErr");
 $("#fProd").addEventListener("submit", async e => {
   e.preventDefault(); $("#pErr").textContent = "";
   const preco = Math.round(parseFloat(String($("#pPreco").value).replace(",", ".")) * 100) / 100;
@@ -433,12 +452,14 @@ $("#fProd").addEventListener("submit", async e => {
   try {
     if (atual) {
       if (novaFoto) dados.foto_url = await enviarFoto(novaFoto, atual.site_slug || atual.id);
+      dados.video_url = await vidP.valor(atual.site_slug || atual.id);
       const [r] = await api(`/rest/v1/produtos?id=eq.${encodeURIComponent(atual.id)}`, { method:"PATCH", body: JSON.stringify(dados) });
       Object.assign(atual, r);
     } else {
       let s = slug(dados.nome_site) || "produto"; while (prods.some(p => p.site_slug === s || p.id === "p_" + s)) s += "-2";
       Object.assign(dados, { id: "p_" + s, site_slug: s, ordem: prods.length + 1 });
       if (novaFoto) dados.foto_url = await enviarFoto(novaFoto, s);
+      dados.video_url = await vidP.valor(s);
       const [r] = await api("/rest/v1/produtos", { method:"POST", body: JSON.stringify(dados) });
       prods.push(r);
     }
@@ -552,7 +573,7 @@ const abrirAcc = a => {
   $("#aPreco").value = v.preco ?? ""; $("#aStatus").value = v.status; $("#aCores").innerHTML = (v.cores || []).map(c => corRow(c.nome, c.qtd)).join(""); const aj = v.fotos_ajuste || [];
   accFotos = v.fotos.map((f, i) => ({ f, pos: (aj[i] && aj[i].pos) || v.foto_pos || "50% 50%", zoom: Number((aj[i] && aj[i].zoom) || v.foto_zoom) || 1 }));
   sel = 0; drawFotos();
-  $("#aApagar").classList.toggle("hidden", !a);
+  $("#aApagar").classList.toggle("hidden", !a); vidA.set(a && a.video_url);
   dlgA.showModal();
 };
 const enqAcc = () => { const im = $("#aPrev"), z = +$("#aZoom").value, c = accFotos[sel];
@@ -573,6 +594,7 @@ $("#fAcc").addEventListener("submit", async e => {
   try {
     let id = accAtual && accAtual.id;
     if (!id) { id = slug(dados.nome) || "acessorio"; while (accs.some(a => a.id === id)) id += "-2"; }
+    dados.video_url = await vidA.valor("acc-" + id);
     dados.fotos = []; dados.fotos_ajuste = accFotos.map(x => ({ pos: x.pos, zoom: x.zoom }));
     for (const x of accFotos) dados.fotos.push(typeof x.f === "string" ? x.f : (x.f = await enviarFoto(x.f, "acc-" + id)));
     if (accFotos[0]) { dados.foto_pos = accFotos[0].pos; dados.foto_zoom = accFotos[0].zoom; }

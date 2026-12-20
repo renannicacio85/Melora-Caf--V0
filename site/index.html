@@ -81,7 +81,9 @@ nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);fl
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-pressed=true]{background:var(--honey);border-color:var(--hi)}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
 .prod{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.prod .ph{aspect-ratio:4/4.4;overflow:hidden;background:#F3E8D0}
+.prod .ph{aspect-ratio:4/4.4;overflow:hidden;background:#F3E8D0;position:relative}
+.vbtn{position:absolute;left:10px;top:10px;z-index:2;min-height:36px;padding:0 14px;border-radius:999px;border:0;background:rgba(43,27,20,.85);color:#F3E8D0;font:800 14px Montserrat,sans-serif;cursor:pointer}
+.vdlg{border:0;padding:0;background:#000;border-radius:16px;width:min(720px,94vw);max-height:90vh}.vdlg::backdrop{background:rgba(20,10,5,.8)}.vdlg video{display:block;width:100%;max-height:86vh}.vdlg .x{position:absolute;top:8px;right:8px;z-index:1}
 .prod .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 58%;transform:scale(var(--z,1));transition:transform .5s}
 .prod:hover .ph img{transform:scale(calc(var(--z,1) * 1.04))}
 .prod .bd{padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -781,6 +783,7 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
 </aside>
 <div class="toast" id="toast" role="status"></div>
 
+<dialog class="vdlg" id="vdlg" aria-label="Vídeo do produto"><button class="x" type="button" id="vclose" aria-label="Fechar vídeo">×</button><video id="vplay" controls playsinline preload="none"></video></dialog>
 <script src="config.js"></script>
 <script src="js/qrcode.js"></script>
 <script>
@@ -810,7 +813,7 @@ const grid = $("#grid");
 const render = f => {
   grid.innerHTML = P.filter(p => f==="todos" || p.cat===f).map(p => `
     <article class="prod">
-      <div class="ph"><img src="${p.img}" alt="${p.nome}" loading="lazy" style="object-position:${p.pos||"50% 58%"};transform-origin:${p.pos||"50% 58%"};--z:${p.zoom||1}"></div>
+      <div class="ph"><img src="${p.img}" alt="${p.nome}" loading="lazy" style="object-position:${p.pos||"50% 58%"};transform-origin:${p.pos||"50% 58%"};--z:${p.zoom||1}">${p.video ? `<button class="vbtn" type="button" data-video="${p.video}">▶ Vídeo</button>` : ""}</div>
       <div class="bd">
         <span class="tag">${p.tag}</span>
         <h3>${p.nome}</h3>
@@ -835,12 +838,12 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
   const h = { apikey: S.supabaseAnon, Authorization: "Bearer " + S.supabaseAnon };
   try {
     const [pr, ab] = await Promise.all([
-      fetch(`${S.supabaseUrl}/rest/v1/produtos?select=site_slug,nome,nome_site,preco,aba_id,peso,tag,descricao,notas,foto_url,foto_pos,foto_zoom&ativo=eq.true&site_slug=not.is.null&order=ordem`, {headers:h}).then(r => r.ok ? r.json() : Promise.reject()),
+      fetch(`${S.supabaseUrl}/rest/v1/produtos?select=site_slug,nome,nome_site,preco,aba_id,peso,tag,descricao,notas,foto_url,foto_pos,foto_zoom,video_url&ativo=eq.true&site_slug=not.is.null&order=ordem`, {headers:h}).then(r => r.ok ? r.json() : Promise.reject()),
       fetch(`${S.supabaseUrl}/rest/v1/abas?select=id,nome&ativo=eq.true&order=ordem`, {headers:h}).then(r => r.ok ? r.json() : Promise.reject())
     ]);
     if (!pr.length) return;
     P = pr.map(p => ({id:p.site_slug, cat:p.aba_id||"", nome:esc(p.nome_site||p.nome), peso:esc(p.peso), preco:Number(p.preco),
-      img:esc(p.foto_url||"img/logo-icon.png"), pos:esc(p.foto_pos), zoom:Number(p.foto_zoom)||1, tag:esc(p.tag), desc:esc(p.descricao), notas:esc(p.notas)}));
+      img:esc(p.foto_url||"img/logo-icon.png"), pos:esc(p.foto_pos), zoom:Number(p.foto_zoom)||1, tag:esc(p.tag), desc:esc(p.descricao), notas:esc(p.notas), video:p.video_url?esc(p.video_url):""}));
     const usadas = ab.filter(a => P.some(p => p.cat === a.id));
     document.querySelector(".tabs").innerHTML = `<button data-f="todos" aria-pressed="true">Todos</button>` +
       usadas.map(a => `<button data-f="${esc(a.id)}" aria-pressed="false">${esc(a.nome)}</button>`).join("");
@@ -1065,7 +1068,7 @@ $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipb
   };
   try {
     const h = { apikey: S.supabaseAnon, Authorization: "Bearer " + S.supabaseAnon };
-    const r = await fetch(`${S.supabaseUrl}/rest/v1/acessorios?select=nome,grupo,medida,descricao,preco,status,cores,fotos,fotos_ajuste,foto_pos,foto_zoom&order=ordem`, {headers:h});
+    const r = await fetch(`${S.supabaseUrl}/rest/v1/acessorios?select=nome,grupo,medida,descricao,preco,status,cores,fotos,fotos_ajuste,foto_pos,foto_zoom,video_url&order=ordem`, {headers:h});
     if (!r.ok) throw 0;
     const L = await r.json();
     if (!L.length) { box.innerHTML = '<p class="lead">Novidades chegando. Volte logo!</p>'; return; }
@@ -1078,10 +1081,11 @@ $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipb
       const ph = fs.length > 1
         ? `<div class="ph acc gal"><div class="gs" tabindex="0" aria-label="Fotos: ${nm}">${fs.map((f,i) => `<span class="sl"><img src="${esc(f)}" alt="${nm}, foto ${i+1} de ${fs.length}" loading="lazy" ${st(i)}></span>`).join("")}</div><button class="gp" type="button" aria-label="Foto anterior">‹</button><button class="gn" type="button" aria-label="Próxima foto">›</button><div class="gd" aria-hidden="true">${fs.map((f,i) => `<i class="${i?"":"on"}"></i>`).join("")}</div></div>`
         : `<div class="ph acc"><img src="${esc(fs[0])}" alt="${nm}" loading="lazy" ${st(0)}></div>`;
+      const phv = a.video_url ? ph.replace(/<\/div>$/, `<button class="vbtn" type="button" data-video="${esc(a.video_url)}">▶ Vídeo</button></div>`) : ph;
       const cor1 = venda ? (cores.find(c => c.qtd > 0) || {}).nome || "" : "";
       const chips = cores.length ? `<div class="cores" role="group" aria-label="Cores disponíveis">${cores.map(c => `<button type="button" data-cor="${esc(c.nome)}" aria-pressed="${c.nome === cor1}" ${venda && !(c.qtd > 0) ? 'disabled title="Esgotada"' : ""}>${esc(c.nome)}${c.qtd > 0 ? "" : " · esgotada"}</button>`).join("")}</div>` : "";
       const dt = `data-nome="${nm}" data-medida="${esc(a.medida)}" data-preco="${Number(a.preco) || 0}" data-modo="${venda ? "venda" : esgot ? "volta" : "breve"}"`;
-      return `<article class="prod">${ph}<div class="bd"><span class="tag">${venda ? "À venda" : esgot ? "Esgotado" : "Em breve"}</span><h3>${nm}</h3><p>${esc(a.descricao)}</p>${chips}
+      return `<article class="prod">${phv}<div class="bd"><span class="tag">${venda ? "À venda" : esgot ? "Esgotado" : "Em breve"}</span><h3>${nm}</h3><p>${esc(a.descricao)}</p>${chips}
         <div class="buy"><span class="price${venda || esgot ? "" : " sm"}"><small>${esc(a.medida)}</small>${venda || esgot ? brl(Number(a.preco)) : "Preço em breve"}</span><a class="add" ${dt} href="${esc(zap(accMsg(a.nome, a.medida, Number(a.preco), venda ? "venda" : esgot ? "volta" : "breve", cor1)))}" target="_blank" rel="noopener">${venda ? "Quero este" : "Avise-me"}</a></div></div></article>`;
     }).join("") + `</div>`).join("");
     box.addEventListener("click", e => {
@@ -1103,6 +1107,13 @@ $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipb
   } catch(e) { box.innerHTML = `<p class="lead">Não conseguimos carregar os acessórios agora. Fale com a gente no <a href="https://wa.me/${WHATS}" style="color:var(--hi);font-weight:800">WhatsApp</a>.</p>`; }
 })();
 
+// Vídeo dos produtos e acessórios: só carrega quando o cliente toca em "▶ Vídeo"
+const vdlg = $("#vdlg"), vplay = $("#vplay");
+document.addEventListener("click", e => { const b = e.target.closest(".vbtn"); if (!b) return; e.preventDefault(); vplay.src = b.dataset.video; vdlg.showModal(); vplay.play().catch(() => {}); });
+const vfecha = () => { vplay.pause(); vplay.removeAttribute("src"); vplay.load(); if (vdlg.open) vdlg.close(); };
+$("#vclose").addEventListener("click", vfecha);
+vdlg.addEventListener("click", e => { if (e.target === vdlg) vfecha(); });
+vdlg.addEventListener("cancel", vfecha);
 const pt = $("#ptab");
 const drawPtab = () => { if (pt) pt.innerHTML = P.map(p => `<tr><td>${p.nome}</td><td>${p.peso}</td><td>${brl(p.preco)}</td></tr>`).join(""); };
 drawPtab();
