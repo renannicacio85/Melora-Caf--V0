@@ -752,12 +752,14 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
       <p class="fine" id="cupmsg" role="status"></p>
     </details>
     <label>Observações<textarea id="obs" rows="2" placeholder="Ex.: kit com 3 Canela Pura + 2 Tradicional"></textarea></label>
+    <label>Forma de pagamento<select id="pagto"><option value="pix">Pix (QR Code ou Copia e Cola)</option><option value="link_cartao">Cartão de crédito online (link pelo WhatsApp)</option><option value="cartao_entrega">Cartão na entrega (débito ou crédito)</option><option value="dinheiro">Dinheiro na entrega</option></select></label>
+    <div id="trocobox" hidden><label>Troco para quanto?<input id="troco" inputmode="decimal" maxlength="10" placeholder="Ex.: 50 (deixe vazio se não precisar)"></label></div>
+    <p class="fine" id="pgnote"></p>
     <button class="btn" type="submit" id="send">Ir para o pagamento com Pix</button>
-    <p class="fine" style="text-align:center">No próximo passo aparecem o QR Code e o Pix Copia e Cola.</p>
   </form>
   <div class="pay" id="pay" hidden>
     <button type="button" class="alt" id="pback" style="justify-self:start">← Voltar e editar o pedido</button>
-    <h3>Pague com Pix</h3>
+    <h3 id="ptit">Pague com Pix</h3>
     <div class="ptot"><span>Total</span><b id="ptotal">R$ 0,00</b></div>
     <p class="fine">Código do pedido: <b id="pcode"></b></p>
     <div id="pixon">
@@ -767,7 +769,7 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
       <button class="btn ghost2" type="button" id="pcopy">Copiar código Pix</button>
     </div>
     <p class="fine" id="pixoff" hidden>A chave Pix está sendo configurada. Envie o pedido e mandamos os dados de pagamento pelo WhatsApp.</p>
-    <ol class="psteps"><li>Pague o valor exato pelo app do banco.</li><li>Toque em <b>Já paguei</b>: o pedido vai para o nosso WhatsApp.</li><li>Na conversa, anexe o comprovante do Pix.</li></ol>
+    <ol class="psteps" id="psteps"><li>Pague o valor exato pelo app do banco.</li><li>Toque em <b>Já paguei</b>: o pedido vai para o nosso WhatsApp.</li><li>Na conversa, anexe o comprovante do Pix.</li></ol>
     <button class="btn" type="button" id="paid">Já paguei: enviar pedido no WhatsApp</button>
     <button type="button" class="alt" id="later">Vou pagar depois: enviar o pedido sem pagar</button>
     <button type="button" class="alt" id="paid2">WhatsApp não abriu? Enviar para o número reserva</button>
@@ -812,7 +814,7 @@ const save = () => { try { localStorage.setItem("melora-bag", JSON.stringify(car
 const ACC = {};
 const accKey = k => { const m = /^a:([^|]*)\|?(.*)$/.exec(k); return m ? {id: m[1], cor: m[2]} : null; };
 const itemOf = k => { const a = accKey(k); if (!a) return P.find(p => p.id === k);
-  const x = ACC[a.id]; return x && {nome: x.nome + (a.cor ? ` · ${esc(a.cor)}` : ""), preco: x.preco, peso: x.medida || "Acessório", img: x.img, max: a.cor ? (x.cores.find(c => c.nome === a.cor) || {}).qtd || 0 : 50}; };
+  const x = ACC[a.id], cf = a.cor && x && x.cores.find(c => c.nome === a.cor); return x && {nome: x.nome + (a.cor ? ` · ${esc(a.cor)}` : ""), preco: x.preco, peso: x.medida || "Acessório", img: cf && cf.foto ? esc(cf.foto) : x.img, max: a.cor ? (x.cores.find(c => c.nome === a.cor) || {}).qtd || 0 : 50}; };
 
 const grid = $("#grid");
 const render = f => {
@@ -878,7 +880,18 @@ const drawCupom = () => {
     ? `Cupom ${cupom.codigo} aplicado: ${pctTxt(cupom.pct)} de desconto nos produtos.`
     : `Cupom ${cupom.codigo} válido. Faltam ${brl(cupom.minimo - sub())} para chegar a ${brl(cupom.minimo)} e ganhar ${pctTxt(cupom.pct)}.`;
 };
-const drawShip = () => { const e = ent(); $("#endbox").hidden = !e.fee; $("#colbox").hidden = !!e.fee; $("#shipnote").textContent = e.note; $("#frete").textContent = !sub() ? "—" : e.fee ? brl(e.fee) : "pago no app"; $("#subtotal").textContent = brl(sub()); $("#total").textContent = brl(total()); drawCupom(); };
+// Formas de pagamento: cartão e dinheiro na entrega só na Entrega Melora (regra também no banco).
+const PG = {pix:{tit:"Pague com Pix",btn:"Ir para o pagamento com Pix",nota:"No próximo passo aparecem o QR Code e o Pix Copia e Cola."},
+  link_cartao:{tit:"Cartão de crédito online",btn:"Enviar pedido no WhatsApp",nota:"Mandamos o link de pagamento do cartão pelo WhatsApp."},
+  cartao_entrega:{tit:"Cartão na entrega",btn:"Enviar pedido no WhatsApp",nota:"Pague no débito ou crédito na maquininha, na hora da entrega."},
+  dinheiro:{tit:"Dinheiro na entrega",btn:"Enviar pedido no WhatsApp",nota:"Pague em dinheiro na hora da entrega. Se precisar de troco, informe acima."}};
+const pg = () => $("#pagto").value;
+const drawPg = () => { const sel = $("#pagto"), so = !ent().fee;
+  sel.querySelectorAll('option[value="cartao_entrega"],option[value="dinheiro"]').forEach(o => { o.disabled = so; o.hidden = so; });
+  if (so && sel.selectedOptions[0].disabled) sel.value = "pix";
+  $("#trocobox").hidden = pg() !== "dinheiro"; $("#send").textContent = PG[pg()].btn;
+  $("#pgnote").textContent = PG[pg()].nota + (so ? " Cartão e dinheiro na entrega valem só para a Entrega Melora." : ""); };
+const drawShip = () => { const e = ent(); drawPg(); $("#endbox").hidden = !e.fee; $("#colbox").hidden = !!e.fee; $("#shipnote").textContent = e.note; $("#frete").textContent = !sub() ? "—" : e.fee ? brl(e.fee) : "pago no app"; $("#subtotal").textContent = brl(sub()); $("#total").textContent = brl(total()); drawCupom(); };
 const drawBag = () => {
   const ids = Object.keys(cart).filter(id => cart[id]>0 && itemOf(id));
   $("#count").textContent = ids.reduce((s,id)=>s+cart[id],0);
@@ -891,6 +904,7 @@ const drawBag = () => {
 };
 drawBag();
 $("#entrega").addEventListener("change", () => { drawShip(); $("#fallback").hidden = true; });
+$("#pagto").addEventListener("change", drawPg);
 
 grid.addEventListener("click", e => {
   const b = e.target.closest(".add"); if (!b) return;
@@ -948,10 +962,12 @@ const acess = () => Object.keys(cart).filter(id => cart[id] > 0 && accKey(id)).m
 const refApp = pago => {
   const o = {v:1, id:pcode, it:cafes(), ac:acess(), ent:$("#entrega").value,
     col:$("#coleta").value, end:$("#endereco").value.trim(), turno:ent().fee?$("#turno").value:"", nome:$("#nome").value.trim(),
-    obs:$("#obs").value.trim(), tot:valor, fee:sub()?ent().fee:0, pago:!!pago, cup:cupom?cupom.codigo:"", tel:cupom?cupom.tel:""};
+    obs:$("#obs").value.trim(), pg:pg(), troco:$("#troco").value.trim(), tot:valor, fee:sub()?ent().fee:0, pago:!!pago, cup:cupom?cupom.codigo:"", tel:cupom?cupom.tel:""};
   return "MLR1." + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 };
-const mensagem = pago => (pago
+const mensagem = pago => (pg() !== "pix"
+  ? `📝 PEDIDO · ${PG[pg()].tit.toUpperCase()}\nPedido ${pcode} · Valor ${brl(valor)}\n\nOlá, Melora! Meu pedido:\n\n${pedido()}\n\nPagamento: ${PG[pg()].tit}${pg() === "dinheiro" && $("#troco").value.trim() ? ` (troco para R$ ${$("#troco").value.trim()})` : ""}${pg() === "link_cartao" ? "\nAguardo o link de pagamento." : ""}`
+  : pago
   ? `✅ PIX PAGO · CONFERIR NA CONTA\nPedido ${pcode} · Valor ${brl(valor)}\nO comprovante vai na próxima mensagem.\n\nOlá, Melora! Meu pedido:\n\n${pedido()}`
   : `⏳ PIX PENDENTE\nPedido ${pcode} · Valor ${brl(valor)}\n\nOlá, Melora! Meu pedido (vou pagar depois):\n\n${pedido()}`)
   + (online ? `\n\n(Pedido já registrado no sistema da Melora.)` : `\n\nCódigo do pedido para o nosso sistema (pode enviar junto):\n${refApp(pago)}`);
@@ -970,14 +986,16 @@ $("#form").addEventListener("submit", async e => {
     const r = await rpc("criar_pedido_site", { payload: { codigo: pcode, nome: $("#nome").value.trim(),
       itens: cafes(), acess: acess(), entrega: $("#entrega").value,
       coleta: $("#coleta").value, endereco: $("#endereco").value.trim(), turno: ent().fee ? $("#turno").value : "", obs: $("#obs").value.trim(),
-      tel: cupom ? cupom.tel : "", cupom: cupom ? cupom.codigo : "" } });
+      tel: cupom ? cupom.tel : "", cupom: cupom ? cupom.codigo : "", pagamento: pg(), troco: pg() === "dinheiro" ? $("#troco").value.trim() : "" } });
     online = true; if (r && r.codigo) pcode = r.codigo;
     valor = r && r.total != null ? Number(r.total) : total();
     if (cupom) { try { localStorage.removeItem("melora-cupom"); } catch(er) {} }
-  } catch (err) { if (err.server) { toast(err.message); btn.disabled = false; btn.textContent = "Ir para o pagamento com Pix"; return; } }
-  btn.disabled = false; btn.textContent = "Ir para o pagamento com Pix";
+  } catch (err) { if (err.server) { toast(err.message); btn.disabled = false; btn.textContent = PG[pg()].btn; return; } }
+  btn.disabled = false; btn.textContent = PG[pg()].btn;
   $("#ptotal").textContent = brl(valor); $("#pcode").textContent = pcode;
-  const on = !!PIX.chave; $("#pixon").hidden = !on; $("#pixoff").hidden = on;
+  const ehPix = pg() === "pix", on = ehPix && !!PIX.chave; $("#pixon").hidden = !on; $("#pixoff").hidden = !ehPix || on;
+  $("#ptit").textContent = PG[pg()].tit; $("#psteps").hidden = !ehPix; $("#later").hidden = !ehPix;
+  $("#paid").textContent = ehPix ? "Já paguei: enviar pedido no WhatsApp" : "Enviar pedido no WhatsApp";
   if (on) {
     const code = pixPayload(valor, pcode); $("#pcc").value = code;
     try { const q = qrcode(0, "M"); q.addData(code); q.make(); $("#pqr").innerHTML = q.createSvgTag({cellSize: 5, margin: 3, scalable: true}); }
@@ -987,8 +1005,8 @@ $("#form").addEventListener("submit", async e => {
 });
 $("#pback").addEventListener("click", () => { $("#pay").hidden = true; $("#form").hidden = false; });
 $("#pcopy").addEventListener("click", async () => { const t=$("#pcc"); try { await navigator.clipboard.writeText(t.value); toast("Código Pix copiado"); } catch(e) { t.select(); toast("Código selecionado: copie e cole no banco"); } });
-$("#paid").addEventListener("click", () => { if (online) rpc("informar_pagamento", { p_codigo: pcode }).catch(() => {}); wa(WHATS, mensagem(true)); toast("Agora anexe o comprovante na conversa"); });
-$("#paid2").addEventListener("click", () => { if (online) rpc("informar_pagamento", { p_codigo: pcode }).catch(() => {}); wa(WHATS2, mensagem(true)); });
+$("#paid").addEventListener("click", () => { if (pg() !== "pix") { wa(WHATS, mensagem(false)); toast("Pedido enviado"); return; } if (online) rpc("informar_pagamento", { p_codigo: pcode }).catch(() => {}); wa(WHATS, mensagem(true)); toast("Agora anexe o comprovante na conversa"); });
+$("#paid2").addEventListener("click", () => { if (online && pg() === "pix") rpc("informar_pagamento", { p_codigo: pcode }).catch(() => {}); wa(WHATS2, mensagem(true)); });
 $("#later").addEventListener("click", () => wa(WHATS, mensagem(false)));
 $("#copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("#msg").textContent); toast("Pedido copiado"); }
@@ -1081,7 +1099,7 @@ $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipb
     if (!r.ok) throw 0;
     const L = await r.json();
     if (!L.length) { box.innerHTML = '<p class="lead">Novidades chegando. Volte logo!</p>'; return; }
-    L.forEach(a => { ACC[a.id] = {nome: esc(a.nome), medida: esc(a.medida), preco: Number(a.preco) || 0, img: esc(a.fotos[0] || "img/logo-icon.png"),
+    L.forEach(a => { ACC[a.id] = {nome: esc(a.nome), medida: esc(a.medida), preco: Number(a.preco) || 0, img: esc(a.fotos[0] || "img/logo-icon.png"), fotos: a.fotos,
       cores: (a.cores || []).filter(c => c && c.nome), venda: a.status === "a_venda" && Number(a.preco) > 0}; });
     // tira da sacola o que deixou de estar à venda e ajusta ao estoque da cor
     Object.keys(cart).forEach(k => { const c = accKey(k); if (!c) return; const x = ACC[c.id];
@@ -1101,7 +1119,7 @@ $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipb
       const cor1 = venda ? (cores.find(c => c.qtd > 0) || {}).nome || "" : "";
       const chips = cores.length ? `<div class="cores" role="group" aria-label="Cores disponíveis">${cores.map(c => `<button type="button" data-cor="${esc(c.nome)}" aria-pressed="${c.nome === cor1}" ${venda && !(c.qtd > 0) ? 'disabled title="Esgotada"' : ""}>${esc(c.nome)}${c.qtd > 0 ? "" : " · esgotada"}</button>`).join("")}</div>` : "";
       const dt = `data-nome="${nm}" data-medida="${esc(a.medida)}" data-preco="${Number(a.preco) || 0}" data-modo="${venda ? "venda" : esgot ? "volta" : "breve"}"`;
-      return `<article class="prod">${phv}<div class="bd"><span class="tag">${venda ? "À venda" : esgot ? "Esgotado" : "Em breve"}</span><h3>${nm}</h3><p>${esc(a.descricao)}</p>${chips}
+      return `<article class="prod" data-acc="${esc(a.id)}">${phv}<div class="bd"><span class="tag">${venda ? "À venda" : esgot ? "Esgotado" : "Em breve"}</span><h3>${nm}</h3><p>${esc(a.descricao)}</p>${chips}
         <div class="buy"><span class="price${venda || esgot ? "" : " sm"}"><small>${esc(a.medida)}</small>${venda || esgot ? brl(Number(a.preco)) : "Preço em breve"}</span>${venda ? `<button class="add" type="button" data-acc="${esc(a.id)}">Adicionar</button>` : `<a class="add" ${dt} href="${esc(zap(accMsg(a.nome, a.medida, Number(a.preco), esgot ? "volta" : "breve", "")))}" target="_blank" rel="noopener">Avise-me</a>`}</div></div></article>`;
     }).join("") + `</div>`).join("");
     box.addEventListener("click", e => {
@@ -1118,6 +1136,9 @@ $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipb
       const b = e.target.closest(".cores button"); if (!b || b.disabled) return;
       const card = b.closest(".prod"), ln = card.querySelector("a.add"), on = b.getAttribute("aria-pressed") !== "true";
       card.querySelectorAll(".cores button").forEach(x => x.setAttribute("aria-pressed", x === b && on));
+      // mostra a foto da cor escolhida
+      const ac = ACC[card.dataset.acc], cf = ac && ac.cores.find(c => c.nome === b.dataset.cor), gs = card.querySelector(".gs");
+      if (on && cf && cf.foto && gs) { const i = ac.fotos.indexOf(cf.foto); if (i >= 0) gs.scrollTo({ left: i * gs.clientWidth, behavior: "smooth" }); }
       if (ln) { const d = ln.dataset; ln.href = zap(accMsg(d.nome, d.medida, +d.preco, d.modo, on ? b.dataset.cor : "")); }
     });
     const algumaVenda = L.some(a => a.status === "a_venda");

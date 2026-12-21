@@ -65,7 +65,7 @@ dialog form{padding:22px;display:grid;gap:14px}
 .foto .prev img{width:100%;height:100%;object-fit:cover}
 .check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--esp)}
 .check input{width:auto;margin:0}
-.cores{display:grid;gap:6px;margin-top:6px}.cor{display:grid;grid-template-columns:1fr 90px 34px;gap:6px;align-items:center}.cor input{margin:0}.cor button{min-height:34px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:800}
+.cores{display:grid;gap:6px;margin-top:6px}.cor{display:grid;grid-template-columns:1fr 64px 92px 34px;gap:6px;align-items:center}.cor input{margin:0}.cor button{min-height:34px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:800}
 .fotos{display:flex;gap:8px;flex-wrap:wrap}.fotos figure{position:relative;margin:0;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line);background:var(--cream)}.fotos img{width:100%;height:100%;object-fit:contain}.fotos figure{cursor:pointer}.fotos figure.sel{border:3px solid var(--honey)}.fotos .mv{top:auto;bottom:2px}.fotos .mv.l{right:auto;left:2px}
 .fotos button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(43,27,20,.8);color:#fff;cursor:pointer;font-weight:800}
 .grp{font:700 18px 'Playfair Display',Georgia,serif;margin:14px 0 2px}
@@ -259,7 +259,7 @@ dialog form{padding:22px;display:grid;gap:14px}
     </div>
     <div class="lbl">Cores e estoque<div id="aCores" class="cores"></div>
       <button type="button" class="btn ghost sm" id="aAddCor" style="margin-top:6px">+ Adicionar cor</button>
-      <div class="hint">Informe a quantidade de cada cor. Cor com 0 aparece esgotada no site; se todas zerarem, o item à venda fica "Esgotado". Sem cores, nada muda.</div></div>
+      <div class="hint">Informe a quantidade de cada cor e, se quiser, qual foto mostra essa cor (o site troca a foto quando o cliente toca na cor). Cor com 0 aparece esgotada no site; se todas zerarem, o item à venda fica "Esgotado". Sem cores, nada muda.</div></div>
     <div class="lbl">Vídeo (opcional)<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px"><span id="aVidTxt" style="color:var(--esp)"></span><button type="button" class="btn danger sm" id="aVidRm">Remover vídeo</button></div>
       <input type="file" id="aVid" accept="video/mp4,video/quicktime,video/webm" style="margin-top:6px">
       <div class="hint">Até 20 MB. Prefira vídeos curtos (15 a 30 s): carregam rápido e gastam menos da franquia grátis.</div></div>
@@ -516,9 +516,11 @@ $("#novaAba").addEventListener("click", async () => {
 
 // ---------- acessórios ----------
 const estq = a => { const c = (a.cores || []); if (!c.length) return ""; const t = c.reduce((s, x) => s + (+x.qtd || 0), 0); return t ? ` · estoque ${t}` : ' · <b style="color:#7a3b1d">esgotado</b>'; };
-const corRow = (n = "", q = 0) => `<div class="cor"><input placeholder="Cor (ex.: Preta)" maxlength="30" value="${esc(n)}" aria-label="Cor"><input type="number" min="0" step="1" inputmode="numeric" value="${+q || 0}" aria-label="Quantidade"><button type="button" aria-label="Tirar cor">×</button></div>`;
+// Cada cor pode apontar para uma das fotos (pela chave k da foto, que não muda ao reordenar).
+const corFotoOpts = v => `<option value="">Sem foto</option>` + accFotos.map((x, i) => `<option value="${x.k}"${String(x.k) === String(v) ? " selected" : ""}>Foto ${i + 1}</option>`).join("");
+const corRow = (n = "", q = 0, k = "") => `<div class="cor"><input placeholder="Cor (ex.: Preta)" maxlength="30" value="${esc(n)}" aria-label="Cor"><input type="number" min="0" step="1" inputmode="numeric" value="${+q || 0}" aria-label="Quantidade"><select aria-label="Foto desta cor">${corFotoOpts(k)}</select><button type="button" aria-label="Tirar cor">×</button></div>`;
 $("#aAddCor").addEventListener("click", () => { $("#aCores").insertAdjacentHTML("beforeend", corRow()); $("#aCores .cor:last-child input").focus(); });
-$("#aCores").addEventListener("click", e => { const b = e.target.closest("button"); if (b) b.closest(".cor").remove(); });
+$("#aCores").addEventListener("click", e => { const b = e.target.closest("button[aria-label='Tirar cor']"); if (b) b.closest(".cor").remove(); });
 const SIT = { em_breve: "em breve", a_venda: "à venda", oculto: "oculto" };
 const drawAccs = () => {
   let g = null;
@@ -543,13 +545,14 @@ $("#lAcc").addEventListener("click", async e => {
   } catch(er) { toast(er.message); }
 });
 const dlgA = $("#dlgA");
-let accAtual = null, accFotos = [], sel = 0;
+let accAtual = null, accFotos = [], sel = 0, fk = 0;
 const srcF = x => typeof x.f === "string" ? fotoSrc(x.f) : (x.u ||= URL.createObjectURL(x.f));
 const drawFotos = () => {
   sel = Math.min(sel, Math.max(accFotos.length - 1, 0));
   const c = accFotos[sel]; $("#aPrev").src = c ? srcF(c) : fotoSrc("");
   if (c) { if (![...$("#aPos").options].some(o => o.value === c.pos)) $("#aPos").add(new Option("Personalizado (" + c.pos + ")", c.pos)); $("#aPos").value = c.pos; $("#aZoom").value = c.zoom; }
   enqAcc();
+  document.querySelectorAll("#aCores .cor select").forEach(s => { const v = s.value; s.innerHTML = corFotoOpts(v); });
   $("#aFotos").innerHTML = accFotos.map((x, i) => `<figure class="${i === sel ? "sel" : ""}" data-sel="${i}"><img src="${esc(srcF(x))}" alt="Foto ${i + 1}" style="object-position:${esc(x.pos)};transform-origin:${esc(x.pos)};transform:scale(${x.zoom})"><button type="button" data-rm="${i}" aria-label="Tirar foto">×</button>${i ? `<button type="button" class="mv l" data-mvf="${i}" data-d="-1" aria-label="Mover para a esquerda">←</button>` : ""}${i < accFotos.length - 1 ? `<button type="button" class="mv" data-mvf="${i}" data-d="1" aria-label="Mover para a direita">→</button>` : ""}</figure>`).join("") || '<span class="hint">Sem foto ainda.</span>';
 };
 $("#aFotos").addEventListener("click", e => {
@@ -561,7 +564,7 @@ $("#aFotos").addEventListener("click", e => {
   drawFotos();
 });
 $("#aFoto").addEventListener("change", async () => {
-  for (const f of $("#aFoto").files) { try { accFotos.push({ f: await reduzir(f), pos: "50% 50%", zoom: 1 }); sel = accFotos.length - 1; } catch(e) { $("#aErr").textContent = "Não consegui ler uma das imagens."; } }
+  for (const f of $("#aFoto").files) { try { accFotos.push({ k: ++fk, f: await reduzir(f), pos: "50% 50%", zoom: 1 }); sel = accFotos.length - 1; } catch(e) { $("#aErr").textContent = "Não consegui ler uma das imagens."; } }
   $("#aFoto").value = ""; drawFotos();
 });
 const abrirAcc = a => {
@@ -570,8 +573,9 @@ const abrirAcc = a => {
   $("#aTitulo").textContent = a ? "Editar acessório" : "Novo acessório";
   $("#aGrupos").innerHTML = [...new Set(accs.map(x => x.grupo))].map(g => `<option value="${esc(g)}">`).join("");
   $("#aNome").value = v.nome; $("#aGrupo").value = v.grupo; $("#aMedida").value = v.medida || ""; $("#aDesc").value = v.descricao || "";
-  $("#aPreco").value = v.preco ?? ""; $("#aStatus").value = v.status; $("#aCores").innerHTML = (v.cores || []).map(c => corRow(c.nome, c.qtd)).join(""); const aj = v.fotos_ajuste || [];
-  accFotos = v.fotos.map((f, i) => ({ f, pos: (aj[i] && aj[i].pos) || v.foto_pos || "50% 50%", zoom: Number((aj[i] && aj[i].zoom) || v.foto_zoom) || 1 }));
+  $("#aPreco").value = v.preco ?? ""; $("#aStatus").value = v.status; const aj = v.fotos_ajuste || [];
+  accFotos = v.fotos.map((f, i) => ({ k: ++fk, f, pos: (aj[i] && aj[i].pos) || v.foto_pos || "50% 50%", zoom: Number((aj[i] && aj[i].zoom) || v.foto_zoom) || 1 }));
+  $("#aCores").innerHTML = (v.cores || []).map(c => corRow(c.nome, c.qtd, (accFotos.find(x => x.f === c.foto) || {}).k)).join("");
   sel = 0; drawFotos();
   $("#aApagar").classList.toggle("hidden", !a); vidA.set(a && a.video_url);
   dlgA.showModal();
@@ -589,7 +593,7 @@ $("#fAcc").addEventListener("submit", async e => {
   if ($("#aStatus").value === "a_venda" && preco === null) { $("#aErr").textContent = "Para ficar à venda, informe o preço."; return; }
   const dados = { nome: $("#aNome").value.trim(), grupo: $("#aGrupo").value.trim(), medida: $("#aMedida").value.trim(),
     descricao: $("#aDesc").value.trim(), preco, status: $("#aStatus").value,
-    cores: [...document.querySelectorAll("#aCores .cor")].map(r => ({ nome: r.children[0].value.trim(), qtd: Math.max(0, parseInt(r.children[1].value, 10) || 0) })).filter(c => c.nome), foto_pos: $("#aPos").value, foto_zoom: +$("#aZoom").value };
+    cores: [...document.querySelectorAll("#aCores .cor")].map(r => ({ nome: r.children[0].value.trim(), qtd: Math.max(0, parseInt(r.children[1].value, 10) || 0), k: r.children[2].value })).filter(c => c.nome), foto_pos: $("#aPos").value, foto_zoom: +$("#aZoom").value };
   $("#aSalvar").disabled = true;
   try {
     let id = accAtual && accAtual.id;
@@ -597,6 +601,7 @@ $("#fAcc").addEventListener("submit", async e => {
     dados.video_url = await vidA.valor("acc-" + id);
     dados.fotos = []; dados.fotos_ajuste = accFotos.map(x => ({ pos: x.pos, zoom: x.zoom }));
     for (const x of accFotos) dados.fotos.push(typeof x.f === "string" ? x.f : (x.f = await enviarFoto(x.f, "acc-" + id)));
+    dados.cores = dados.cores.map(({ k, ...c }) => { const x = accFotos.find(y => String(y.k) === k); return x ? { ...c, foto: x.f } : c; });
     if (accFotos[0]) { dados.foto_pos = accFotos[0].pos; dados.foto_zoom = accFotos[0].zoom; }
     if (accAtual) {
       const [r] = await api(`/rest/v1/acessorios?id=eq.${encodeURIComponent(id)}`, { method:"PATCH", body: JSON.stringify(dados) });

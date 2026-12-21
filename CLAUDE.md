@@ -26,6 +26,8 @@ docs/   → decisões e manuais.
   Acessórios à venda entram na mesma sacola/Pix (`payload.acess` = [[id, qtd, cor]]); o estoque por cor baixa no pedido e volta se cancelar.
 - **Pix:** QR e Copia e Cola gerados no navegador (padrão BR Code, CRC16). Chave aleatória em `PIX.chave`.
   O cliente só "informa" o pagamento; quem marca "pago" é a equipe, depois de conferir o extrato.
+  Outras formas (`pedidos.forma_pagamento`): `link_cartao` (equipe manda link pelo WhatsApp), `cartao_entrega` e `dinheiro`
+  (troco vai em obs). Cartão/dinheiro na entrega só na Entrega Melora (regra também no banco).
 - **WhatsApp:** principal `wa.me/558194776613` (SEM o 9 extra, conta antiga), reserva `wa.me/5581933008872`.
   Na tela, mostrar (81) 99477-6613 e (81) 93300-8872. Nunca mostrar nomes da equipe no site.
 - **Entrega Melora:** R$ 2, pedido mínimo R$ 30 (regra também no banco). Por segurança, nunca dizer quem entrega
