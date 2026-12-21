@@ -23,6 +23,7 @@ docs/   → decisões e manuais.
 - **Preços e vitrine:** a fonte da verdade é a tabela `produtos` (+ `abas`; acessórios na tabela `acessorios`, página #acessorios), editada pelo dono no painel
   `site/admin/` (login Supabase, só `papel = 'dono'`; fotos no bucket `produtos`). O site lê do banco ao abrir;
   o array `P` em site/index.html é só reserva se o banco falhar (atualize de vez em quando). O banco recalcula o total do pedido.
+  Acessórios à venda entram na mesma sacola/Pix (`payload.acess` = [[id, qtd, cor]]); o estoque por cor baixa no pedido e volta se cancelar.
 - **Pix:** QR e Copia e Cola gerados no navegador (padrão BR Code, CRC16). Chave aleatória em `PIX.chave`.
   O cliente só "informa" o pagamento; quem marca "pago" é a equipe, depois de conferir o extrato.
 - **WhatsApp:** principal `wa.me/558194776613` (SEM o 9 extra, conta antiga), reserva `wa.me/5581933008872`.

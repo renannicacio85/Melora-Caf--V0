@@ -808,6 +808,11 @@ const $ = s => document.querySelector(s);
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem("melora-bag")||"{}") || {}; } catch(e) { cart = {}; }
 const save = () => { try { localStorage.setItem("melora-bag", JSON.stringify(cart)); } catch(e) {} };
+// Sacola: café = slug; acessório = "a:ID" ou "a:ID|Cor". ACC vem do banco (página Acessórios).
+const ACC = {};
+const accKey = k => { const m = /^a:([^|]*)\|?(.*)$/.exec(k); return m ? {id: m[1], cor: m[2]} : null; };
+const itemOf = k => { const a = accKey(k); if (!a) return P.find(p => p.id === k);
+  const x = ACC[a.id]; return x && {nome: x.nome + (a.cor ? ` · ${esc(a.cor)}` : ""), preco: x.preco, peso: x.medida || "Acessório", img: x.img, max: a.cor ? (x.cores.find(c => c.nome === a.cor) || {}).qtd || 0 : 50}; };
 
 const grid = $("#grid");
 const render = f => {
@@ -848,7 +853,7 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
     document.querySelector(".tabs").innerHTML = `<button data-f="todos" aria-pressed="true">Todos</button>` +
       usadas.map(a => `<button data-f="${esc(a.id)}" aria-pressed="false">${esc(a.nome)}</button>`).join("");
     bindTabs(); render("todos");
-    Object.keys(cart).forEach(id => { if (!P.some(p => p.id === id)) delete cart[id]; }); save();
+    Object.keys(cart).forEach(id => { if (!accKey(id) && !P.some(p => p.id === id)) delete cart[id]; }); save(); drawBag();
     if (window.meloraVitrine) window.meloraVitrine();
   } catch(e) {}
 })();
@@ -859,7 +864,7 @@ const MIN = 30;
 const ENT = {app:{label:"Entregador de app (cliente chama)",fee:0,note:"Horário de coleta a definir: combinamos pelo WhatsApp. Depois, você chama o app e manda o print com nome, placa e código."},
   norte:{label:"Entrega Melora · sábado · Zona Norte",fee:2,note:"Pedido mínimo R$ 30. Pedidos até sexta, 20h. PIX antes da rota."},
   sul:{label:"Entrega Melora · domingo · Zona Sul",fee:2,note:"Pedido mínimo R$ 30. Pedidos até sábado, 20h. PIX antes da rota."}};
-const sub = () => Object.entries(cart).reduce((s,[id,q]) => s + (P.find(p=>p.id===id)?.preco||0)*q, 0);
+const sub = () => Object.entries(cart).reduce((s,[id,q]) => s + (itemOf(id)?.preco||0)*q, 0);
 const ent = () => ENT[$("#entrega").value] || ENT.app;
 // Cupom de fidelidade (NFC): conferido no banco; aqui é só a prévia. O banco recalcula o desconto no pedido.
 let cupom = null;
@@ -875,9 +880,9 @@ const drawCupom = () => {
 };
 const drawShip = () => { const e = ent(); $("#endbox").hidden = !e.fee; $("#colbox").hidden = !!e.fee; $("#shipnote").textContent = e.note; $("#frete").textContent = !sub() ? "—" : e.fee ? brl(e.fee) : "pago no app"; $("#subtotal").textContent = brl(sub()); $("#total").textContent = brl(total()); drawCupom(); };
 const drawBag = () => {
-  const ids = Object.keys(cart).filter(id => cart[id]>0 && P.find(p=>p.id===id));
+  const ids = Object.keys(cart).filter(id => cart[id]>0 && itemOf(id));
   $("#count").textContent = ids.reduce((s,id)=>s+cart[id],0);
-  $("#items").innerHTML = ids.length ? ids.map(id => { const p=P.find(x=>x.id===id); return `
+  $("#items").innerHTML = ids.length ? ids.map(id => { const p=itemOf(id); return `
     <div class="it"><img src="${p.img}" alt=""><div><b>${p.nome}</b><small>${brl(p.preco)} · ${p.peso}</small></div>
     <div class="qty"><button data-d="-1" data-id="${id}" aria-label="Menos">−</button><output>${cart[id]}</output><button data-d="1" data-id="${id}" aria-label="Mais">+</button></div></div>`; }).join("")
     : `<p class="empty">Sua sacola está vazia.<br>Que tal começar pelo Tradicional?</p>`;
@@ -896,7 +901,9 @@ grid.addEventListener("click", e => {
 });
 $("#items").addEventListener("click", e => {
   const b = e.target.closest("button[data-d]"); if (!b) return;
-  const id=b.dataset.id; cart[id]=Math.max(0,(cart[id]||0)+Number(b.dataset.d));
+  const id=b.dataset.id, it=itemOf(id);
+  if (it && it.max != null && Number(b.dataset.d) > 0 && (cart[id]||0) >= it.max) { toast(`Só ${it.max} em estoque`); return; }
+  cart[id]=Math.max(0,(cart[id]||0)+Number(b.dataset.d));
   if (!cart[id]) delete cart[id]; save(); drawBag();
 });
 
@@ -929,15 +936,17 @@ const rpc = async (fn, body) => {
   return j;
 };
 const pedido = () => {
-  const ids = Object.keys(cart).filter(id=>cart[id]>0);
-  const linhas = ids.map(id => { const p=P.find(x=>x.id===id); return `• ${cart[id]}x ${p.nome} (${p.peso}) — ${brl(p.preco*cart[id])}`; });
+  const ids = Object.keys(cart).filter(id=>cart[id]>0 && itemOf(id));
+  const linhas = ids.map(id => { const p=itemOf(id); return `• ${cart[id]}x ${p.nome} (${p.peso}) — ${brl(p.preco*cart[id])}`; });
   const obs = $("#obs").value.trim();
   const e = ent(); const end = $("#endereco").value.trim();
   const entTxt = e.fee ? `${e.label} (${brl(e.fee)})\nTurno: ${$("#turno").value}\nEndereço: ${end}` : `${e.label}\nPonto de coleta: ${$("#coleta").value}\nAssim que combinarmos o horário, mando o print do entregador.`;
   return `${linhas.join("\n")}\n\nSubtotal: ${brl(sub())}${desconto()?`\nCupom fidelidade ${cupom.codigo}: −${brl(desconto())}`:""}${e.fee?`\nEntrega: ${brl(e.fee)}`:""}\nTotal: ${brl(valor)}\n\nNome: ${$("#nome").value.trim()}\nEntrega: ${entTxt}${obs?`\nObs.: ${obs}`:""}`;
 };
+const cafes = () => Object.keys(cart).filter(id => cart[id] > 0 && !accKey(id)).map(id => [id, cart[id]]);
+const acess = () => Object.keys(cart).filter(id => cart[id] > 0 && accKey(id)).map(id => { const a = accKey(id); return [a.id, cart[id], a.cor]; });
 const refApp = pago => {
-  const o = {v:1, id:pcode, it:Object.keys(cart).filter(id=>cart[id]>0).map(id=>[id,cart[id]]), ent:$("#entrega").value,
+  const o = {v:1, id:pcode, it:cafes(), ac:acess(), ent:$("#entrega").value,
     col:$("#coleta").value, end:$("#endereco").value.trim(), turno:ent().fee?$("#turno").value:"", nome:$("#nome").value.trim(),
     obs:$("#obs").value.trim(), tot:valor, fee:sub()?ent().fee:0, pago:!!pago, cup:cupom?cupom.codigo:"", tel:cupom?cupom.tel:""};
   return "MLR1." + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -949,7 +958,7 @@ const mensagem = pago => (pago
 const wa = (num, txt) => { const a = document.createElement("a"); a.href = `https://wa.me/${num}?text=${encodeURIComponent(txt)}`; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); $("#msg").textContent = txt; $("#wa1").href = `https://wa.me/${WHATS}?text=${encodeURIComponent(txt)}`; $("#wa2").href = `https://wa.me/${WHATS2}?text=${encodeURIComponent(txt)}`; $("#fallback").hidden = false; };
 $("#form").addEventListener("submit", async e => {
   e.preventDefault();
-  if (!Object.keys(cart).length) { toast("Adicione um café à sacola"); return; }
+  if (!Object.keys(cart).length) { toast("Adicione um item à sacola"); return; }
   if (!$("#nome").value.trim()) { $("#nome").focus(); toast("Informe seu nome"); return; }
   if (ent().fee && sub() < MIN) { toast(`Entrega Melora a partir de ${brl(MIN)}`); return; }
   if (ent().fee && !$("#endereco").value.trim()) { $("#endereco").focus(); toast("Informe o endereço de entrega"); return; }
@@ -959,7 +968,7 @@ $("#form").addEventListener("submit", async e => {
   online = false; valor = total();
   try {
     const r = await rpc("criar_pedido_site", { payload: { codigo: pcode, nome: $("#nome").value.trim(),
-      itens: Object.keys(cart).filter(id => cart[id] > 0).map(id => [id, cart[id]]), entrega: $("#entrega").value,
+      itens: cafes(), acess: acess(), entrega: $("#entrega").value,
       coleta: $("#coleta").value, endereco: $("#endereco").value.trim(), turno: ent().fee ? $("#turno").value : "", obs: $("#obs").value.trim(),
       tel: cupom ? cupom.tel : "", cupom: cupom ? cupom.codigo : "" } });
     online = true; if (r && r.codigo) pcode = r.codigo;
@@ -1068,16 +1077,23 @@ $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipb
   };
   try {
     const h = { apikey: S.supabaseAnon, Authorization: "Bearer " + S.supabaseAnon };
-    const r = await fetch(`${S.supabaseUrl}/rest/v1/acessorios?select=nome,grupo,medida,descricao,preco,status,cores,fotos,fotos_ajuste,foto_pos,foto_zoom,video_url&order=ordem`, {headers:h});
+    const r = await fetch(`${S.supabaseUrl}/rest/v1/acessorios?select=id,nome,grupo,medida,descricao,preco,status,cores,fotos,fotos_ajuste,foto_pos,foto_zoom,video_url&order=ordem`, {headers:h});
     if (!r.ok) throw 0;
     const L = await r.json();
     if (!L.length) { box.innerHTML = '<p class="lead">Novidades chegando. Volte logo!</p>'; return; }
+    L.forEach(a => { ACC[a.id] = {nome: esc(a.nome), medida: esc(a.medida), preco: Number(a.preco) || 0, img: esc(a.fotos[0] || "img/logo-icon.png"),
+      cores: (a.cores || []).filter(c => c && c.nome), venda: a.status === "a_venda" && Number(a.preco) > 0}; });
+    // tira da sacola o que deixou de estar à venda e ajusta ao estoque da cor
+    Object.keys(cart).forEach(k => { const c = accKey(k); if (!c) return; const x = ACC[c.id];
+      const max = !x || !x.venda ? 0 : x.cores.length ? ((x.cores.find(o => o.nome === c.cor) || {}).qtd || 0) : 50;
+      if (!max || (x.cores.length && !c.cor)) delete cart[k]; else cart[k] = Math.min(cart[k], max); });
+    save(); drawBag();
     const grupos = [...new Set(L.map(a => a.grupo))];
     box.innerHTML = grupos.map(g => `<h3 class="acccat">${esc(g)}</h3><div class="grid">` + L.filter(a => a.grupo === g).map(a => {
       const st = i => { const j = (a.fotos_ajuste || [])[i] || {}, p = esc(j.pos || a.foto_pos), z = Number(j.zoom || a.foto_zoom) || 1; return `style="object-position:${p};transform-origin:${p};--z:${z}"`; };
       const cores = (a.cores || []).filter(c => c && c.nome), temCor = cores.some(c => c.qtd > 0);
       const esgot = a.status === "a_venda" && cores.length > 0 && !temCor;
-      const venda = a.status === "a_venda" && !esgot, fs = a.fotos.length ? a.fotos : ["img/logo-icon.png"], nm = esc(a.nome);
+      const venda = a.status === "a_venda" && !esgot && Number(a.preco) > 0, fs = a.fotos.length ? a.fotos : ["img/logo-icon.png"], nm = esc(a.nome);
       const ph = fs.length > 1
         ? `<div class="ph acc gal"><div class="gs" tabindex="0" aria-label="Fotos: ${nm}">${fs.map((f,i) => `<span class="sl"><img src="${esc(f)}" alt="${nm}, foto ${i+1} de ${fs.length}" loading="lazy" ${st(i)}></span>`).join("")}</div><button class="gp" type="button" aria-label="Foto anterior">‹</button><button class="gn" type="button" aria-label="Próxima foto">›</button><div class="gd" aria-hidden="true">${fs.map((f,i) => `<i class="${i?"":"on"}"></i>`).join("")}</div></div>`
         : `<div class="ph acc"><img src="${esc(fs[0])}" alt="${nm}" loading="lazy" ${st(0)}></div>`;
@@ -1086,17 +1102,27 @@ $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipb
       const chips = cores.length ? `<div class="cores" role="group" aria-label="Cores disponíveis">${cores.map(c => `<button type="button" data-cor="${esc(c.nome)}" aria-pressed="${c.nome === cor1}" ${venda && !(c.qtd > 0) ? 'disabled title="Esgotada"' : ""}>${esc(c.nome)}${c.qtd > 0 ? "" : " · esgotada"}</button>`).join("")}</div>` : "";
       const dt = `data-nome="${nm}" data-medida="${esc(a.medida)}" data-preco="${Number(a.preco) || 0}" data-modo="${venda ? "venda" : esgot ? "volta" : "breve"}"`;
       return `<article class="prod">${phv}<div class="bd"><span class="tag">${venda ? "À venda" : esgot ? "Esgotado" : "Em breve"}</span><h3>${nm}</h3><p>${esc(a.descricao)}</p>${chips}
-        <div class="buy"><span class="price${venda || esgot ? "" : " sm"}"><small>${esc(a.medida)}</small>${venda || esgot ? brl(Number(a.preco)) : "Preço em breve"}</span><a class="add" ${dt} href="${esc(zap(accMsg(a.nome, a.medida, Number(a.preco), venda ? "venda" : esgot ? "volta" : "breve", cor1)))}" target="_blank" rel="noopener">${venda ? "Quero este" : "Avise-me"}</a></div></div></article>`;
+        <div class="buy"><span class="price${venda || esgot ? "" : " sm"}"><small>${esc(a.medida)}</small>${venda || esgot ? brl(Number(a.preco)) : "Preço em breve"}</span>${venda ? `<button class="add" type="button" data-acc="${esc(a.id)}">Adicionar</button>` : `<a class="add" ${dt} href="${esc(zap(accMsg(a.nome, a.medida, Number(a.preco), esgot ? "volta" : "breve", "")))}" target="_blank" rel="noopener">Avise-me</a>`}</div></div></article>`;
     }).join("") + `</div>`).join("");
     box.addEventListener("click", e => {
+      const ad = e.target.closest("button[data-acc]");
+      if (ad) {
+        const x = ACC[ad.dataset.acc], sel = ad.closest(".prod").querySelector('.cores button[aria-pressed="true"]');
+        if (x.cores.length && !sel) { toast("Escolha a cor"); return; }
+        const k = "a:" + ad.dataset.acc + (x.cores.length ? "|" + sel.dataset.cor : ""), it = itemOf(k);
+        if ((cart[k] || 0) >= it.max) { toast(`Só ${it.max} em estoque nessa cor`); return; }
+        cart[k] = (cart[k] || 0) + 1; save(); drawBag();
+        ad.textContent = "Adicionado ✓"; ad.classList.add("ok"); setTimeout(() => { ad.textContent = "Adicionar"; ad.classList.remove("ok"); }, 1200);
+        toast("Adicionado à sacola"); return;
+      }
       const b = e.target.closest(".cores button"); if (!b || b.disabled) return;
       const card = b.closest(".prod"), ln = card.querySelector("a.add"), on = b.getAttribute("aria-pressed") !== "true";
       card.querySelectorAll(".cores button").forEach(x => x.setAttribute("aria-pressed", x === b && on));
-      const d = ln.dataset; ln.href = zap(accMsg(d.nome, d.medida, +d.preco, d.modo, on ? b.dataset.cor : ""));
+      if (ln) { const d = ln.dataset; ln.href = zap(accMsg(d.nome, d.medida, +d.preco, d.modo, on ? b.dataset.cor : "")); }
     });
     const algumaVenda = L.some(a => a.status === "a_venda");
     $("#accsoon").hidden = algumaVenda;
-    if (algumaVenda) $("#acclead").textContent = "Os itens à venda são pedidos pelo WhatsApp. Nos que estão em breve, toque em \"Avise-me\" e a gente manda o preço assim que chegar.";
+    if (algumaVenda) $("#acclead").textContent = "Os itens à venda vão para a sacola junto com o café e são pagos no mesmo Pix. Nos que estão em breve, toque em \"Avise-me\" e a gente manda o preço assim que chegar.";
     box.querySelectorAll(".gal").forEach(g => {
       const gs = g.querySelector(".gs"), dots = g.querySelectorAll(".gd i");
       const ir = d => gs.scrollBy({ left: d * gs.clientWidth });
