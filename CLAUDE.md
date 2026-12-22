@@ -40,6 +40,8 @@ docs/   → decisões e manuais.
   Pedido do site importado no V2.1 (obs "Site MELxxxx") não é contado de novo. Custo vem da última venda; o que não tem fica em `fin_custos` (só dono).
 - **WhatsApp:** principal `wa.me/558194776613` (SEM o 9 extra, conta antiga), reserva `wa.me/5581933008872`.
   Na tela, mostrar (81) 99477-6613 e (81) 93300-8872. Nunca mostrar nomes da equipe no site.
+- **Contato e promoções (0020):** WhatsApp e e-mail são opcionais no pedido. `pedidos.aceita_promo` só fica verdadeiro se o cliente marcar
+  a caixa (nunca pré-marcada) e informar o WhatsApp. Lista e retirada em /app/ → Ajustes. Regras do pedido ficam em `criar_pedido_base`.
 - **Entrega Melora:** R$ 2, pedido mínimo R$ 30 (regra também no banco). Por segurança, nunca dizer quem entrega
   (sem "nós mesmos", "de moto", "nossa rota", "os donos"). Use "Entrega Melora" e "o pedido saiu para entrega".
 
