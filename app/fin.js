@@ -153,7 +153,7 @@ function doV2(arq) {
   const ok = d => { if (!/^\d{4}-\d\d-\d\d$/.test(d.data || "") || !d.id || !isFinite(+d.total)) throw new Error("Registro sem data, código ou valor: " + (d.id || "?")); return d; };
   return {
     vendas: arq.vendas.map(ok).map(v => ({ legado_id: v.id, data: v.data, cliente_nome: v.cliente || "", tel: v.tel || tels[(v.cliente || "").trim().toLowerCase()] || "",
-      canal: v.canal || "", vendedor: v.vendedor || "", local_estoque: v.loc || "afogados", itens: v.itens || [], total: +v.total, custo: +v.custo || 0,
+      canal: v.canal || "", empresa: v.local || "", vendedor: v.vendedor || "", local_estoque: v.loc || "afogados", itens: v.itens || [], total: +v.total, custo: +v.custo || 0,
       frete: +v.frete || 0, frete_quem: v.freteQuem === "melora" ? "melora" : "cliente", pago: !!v.pago, forma_pagamento: v.pagamento || "", obs: v.obs || "", pedido_legado: v.pedidoId || "" })),
     compras: arq.compras.map(ok).map(k => ({ legado_id: k.id, codigo: k.codigo || "", data: k.data, loja: k.loja || "", local_estoque: k.loc || "afogados",
       itens: k.itens || [], frete: +k.frete || 0, total: +k.total })) };
