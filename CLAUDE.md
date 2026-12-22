@@ -8,8 +8,10 @@ Responda em português, direto, e mostre a conta quando envolver dinheiro.
 site/   → site público (HTML/CSS/JS puro, sem build). GitHub Pages: raiz do domínio.
 site/admin/ → painel gerencial do dono (produtos, acessórios, fotos, preços, abas, fidelidade). GitHub Pages: /admin/.
 site/fidelidade/ → página aberta pela tag NFC (cupom de fidelidade). GitHub Pages: /fidelidade/.
-app/    → app V3 (PWA, login Supabase). GitHub Pages: /app/. Vender, Pedidos e Estoque para a equipe; Financeiro e Ajustes só para o dono.
-tests/  → testes das contas do financeiro: `node --test tests/*.test.js` (rodar sempre que mexer em app/fin.js).
+app/    → MELORA APP (PWA, login Supabase). GitHub Pages: /app/. É o único app: substituiu o V2.1 (artefato) e abre o painel do site por dentro.
+          app.js (sessão, dados, financeiro, ajustes, MENU e rotas) · telas.js (vendas, estoque, relatórios, cadastros) ·
+          estoque.js, vendas.js, fin.js (contas puras, com testes). Mudou um .js: suba o `?v=` no index.html.
+tests/  → testes das contas do financeiro: `node --test tests/*.test.js` (rodar sempre que mexer em app/fin.js, app/vendas.js ou app/estoque.js).
 supabase/migrations/ → SQL da base (Postgres + RLS). Aplicar em ordem numérica.
 docs/   → decisões e manuais.
 ```
@@ -34,8 +36,8 @@ docs/   → decisões e manuais.
   equipamento é investimento; frete cobrado do cliente é repasse, nunca receita.
   Antes de `fin_config.inicio_retiradas` toda saída é "bolso" (investimento do sócio, não mexe no caixa); depois é "caixa". Dá para trocar item a item.
   Divisão giro/sócios/investimentos: percentuais editáveis (somam 100), gravados no fechamento de cada mês. Mudar depois não altera mês fechado.
-  Nomes dos sócios ficam só no banco. Enquanto o V2.1 estiver em uso, `fin_sincronizar_v2` traz vendas e compras (repetível, por `legado_id`):
-  no V2.1, Config. → "Copiar dados para o Financeiro"; no V3, Ajustes → colar.
+  Nomes dos sócios ficam só no banco. `fin_sincronizar_v2` (Ajustes → colar) só existe para trazer algo que ainda tenha sido lançado no V2.1:
+  não sobrescreve o que foi editado aqui (`editado_em`) nem traz de volta o que foi apagado (`v2_apagados`).
   Pedido do site vira venda sozinho (0019) quando `pagamento_status = pago` ou `status = entregue`; cancelar tira a venda.
   Pedido do site importado no V2.1 (obs "Site MELxxxx") não é contado de novo. Custo vem da última venda; o que não tem fica em `fin_custos` (só dono).
 - **WhatsApp:** principal `wa.me/558194776613` (SEM o 9 extra, conta antiga), reserva `wa.me/5581933008872`.
@@ -43,10 +45,16 @@ docs/   → decisões e manuais.
 - **Vender, Pedidos e Estoque (0022):** a tela só manda produto e quantidade; preço, custo e baixa são feitos no banco (`salvar_venda`, `salvar_pedido`,
   `entregar_pedido`, `estoque_mover`). A regra do kit de drips existe em `app/vendas.js` e em `monta_itens`: mudar uma exige mudar a outra.
   Baixa de estoque é por referência (`estoque_ref`): sai na venda direta ou na entrega do pedido, e se corrige ao editar, desfazer ou apagar.
-  Só `skus` tem saldo aqui; insumos, produção e compras continuam no V2.1. Custo vem de `composicao` × `insumos.custo_medio` (carga de 22/12/2026).
+  Custo vem de `composicao` × `insumos.custo_medio`. O dono pode combinar um `preco` por item; os demais usam a tabela.
   Novo acesso: o dono cria o usuário no painel do Supabase e libera em Ajustes. A equipe não altera a tabela `equipe`.
+- **MELORA APP (0023):** 5 menus: Vendas, Estoque, Financeiro, Relatórios e Gerencial. Quem usa é o dono, que lança as vendas de cada vendedora
+  (o campo vendedor alimenta o relatório). Listas (equipe, canais, categorias…) ficam na tabela `listas`; nomes nunca no código.
+  Produção pronta (`salvar_producao`): entra produto, saem insumos, custo do lote fica gravado. Compra (`salvar_compra`): rateia frete, taxas e desconto,
+  dá entrada nos insumos e atualiza o custo médio. Tudo por `estoque_lanca` (referência `venda:`, `producao:`, `compra:`).
+  Excluir cadastro = `apagar_cadastro` (com histórico, só some das listas).
+  Gerencial → Site abre `/admin/?app=1` num quadro, com a sessão do app; /admin/ sozinho continua funcionando com login próprio.
 - **Contato e promoções (0020):** WhatsApp e e-mail são opcionais no pedido. `pedidos.aceita_promo` só fica verdadeiro se o cliente marcar
-  a caixa (nunca pré-marcada) e informar o WhatsApp. Lista e retirada em /app/ → Ajustes. Regras do pedido ficam em `criar_pedido_base`.
+  a caixa (nunca pré-marcada) e informar o WhatsApp. Lista e retirada em /app/ → Gerencial. Regras do pedido ficam em `criar_pedido_base`.
 - **Entrega Melora:** R$ 2, pedido mínimo R$ 30 (regra também no banco). Por segurança, nunca dizer quem entrega
   (sem "nós mesmos", "de moto", "nossa rota", "os donos"). Use "Entrega Melora" e "o pedido saiu para entrega".
 
