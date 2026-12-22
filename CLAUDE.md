@@ -8,7 +8,8 @@ Responda em português, direto, e mostre a conta quando envolver dinheiro.
 site/   → site público (HTML/CSS/JS puro, sem build). GitHub Pages: raiz do domínio.
 site/admin/ → painel gerencial do dono (produtos, acessórios, fotos, preços, abas, fidelidade). GitHub Pages: /admin/.
 site/fidelidade/ → página aberta pela tag NFC (cupom de fidelidade). GitHub Pages: /fidelidade/.
-app/    → app de vendas da equipe (PWA, login Supabase). GitHub Pages: /app/. (Fase 4)
+app/    → app V3 (PWA, login Supabase). GitHub Pages: /app/. Hoje só o Financeiro, restrito ao dono. (Fase 4)
+tests/  → testes das contas do financeiro: `node --test tests/*.test.js` (rodar sempre que mexer em app/fin.js).
 supabase/migrations/ → SQL da base (Postgres + RLS). Aplicar em ordem numérica.
 docs/   → decisões e manuais.
 ```
@@ -28,6 +29,15 @@ docs/   → decisões e manuais.
   O cliente só "informa" o pagamento; quem marca "pago" é a equipe, depois de conferir o extrato.
   Outras formas (`pedidos.forma_pagamento`): `link_cartao` (equipe manda link pelo WhatsApp), `cartao_entrega` e `dinheiro`
   (troco vai em obs). Cartão/dinheiro na entrega só na Entrega Melora (regra também no banco).
+- **Financeiro (0018, tabelas `fin_*`, só dono):** contas em `app/fin.js`, tela em `app/index.html`.
+  Lucro = vendas − custo dos produtos vendidos − frete pago pela Melora − despesas. Compra de insumo não é despesa (vira custo ao vender);
+  equipamento é investimento; frete cobrado do cliente é repasse, nunca receita.
+  Antes de `fin_config.inicio_retiradas` toda saída é "bolso" (investimento do sócio, não mexe no caixa); depois é "caixa". Dá para trocar item a item.
+  Divisão giro/sócios/investimentos: percentuais editáveis (somam 100), gravados no fechamento de cada mês. Mudar depois não altera mês fechado.
+  Nomes dos sócios ficam só no banco. Enquanto o V2.1 estiver em uso, `fin_sincronizar_v2` traz vendas e compras (repetível, por `legado_id`):
+  no V2.1, Config. → "Copiar dados para o Financeiro"; no V3, Ajustes → colar.
+  Pedido do site vira venda sozinho (0019) quando `pagamento_status = pago` ou `status = entregue`; cancelar tira a venda.
+  Pedido do site importado no V2.1 (obs "Site MELxxxx") não é contado de novo. Custo vem da última venda; o que não tem fica em `fin_custos` (só dono).
 - **WhatsApp:** principal `wa.me/558194776613` (SEM o 9 extra, conta antiga), reserva `wa.me/5581933008872`.
   Na tela, mostrar (81) 99477-6613 e (81) 93300-8872. Nunca mostrar nomes da equipe no site.
 - **Entrega Melora:** R$ 2, pedido mínimo R$ 30 (regra também no banco). Por segurança, nunca dizer quem entrega

@@ -1,0 +1,164 @@
+// Contas do financeiro (sem tela e sem rede). Testes: node --test tests/*.test.js
+// Tudo é somado em centavos para não acumular erro de arredondamento.
+(function (raiz) {
+"use strict";
+const c = v => Math.round((+v || 0) * 100);          // reais → centavos
+const r = v => Math.round(v) / 100;                  // centavos → reais
+const mesDe = d => (d || "").slice(0, 7);
+const somaMes = (m, n) => { const [a, b] = m.split("-").map(Number), t = a * 12 + b - 1 + n; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, "0")}`; };
+const soma = (l, f) => l.reduce((a, x) => a + f(x), 0);
+
+// De onde saiu o dinheiro: o que foi marcado; sem marca, bolso antes do início das retiradas e caixa depois.
+const origem = (data, marcada, cfg) => marcada || (data < cfg.inicio_retiradas ? "bolso" : "caixa");
+
+// Item de compra do V2.1: estoque (vira custo quando vende), investimento (equipamento) ou despesa (não entra na venda).
+const classeItem = i => i.categoria === "Equipamento" ? "investimento"
+  : i.insumo && i.objetivo !== "Desenvolvimento" ? "estoque" : "despesa";
+const partesCompra = k => {
+  const p = { estoque: 0, investimento: 0, despesa: 0 };
+  for (const i of k.itens || []) p[classeItem(i)] += c(i.custoFinal);
+  p.estoque += c(k.total) - p.estoque - p.investimento - p.despesa;   // centavos de arredondamento
+  return p;
+};
+
+// Frete cobrado do cliente está dentro de venda.total, mas é repassado: nunca é receita da Melora.
+const receita = v => c(v.total) - (v.frete_quem === "melora" ? 0 : c(v.frete));
+const freteMelora = v => v.frete_quem === "melora" ? c(v.frete) : 0;
+const validos = d => d.lancamentos.filter(l => !l.cancelado);
+
+// Resultado do mês pela data da venda e pela competência da despesa.
+function resultado(d, mes) {
+  const vs = d.vendas.filter(v => mesDe(v.data) === mes);
+  const nat = Object.fromEntries(d.categorias.map(x => [x.id, x]));
+  let fixas = 0, variaveis = 0; const porCat = {};
+  for (const l of validos(d)) {
+    if (l.tipo !== "despesa" || mesDe(l.competencia) !== mes) continue;
+    const k = nat[l.categoria_id], v = c(l.valor);
+    if (k && k.natureza === "fixa") fixas += v; else variaveis += v;
+    const n = k ? k.nome : "Sem categoria"; porCat[n] = (porCat[n] || 0) + v;
+  }
+  let compras = 0, invest = 0;
+  for (const k of d.compras) if (mesDe(k.data) === mes) { const p = partesCompra(k); compras += p.despesa; invest += p.investimento; }
+  if (compras) porCat["Compras de teste e sem estoque"] = compras;
+  for (const l of validos(d)) if (l.tipo === "investimento" && mesDe(l.competencia) === mes) invest += c(l.valor);
+  variaveis += compras;
+  const rec = soma(vs, receita), cmv = soma(vs, v => c(v.custo)), fr = soma(vs, freteMelora);
+  const contrib = rec - cmv - fr - variaveis, lucro = contrib - fixas;
+  // vendas necessárias para o lucro ser zero
+  const equilibrio = fixas === 0 ? (contrib >= 0 ? 0 : null) : rec > 0 && contrib > 0 ? fixas * rec / contrib : null;
+  return { mes, n: vs.length, receita: r(rec), cmv: r(cmv), frete: r(fr), variaveis: r(variaveis), fixas: r(fixas), lucro: r(lucro),
+    investimentos: r(invest), equilibrio: equilibrio === null ? null : r(equilibrio),
+    porCat: Object.entries(porCat).map(([nome, v]) => ({ nome, valor: r(v) })).sort((a, b) => b.valor - a.valor) };
+}
+
+// Vendas por vendedor. mes = "AAAA-MM" ou vazio para tudo. margem = vendas − custo − frete pago pela Melora.
+function porVendedor(d, mes) {
+  const g = {};
+  for (const v of d.vendas) {
+    if (mes && mesDe(v.data) !== mes) continue;
+    const nome = (v.vendedor || "").trim(), x = g[nome.toLowerCase()] ||= { nome, n: 0, total: 0, margem: 0, aberto: 0 };
+    x.n++; x.total += receita(v); x.margem += receita(v) - c(v.custo) - freteMelora(v); if (!v.pago) x.aberto += c(v.total);
+  }
+  const l = Object.values(g), t = soma(l, x => x.total);
+  return l.sort((a, b) => !a.nome - !b.nome || b.total - a.total)   // sem vendedor fica por último
+    .map(x => ({ nome: x.nome, n: x.n, total: r(x.total), ticket: r(x.total / x.n), margem: r(x.margem), aberto: r(x.aberto), parte: t ? x.total / t : 0 }));
+}
+
+// Tudo que entrou ou saiu, na data em que aconteceu. "bolso" não mexe no saldo do caixa.
+function movimentos(d) {
+  const cfg = d.config, m = [];
+  const add = (data, desc, valor, tipo, o = "caixa", socio = null, ref = null) => valor && m.push({ data, desc, valor: r(valor), tipo, origem: o, socio_id: o === "bolso" ? socio || cfg.socio_padrao || null : socio, ref });
+  for (const v of d.vendas) {
+    if (v.pago) add(v.pago_em || v.data, "Venda · " + (v.cliente_nome || "sem nome"), c(v.total), "venda");
+    if (c(v.frete)) add(v.data, "Frete · " + (v.cliente_nome || "sem nome"), -c(v.frete), "frete", origem(v.data, null, cfg));
+  }
+  for (const k of d.compras) { const p = partesCompra(k), o = origem(k.data, k.origem_dinheiro, cfg), n = `Compra ${k.codigo || ""} · ${k.loja || ""}`;
+    add(k.data, n, -p.estoque, "estoque", o, k.socio_id, k.id); add(k.data, n, -p.investimento, "investimento", o, k.socio_id, k.id); add(k.data, n, -p.despesa, "despesa", o, k.socio_id, k.id); }
+  for (const l of validos(d)) if (l.pago_em) add(l.pago_em, l.descricao, l.tipo === "aporte" ? c(l.valor) : -c(l.valor), l.tipo, l.origem_dinheiro, l.socio_id);
+  return m.sort((a, b) => b.data.localeCompare(a.data));
+}
+
+// Saldo no fim do dia "ate". Se há saldo conferido, parte dele (vale para o início daquele dia).
+function saldoCaixa(d, ate, movs = movimentos(d)) {
+  const cfg = d.config, de = cfg.saldo_data || "", ini = cfg.saldo_data ? c(cfg.saldo_valor) : 0;
+  return r(ini + soma(movs.filter(m => m.origem === "caixa" && m.data >= de && m.data <= ate), m => c(m.valor)));
+}
+
+// Base da divisão: só dinheiro que já entrou.
+//  lucro    = recebido − fretes − custo dos produtos recebidos − despesas pagas
+//  recebido = recebido − fretes
+function baseMes(d, mes) {
+  const rec = d.vendas.filter(v => v.pago && mesDe(v.pago_em || v.data) === mes);
+  const recebido = soma(rec, v => c(v.total) - c(v.frete)), custo = soma(rec, v => c(v.custo));
+  const desp = soma(validos(d).filter(l => l.tipo === "despesa" && l.pago_em && mesDe(l.pago_em) === mes), l => c(l.valor))
+    + soma(d.compras.filter(k => mesDe(k.data) === mes), k => partesCompra(k).despesa);
+  const lucro = recebido - custo - desp;
+  return { recebido: r(recebido), custo: r(custo), despesas: r(desp), lucro: r(lucro), resultado: r(d.config.base_divisao === "recebido" ? recebido : lucro) };
+}
+
+// Divide sem perder centavo: o que sobra do arredondamento fica no giro.
+function dividir(base, cfg) {
+  const b = Math.max(0, c(base)), s = Math.floor(b * cfg.pct_socios / 100 + 1e-6), i = Math.floor(b * cfg.pct_invest / 100 + 1e-6);
+  return { giro: r(b - s - i), socios: r(s), invest: r(i) };
+}
+
+// Prévia do fechamento: prejuízo de meses anteriores é coberto antes de dividir.
+function previa(d, mes) {
+  const ant = d.fechamentos.filter(f => mesDe(f.mes) < mes).sort((a, b) => b.mes.localeCompare(a.mes))[0];
+  const prej = ant ? Math.max(0, c(ant.prejuizo_anterior) - c(ant.resultado)) : 0;
+  const b = baseMes(d, mes), base = Math.max(0, c(b.resultado) - prej);
+  return { ...b, mes, prejuizo_anterior: r(prej), base: r(base), ...dividir(r(base), d.config) };
+}
+
+// Meses já terminados, a partir do início das retiradas, que ainda não foram fechados.
+function mesesAbertos(d, hoje) {
+  const l = [], feitos = new Set(d.fechamentos.map(f => mesDe(f.mes)));
+  for (let m = mesDe(d.config.inicio_retiradas); m < mesDe(hoje); m = somaMes(m, 1)) if (!feitos.has(m)) l.push(m);
+  return l;
+}
+
+// Saldo de cada parte: o que os fechamentos separaram menos o que já foi usado. Giro é o que resta no caixa.
+function partes(d, hoje) {
+  const movs = movimentos(d).filter(m => m.data <= hoje), ini = d.config.inicio_retiradas;
+  const usado = t => -soma(movs.filter(m => m.origem === "caixa" && m.tipo === t && m.data >= ini), m => c(m.valor));
+  const socios = soma(d.fechamentos, f => c(f.socios)) - usado("retirada");
+  const invest = soma(d.fechamentos, f => c(f.invest)) - usado("investimento");
+  const caixa = c(saldoCaixa(d, hoje, movs));
+  return { caixa: r(caixa), socios: r(socios), invest: r(invest), giro: r(caixa - socios - invest) };
+}
+
+// Por sócio: quanto pôs do bolso, quanto já retirou e quanto tem a retirar.
+function porSocio(d, hoje) {
+  const movs = movimentos(d).filter(m => m.data <= hoje), ativos = d.socios.filter(s => s.ativo), peso = soma(ativos, s => +s.parte);
+  const total = c(partes(d, hoje).socios), ret = soma(movs.filter(m => m.tipo === "retirada" && m.data >= d.config.inicio_retiradas), m => -c(m.valor));
+  const linha = (id, nome, parte) => {
+    const meus = movs.filter(m => (m.socio_id || null) === id);
+    const investido = soma(meus.filter(m => m.origem === "bolso"), m => -c(m.valor)) + soma(meus.filter(m => m.tipo === "aporte"), m => c(m.valor));
+    const retirado = soma(meus.filter(m => m.tipo === "retirada"), m => -c(m.valor));
+    const retPer = soma(meus.filter(m => m.tipo === "retirada" && m.data >= d.config.inicio_retiradas), m => -c(m.valor));
+    return { id, nome, investido: r(investido), retirado: r(retirado), falta: r(Math.max(0, investido - retirado)), disponivel: r((total + ret) * parte - retPer) };
+  };
+  const l = d.socios.map(s => linha(s.id, s.nome, s.ativo && peso ? +s.parte / peso : 0));
+  const sem = linha(null, "Sem sócio definido", 0);
+  return sem.investido ? [...l, sem] : l;
+}
+
+const aPagar = d => validos(d).filter(l => !l.pago_em).sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+const aReceber = d => d.vendas.filter(v => !v.pago).sort((a, b) => (a.vence_em || a.data).localeCompare(b.vence_em || b.data));
+
+// Converte os dados copiados do app V2.1 para as colunas da base. Aceita {vendas:[], compras:[], clientes:[]} com os documentos originais.
+function doV2(arq) {
+  if (!arq || !Array.isArray(arq.vendas) || !Array.isArray(arq.compras)) throw new Error("Estes dados não são a cópia do app de vendas.");
+  const tels = Object.fromEntries((arq.clientes || []).filter(x => x.tel).map(x => [(x.nome || "").trim().toLowerCase(), x.tel]));
+  const ok = d => { if (!/^\d{4}-\d\d-\d\d$/.test(d.data || "") || !d.id || !isFinite(+d.total)) throw new Error("Registro sem data, código ou valor: " + (d.id || "?")); return d; };
+  return {
+    vendas: arq.vendas.map(ok).map(v => ({ legado_id: v.id, data: v.data, cliente_nome: v.cliente || "", tel: v.tel || tels[(v.cliente || "").trim().toLowerCase()] || "",
+      canal: v.canal || "", vendedor: v.vendedor || "", local_estoque: v.loc || "afogados", itens: v.itens || [], total: +v.total, custo: +v.custo || 0,
+      frete: +v.frete || 0, frete_quem: v.freteQuem === "melora" ? "melora" : "cliente", pago: !!v.pago, forma_pagamento: v.pagamento || "", obs: v.obs || "" })),
+    compras: arq.compras.map(ok).map(k => ({ legado_id: k.id, codigo: k.codigo || "", data: k.data, loja: k.loja || "", local_estoque: k.loc || "afogados",
+      itens: k.itens || [], frete: +k.frete || 0, total: +k.total })) };
+}
+
+const FIN = { mesDe, somaMes, origem, classeItem, resultado, porVendedor, movimentos, saldoCaixa, baseMes, dividir, previa, mesesAbertos, partes, porSocio, aPagar, aReceber, doV2 };
+if (typeof module !== "undefined" && module.exports) module.exports = FIN; else raiz.FIN = FIN;
+})(globalThis);
