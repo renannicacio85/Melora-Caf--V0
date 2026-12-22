@@ -154,7 +154,7 @@ function doV2(arq) {
   return {
     vendas: arq.vendas.map(ok).map(v => ({ legado_id: v.id, data: v.data, cliente_nome: v.cliente || "", tel: v.tel || tels[(v.cliente || "").trim().toLowerCase()] || "",
       canal: v.canal || "", vendedor: v.vendedor || "", local_estoque: v.loc || "afogados", itens: v.itens || [], total: +v.total, custo: +v.custo || 0,
-      frete: +v.frete || 0, frete_quem: v.freteQuem === "melora" ? "melora" : "cliente", pago: !!v.pago, forma_pagamento: v.pagamento || "", obs: v.obs || "" })),
+      frete: +v.frete || 0, frete_quem: v.freteQuem === "melora" ? "melora" : "cliente", pago: !!v.pago, forma_pagamento: v.pagamento || "", obs: v.obs || "", pedido_legado: v.pedidoId || "" })),
     compras: arq.compras.map(ok).map(k => ({ legado_id: k.id, codigo: k.codigo || "", data: k.data, loja: k.loja || "", local_estoque: k.loc || "afogados",
       itens: k.itens || [], frete: +k.frete || 0, total: +k.total })) };
 }

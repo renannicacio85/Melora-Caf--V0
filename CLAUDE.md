@@ -8,7 +8,7 @@ Responda em português, direto, e mostre a conta quando envolver dinheiro.
 site/   → site público (HTML/CSS/JS puro, sem build). GitHub Pages: raiz do domínio.
 site/admin/ → painel gerencial do dono (produtos, acessórios, fotos, preços, abas, fidelidade). GitHub Pages: /admin/.
 site/fidelidade/ → página aberta pela tag NFC (cupom de fidelidade). GitHub Pages: /fidelidade/.
-app/    → app V3 (PWA, login Supabase). GitHub Pages: /app/. Hoje só o Financeiro, restrito ao dono. (Fase 4)
+app/    → app V3 (PWA, login Supabase). GitHub Pages: /app/. Vender, Pedidos e Estoque para a equipe; Financeiro e Ajustes só para o dono.
 tests/  → testes das contas do financeiro: `node --test tests/*.test.js` (rodar sempre que mexer em app/fin.js).
 supabase/migrations/ → SQL da base (Postgres + RLS). Aplicar em ordem numérica.
 docs/   → decisões e manuais.
@@ -40,6 +40,11 @@ docs/   → decisões e manuais.
   Pedido do site importado no V2.1 (obs "Site MELxxxx") não é contado de novo. Custo vem da última venda; o que não tem fica em `fin_custos` (só dono).
 - **WhatsApp:** principal `wa.me/558194776613` (SEM o 9 extra, conta antiga), reserva `wa.me/5581933008872`.
   Na tela, mostrar (81) 99477-6613 e (81) 93300-8872. Nunca mostrar nomes da equipe no site.
+- **Vender, Pedidos e Estoque (0022):** a tela só manda produto e quantidade; preço, custo e baixa são feitos no banco (`salvar_venda`, `salvar_pedido`,
+  `entregar_pedido`, `estoque_mover`). A regra do kit de drips existe em `app/vendas.js` e em `monta_itens`: mudar uma exige mudar a outra.
+  Baixa de estoque é por referência (`estoque_ref`): sai na venda direta ou na entrega do pedido, e se corrige ao editar, desfazer ou apagar.
+  Só `skus` tem saldo aqui; insumos, produção e compras continuam no V2.1. Custo vem de `composicao` × `insumos.custo_medio` (carga de 22/12/2026).
+  Novo acesso: o dono cria o usuário no painel do Supabase e libera em Ajustes. A equipe não altera a tabela `equipe`.
 - **Contato e promoções (0020):** WhatsApp e e-mail são opcionais no pedido. `pedidos.aceita_promo` só fica verdadeiro se o cliente marcar
   a caixa (nunca pré-marcada) e informar o WhatsApp. Lista e retirada em /app/ → Ajustes. Regras do pedido ficam em `criar_pedido_base`.
 - **Entrega Melora:** R$ 2, pedido mínimo R$ 30 (regra também no banco). Por segurança, nunca dizer quem entrega

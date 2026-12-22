@@ -8,6 +8,7 @@
 | 3b · Painel gerencial | /admin/: login do dono, produtos (foto, preço, textos, ativo, ordem) e abas da loja; site lê do banco (0005) | ✅ 13/12 · no ar, login do dono funcionando · aba Acessórios (0006) no ar |
 | 3c · Fidelidade NFC | Página /fidelidade/ (tag NFC), cupom individual por WhatsApp (10% a partir de R$ 30, 30 dias), cupom na sacola, aba Fidelidade no painel (0011–0012) | ✅ 16/12 · banco aplicado · falta gravar as tags com o link do painel |
 | 4 · App de vendas V3 | PWA com login: pedidos do site em tempo real, "Conferi o Pix", estoque/produção/compras/clientes/painel | a fazer (migrar por abas: Pedidos → Vender → Estoque → Produção → Compras → Clientes → Painel) |
+| 4b · Vender, Pedidos e Estoque (V3) | /app/: venda direta, encomendas, pedidos do site, saldo por local, acesso da equipe (0022) | ✅ 22/12 · faltam produção, compras, insumos e clientes |
 | 4a · Financeiro (V3) | /app/: lucro real, caixa, contas a pagar e receber, metas, sócios e retiradas (0018), vendas por vendedor, pedidos do site viram venda (0019) | ✅ 22/12 · banco aplicado, 115 vendas e 38 compras carregadas do V2.1 |
 | 5 · Automação | Pix com confirmação automática (Mercado Pago/PagBank + Edge Function), backup semanal, relatórios para Google Sheets | opcional |
 

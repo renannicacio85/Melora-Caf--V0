@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#2B1B14">
-<title>Melora · Financeiro</title>
+<title>Melora</title>
 <link rel="icon" href="../img/logo-icon.png">
 <link rel="apple-touch-icon" href="../img/logo-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -66,6 +66,12 @@ main{max-width:980px;margin:0 auto;padding:20px max(4vw,16px)}
 .seg button{min-height:42px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:600}
 @media(max-width:480px){.seg{flex-wrap:nowrap}.seg button{flex:1;padding:6px 8px}}
 .seg button[aria-pressed=true]{background:var(--esp);border-color:var(--esp);color:var(--cream)}
+.sub4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}.sub4 a{min-height:44px;display:grid;place-items:center;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;text-decoration:none;color:inherit}.sub4 a[aria-current]{background:var(--cream);border-color:var(--honey)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{border:1.5px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:2px;align-content:space-between;background:#fff}.tile.on{border-color:var(--honey);background:#fffaf0}
+.tile b{line-height:1.25}.tile span{font-size:13px;color:var(--soft)}.tile.w{grid-column:1/-1}
+.step{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-top:8px;text-align:center}.step button{height:44px;border-radius:10px;border:1.5px solid #cdb78e;background:var(--bg);font-size:22px;line-height:1}.step output{font-weight:700;font-size:18px}
+.fv{display:grid;gap:12px}
 .empty{color:var(--soft);padding:10px 0;margin:0}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 6px;text-align:right;border-bottom:1px solid #f0e5cf;white-space:nowrap;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
@@ -73,9 +79,10 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 @media(max-width:480px){.div3{grid-template-columns:1fr}.div3 div{display:flex;justify-content:space-between;align-items:center}}
 .chart{position:relative}.chart svg{display:block;width:100%;height:auto}.chart text{font:500 12px Montserrat,sans-serif;fill:var(--soft)}
 #tip{position:absolute;pointer-events:none;background:var(--esp);color:var(--cream);font-size:13px;padding:6px 10px;border-radius:8px;transform:translate(-50%,-100%);white-space:nowrap;top:0}
-nav.tabs{position:fixed;inset:auto 0 0 0;background:var(--esp);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.tabs{position:fixed;inset:auto 0 0 0;background:var(--esp);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding-bottom:env(safe-area-inset-bottom);z-index:6}
 nav.tabs a{color:#d9c49d;text-decoration:none;text-align:center;font-size:12px;font-weight:600;padding:9px 0 10px;border-top:3px solid transparent}
 nav.tabs a.on{color:var(--cream);border-top-color:var(--honey)}
+nav.tabs a{position:relative}nav.tabs i{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;border-radius:9px;background:var(--honey);color:var(--esp);font:700 11px/18px Montserrat,sans-serif;padding:0 4px}
 nav.tabs svg{display:block;width:23px;height:23px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:92vh;background:var(--bg);color:inherit}
 dialog::backdrop{background:rgb(43 27 20/.6)}
@@ -88,21 +95,21 @@ dialog form{padding:20px;display:grid;gap:14px}
 </head>
 <body>
 <section id="login" hidden><form id="fLogin">
-  <img src="../img/logo-icon.png" alt=""><h1>Financeiro Melora</h1>
+  <img src="../img/logo-icon.png" alt=""><h1>Melora</h1>
   <label>E-mail<input id="lEmail" type="email" autocomplete="username" required></label>
   <label>Senha<input id="lSenha" type="password" autocomplete="current-password" required></label>
   <p class="err" id="lErr" role="alert"></p><button class="btn">Entrar</button>
 </form></section>
 
 <div id="app" hidden>
-  <header class="top"><img src="../img/logo-icon.png" alt=""><b>Financeiro</b><button class="btn sm" data-a="novo">+ Lançar</button></header>
+  <header class="top"><img src="../img/logo-icon.png" alt=""><b>Melora</b><button class="btn sm" data-a="novo" id="bLanca" hidden>+ Lançar</button><button class="btn sm" data-a="sair" id="bSair" hidden>Sair</button></header>
   <main id="tela"></main>
   <nav class="tabs" aria-label="Seções">
-    <a href="#painel"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Painel</a>
-    <a href="#contas"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Contas</a>
-    <a href="#caixa"><svg viewBox="0 0 24 24"><path d="M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"/></svg>Caixa</a>
-    <a href="#socios"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-6"/></svg>Sócios</a>
-    <a href="#ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</a>
+    <a href="#vender"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Vender</a>
+    <a href="#pedidos"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/></svg>Pedidos<i id="nPed" hidden></i></a>
+    <a href="#estoque"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/></svg>Estoque</a>
+    <a href="#painel" data-dono><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Financeiro</a>
+    <a href="#ajustes" data-dono><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</a>
   </nav>
 </div>
 <dialog id="dlg"></dialog>
@@ -110,6 +117,7 @@ dialog form{padding:20px;display:grid;gap:14px}
 
 <script src="../config.js"></script>
 <script src="fin.js"></script>
+<script src="vendas.js"></script>
 <script>
 {
 const U = window.MELORA.supabaseUrl, ANON = window.MELORA.supabaseAnon, KEY = "melora-app", F = window.FIN;
@@ -158,19 +166,27 @@ const rpc = (f, b) => api("rpc/" + f, { method:"POST", body: JSON.stringify(b) }
 
 // ---------- dados ----------
 let D = null, mes = hoje().slice(0,7), abaContas = "pagar", vendTudo = false, imp = null;
-const carregar = async () => {
-  await rpc("fin_gerar_recorrentes", { p_ate: fimMes(F.somaMes(hoje().slice(0,7), 1)) });
-  const [cfg, socios, categorias, recorrencias, lancamentos, fechamentos, vendas, compras, pedidos, promo] = await Promise.all([
+let dono = false;
+const carregar = async quieto => {
+  if (dono) await rpc("fin_gerar_recorrentes", { p_ate: fimMes(F.somaMes(hoje().slice(0,7), 1)) });
+  const [vendas, pedidos, produtos, skus, saldos, locais, equipe] = await Promise.all([todos("vendas","data,criado_em,id"),
+    api("pedidos?select=*,itens:pedido_itens(id,qtd,cor,n,canela,preco,produto_id,produto:produtos(nome,kit),acessorio:acessorios(nome))&status=neq.cancelado&venda_no_v2=is.false&or=(status.neq.entregue,pagamento_status.neq.pago)&order=data_entrega.asc.nullslast,criado_em&limit=500"),
+    api("produtos?select=*&order=ordem,nome"), api("skus?select=*&order=ordem,nome"), todos("saldos","item_id,local_id"), api("locais?select=*&order=id"), api("equipe?select=*&order=nome")]);
+  const fin = !dono ? {} : await Promise.all([
     api("fin_config?select=*"), todos("fin_socios","criado_em,id"), todos("fin_categorias","nome"), todos("fin_recorrencias","dia,id"),
-    todos("fin_lancamentos","vencimento,id"), todos("fin_fechamentos","mes"), todos("vendas","data,id"), todos("compras","data,id"),
-    api("pedidos?select=*,itens:pedido_itens(qtd,cor,produto:produtos(nome),acessorio:acessorios(nome))&origem=eq.site&status=neq.cancelado&venda_no_v2=is.false&or=(status.neq.entregue,pagamento_status.neq.pago)&order=criado_em.desc&limit=200"),
-    api("pedidos?select=cliente_nome,tel,email,aceita_promo_em&aceita_promo=is.true&tel=not.is.null&order=aceita_promo_em.desc&limit=1000")]);
-  D = { config: cfg[0], socios, categorias, recorrencias, lancamentos, fechamentos, vendas, compras, pedidos, promo: [...new Map(promo.map(p => [p.tel, p]).reverse()).values()].reverse() };
-  desenha();
+    todos("fin_lancamentos","vencimento,id"), todos("fin_fechamentos","mes"), todos("compras","data,id"),
+    api("pedidos?select=cliente_nome,tel,email,aceita_promo_em&aceita_promo=is.true&tel=not.is.null&order=aceita_promo_em.desc&limit=1000")])
+    .then(([cfg, socios, categorias, recorrencias, lancamentos, fechamentos, compras, promo]) => ({ config: cfg[0], socios, categorias, recorrencias, lancamentos, fechamentos, compras, promo: [...new Map(promo.map(p => [p.tel, p]).reverse()).values()].reverse() }));
+  D = { vendas, pedidos, produtos, skus, saldos, locais, equipe, ...fin };
+  $("#nPed").textContent = pedidos.filter(p => p.status === "novo").length; $("#nPed").hidden = $("#nPed").textContent === "0";
+  if (!quieto) desenha();
 };
 let ocup = false;
 const faz = async fn => { if (ocup) return false; ocup = true; try { await fn(); await carregar(); return true; } catch (e) { const el = $("#dlg").open && $("#dlg .err"); el ? el.textContent = e.message : toast(e.message); return false; } finally { ocup = false; } };
-const entrar = async () => { if (await rpc("eh_dono", {}) !== true) return sair("Esta conta não tem acesso ao financeiro."); await carregar(); $("#login").hidden = true; $("#app").hidden = false; desenha(); };
+const entrar = async () => {
+  dono = await rpc("eh_dono", {}) === true; if (!dono && await rpc("eh_equipe", {}) !== true) return sair("Esta conta ainda não foi liberada. Peça ao dono.");
+  document.querySelectorAll("nav.tabs [data-dono]").forEach(e => e.hidden = !dono); $("#bSair").hidden = dono; V = null; ultima = "";
+  await carregar(); $("#login").hidden = true; $("#app").hidden = false; desenha(); };
 $("#fLogin").onsubmit = async e => { e.preventDefault(); const b = $("#fLogin button"); b.disabled = true; $("#lErr").textContent = "";
   try { await auth("password", { email: $("#lEmail").value.trim(), password: $("#lSenha").value }); $("#lSenha").value = ""; await entrar(); }
   catch (er) { $("#lErr").textContent = /invalid/i.test(er.message) ? "E-mail ou senha incorretos." : er.message; } b.disabled = false; };
@@ -186,9 +202,9 @@ painel() {
   const h = hoje(), x = F.resultado(D, mes), p = F.partes(D, h), pg = F.aPagar(D), rc = F.aReceber(D), meta = +D.config.meta_vendas, at = pg.filter(l => l.vencimento < h);
   const inv = F.porSocio(D, h).reduce((a, s) => a + s.investido, 0), ab = F.mesesAbertos(D, h);
   const sum = (l, k) => l.reduce((a, i) => a + +i[k], 0);
-  return `<div class="ph"><h2>Painel</h2>${navMes()}</div>
+  return `<div class="ph"><h2>Resumo</h2>${navMes()}</div>
   ${ab.length ? `<div class="card"><h3>Fechar ${nm(ab[0])}</h3><p class="note" style="margin-bottom:12px">O mês terminou. Confira os números e separe giro, sócios e investimentos.</p><a class="btn" href="#socios">Conferir e fechar</a></div>` : ""}
-  ${pedidosSite()}${semCusto()}
+  ${D.pedidos.length ? `<div class="card"><h3>${q1(D.pedidos.length, "pedido em andamento", "pedidos em andamento")}</h3><div class="acts" style="margin-top:0"><a class="btn sm" href="#pedidos">Ver pedidos</a></div></div>` : ""}${semCusto()}
   <div class="hero"><p>${x.lucro < 0 ? "Prejuízo" : "Lucro"} de ${nm(mes)}</p><div class="big">${brl(x.lucro)}</div><p>${x.receita ? `${brl(x.receita)} em ${x.n} venda${x.n > 1 ? "s" : ""} · margem de ${Math.round(x.lucro / x.receita * 100)}%` : "Nenhuma venda neste mês"}</p></div>
   <div class="kp"><a href="#caixa"><span>Em caixa hoje</span><b class="${p.caixa < 0 ? "bad" : ""}">${brl(p.caixa)}</b></a>
    <a href="#contas" data-a="receber"><span>A receber</span><b>${brl(sum(rc, "total"))}</b><small>${q1(rc.length, "venda", "vendas")}</small></a>
@@ -254,21 +270,90 @@ ajustes() {
   <div class="card"><h3>Sócios</h3>${D.socios.map(s => `<div class="ln"><span>${esc(s.nome)}${s.ativo ? "" : ' <span class="pill">inativo</span>'}<br><span class="note">peso ${Number(s.parte).toLocaleString("pt-BR")} na divisão</span></span><span><button class="btn ghost sm" data-a="socio" data-id="${s.id}">Editar</button></span></div>`).join("") || '<p class="empty">Nenhum sócio cadastrado.</p>'}<div class="acts"><button class="btn ghost sm" data-a="socio">+ Sócio</button></div></div>
   <div class="card"><h3>Contas de todo mês</h3>${D.recorrencias.filter(r => r.ativo).map(r => `<div class="ln"><span>${esc(r.descricao)}<br><span class="note">todo dia ${r.dia} · ${brl(r.valor)}</span></span><span><button class="btn ghost sm" data-a="recor" data-id="${r.id}">Editar</button></span></div>`).join("") || '<p class="empty">Nenhuma. Ao lançar uma despesa, escolha "Todo mês".</p>'}</div>
   <div class="card"><h3>Categorias de despesa</h3>${D.categorias.filter(k => k.ativo).map(k => `<div class="ln"><span>${esc(k.nome)} <span class="pill">${k.natureza === "fixa" ? "fixa" : "variável"}</span></span><span><button class="btn ghost sm" data-a="cat" data-id="${k.id}">Editar</button></span></div>`).join("")}<div class="acts"><button class="btn ghost sm" data-a="cat">+ Categoria</button></div></div>
-  <div class="card"><h3>Trazer vendas e compras do app atual</h3><p class="note" style="margin-bottom:10px">Enquanto a equipe usa o app V2.1, abra lá Configurações, toque em "Copiar dados para o Financeiro" e cole aqui. Pode repetir quando quiser: nada é duplicado.</p>
+  <div class="card"><h3>Trazer vendas e compras do app atual</h3><p class="note" style="margin-bottom:10px">Enquanto a equipe usa o app antigo, abra lá Configurações, toque em "Copiar dados para o Financeiro" e cole aqui. Pode repetir quando quiser: nada é duplicado.</p>
    <label>Dados copiados<input id="arq" autocomplete="off" placeholder="Toque e cole aqui"></label><div id="impr">${imp ? `<p>${imp.vendas.length} vendas (${brl(imp.vendas.reduce((a, v) => a + v.total, 0))}) e ${imp.compras.length} compras (${brl(imp.compras.reduce((a, v) => a + v.total, 0))}).</p>${imp.somem ? `<label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="rem"> Apagar daqui ${q1(imp.somem, "registro que não está", "registros que não estão")} nos dados colados</label>` : ""}<button class="btn" data-a="importar">Trazer dados</button>` : ""}</div></div>
   <div class="card"><h3>Autorizaram promoções no WhatsApp</h3><p class="note">Clientes que marcaram a autorização ao comprar no site. Se alguém pedir para parar, tire da lista.</p>${D.promo.map(p => `<div class="it"><div class="a"><b>${esc(p.cliente_nome)}</b><span>${esc(p.tel)}</span></div><span class="note">${p.email ? esc(p.email) + " · " : ""}desde ${fd(p.aceita_promo_em)}</span><div class="acts"><button class="btn ghost sm" data-a="tiraPromo" data-tel="${esc(p.tel)}">Tirar da lista</button></div></div>`).join("") || '<p class="empty">Ninguém ainda.</p>'}${D.promo.length ? '<div class="acts"><button class="btn sm" data-a="copiaPromo">Copiar lista</button></div>' : ""}</div>
+  <div class="card"><h3>Quem usa o app</h3><p class="note">A equipe vê Vender, Pedidos e Estoque. O Financeiro e os Ajustes são só seus.</p>${D.equipe.map(e => `<div class="ln"><span>${esc(e.nome)} ${e.papel === "dono" ? '<span class="pill">dono</span>' : ""}</span><span>${e.papel === "dono" ? "" : `<button class="btn ghost sm" data-a="tiraEq" data-id="${e.user_id}">Tirar acesso</button>`}</span></div>`).join("")}<div class="acts"><button class="btn ghost sm" data-a="poeEq">+ Liberar pessoa</button></div></div>
   <button class="btn ghost" data-a="sair">Sair da conta</button>`;
+},
+vender() {
+  if (!V) limpaV();
+  const loc = V.f.local, ks = VND.kits(D.produtos), dt = VND.drip(D.produtos, "t"), dc = VND.drip(D.produtos, "c"), vis = D.produtos.filter(p => (p.ativo || V.cart.q[p.id]) && !p.kit && !(ks.length && (p === dt || p === dc)));
+  const tem = p => { const l = Object.entries(p.consome || {}); return l.length ? Math.min(...l.map(([s, n]) => Math.floor(saldo(s, loc) / n))) : null; }, f = V.f, ped = V.tipo === "pedido";
+  const op = (l, s) => l.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${v === s ? " selected" : ""}>${esc(t)}</option>`; }).join("");
+  const vend = [...new Set([...D.vendas.map(v => v.vendedor), ...D.equipe.map(e => e.nome), f.vendedor])].filter(v => v && v !== "Site").sort((a, b) => a.localeCompare(b));
+  const passo = (k, id, n, nome) => `<div class="step"><button type="button" data-a="qt" data-k="${k}" data-id="${esc(id)}" data-n="-1" aria-label="Menos ${esc(nome)}">−</button><output>${n}</output><button type="button" data-a="qt" data-k="${k}" data-id="${esc(id)}" data-n="1" aria-label="Mais ${esc(nome)}">+</button></div>`;
+  return `<div class="ph"><h2>${V.ed ? (ped ? "Editar pedido" : "Editar venda") : "Vender"}</h2>${V.ed || V.sujo ? `<button class="btn ghost sm" data-a="limpaV">${V.ed ? "Cancelar edição" : "Limpar"}</button>` : ""}</div>
+  ${V.ed ? "" : `<div class="seg"><button data-a="tipoV" data-t="venda" aria-pressed="${!ped}">Entreguei agora</button><button data-a="tipoV" data-t="pedido" aria-pressed="${ped}">Encomenda</button></div>`}
+  <form id="fV" class="g2"><div class="card"><h3>Produtos</h3><div class="tiles">${vis.map(p => { const n = V.cart.q[p.id] || 0, e = tem(p); return `<div class="tile${n ? " on" : ""}"><b>${esc(p.nome)}</b><span>${brl(p.preco)}${e === null ? "" : ` · tem ${e}`}</span>${passo("p", p.id, n, p.nome)}</div>`; }).join("")}
+   ${ks.length && dt && dc ? `<div class="tile w${V.cart.t + V.cart.c ? " on" : ""}"><b>Drips</b><span>1 a ${ks[0].kit - 1}: ${brl(dt.preco)} cada${ks.map(k => ` · a partir de ${k.kit}: ${brl(k.preco / k.kit)}`).join("")}</span><div class="f2" style="grid-template-columns:1fr 1fr"><div><span>Tradicional · tem ${saldo("drip_trad", loc)}</span>${passo("t", "", V.cart.t, "drip tradicional")}</div><div><span>Canela · tem ${saldo("drip_can", loc)}</span>${passo("c", "", V.cart.c, "drip canela")}</div></div></div>` : ""}</div></div>
+  <div class="card fv"><h3 style="margin:0">${ped ? "Encomenda" : "Venda"}</h3>
+   <div class="f2"><label>Cliente<input name="cliente" list="lCli" maxlength="80" autocomplete="off" value="${esc(f.cliente)}"${ped ? " required" : ""}></label><label>WhatsApp<input name="tel" type="tel" inputmode="tel" maxlength="20" autocomplete="off" value="${esc(f.tel)}"></label></div>
+   <datalist id="lCli">${clientes().map(c => `<option value="${esc(c.nome)}">`).join("")}</datalist>
+   <div class="f2"><label>Vendedor<select name="vendedor">${op([["", "Escolha"], ...vend, ["+", "Outro nome…"]], f.vendedor)}</select></label><label>Canal<select name="canal">${op([...new Set(["Presencial","WhatsApp","Instagram","Shopee","TikTok Shop","Facebook", f.canal])], f.canal)}</select></label>
+   <label>${ped ? "Vai sair" : "Saiu"} do estoque<select name="local">${op(D.locais.map(l => [l.id, l.nome]), f.local)}</select></label>
+   ${ped ? `<label>Entregar em<input type="date" name="entrega" value="${f.entrega}" required></label>` : `<label>Data<input type="date" name="data" value="${f.data}" max="${hoje()}" required></label>`}</div>
+   ${ped ? `<label>Endereço ou ponto de entrega<input name="endereco" maxlength="200" value="${esc(f.endereco)}"></label>` : ""}
+   <div class="f2" style="grid-template-columns:1fr 1fr"><label>Desconto<input name="desc" inputmode="decimal" placeholder="0" value="${esc(f.desc)}"></label><label>Em<select name="descT">${op([["r","R$"],["pct","%"]], f.descT)}</select></label>
+   <label>Frete<input name="frete" inputmode="decimal" placeholder="0,00" value="${esc(f.frete)}"></label><label>Quem paga o frete<select name="quem">${op([["cliente","Cliente"],["melora","Melora"]], f.quem)}</select></label></div>
+   <label>Pagamento<select name="pg">${op(ped ? [["","Paga na entrega ou depois"],["pix","Já pagou no Pix"],["dinheiro","Já pagou em dinheiro"],["cartao_entrega","Já pagou no cartão"]] : [["","A receber"],["PIX","Recebido no Pix"],["Dinheiro","Recebido em dinheiro"],["Cartão","Recebido no cartão"]], f.pg)}</select></label>
+   <label>Observação<input name="obs" maxlength="300" value="${esc(f.obs)}"></label>
+   <div id="resV">${resumoV()}</div><p class="err" id="errV" role="alert"></p>
+   <button class="btn">${V.ed ? "Salvar" : ped ? "Salvar encomenda" : "Registrar venda"}</button>${V.ed && !ped ? '<button type="button" class="btn danger" data-a="apagaV">Apagar venda</button>' : ""}</div></form>
+  ${V.ed ? "" : `<div class="card"><h3>Vendas</h3><label>Buscar por cliente, vendedor ou produto<input id="bV" type="search" value="${esc(buscaV)}"></label><div id="lV">${listaV()}</div></div>`}`;
+},
+pedidos() {
+  const h = hoje(), ab = D.pedidos.filter(p => p.status !== "entregue"), en = D.pedidos.filter(p => p.status === "entregue"), g = {};
+  for (const p of ab) { const d = p.data_entrega, k = !d ? "Sem data" : d < h ? "Atrasados" : d === h ? "Hoje" : `${["domingo","segunda","terça","quarta","quinta","sexta","sábado"][new Date(d + "T12:00Z").getUTCDay()]}, ${fd(d)}`; (g[k] ||= []).push(p); }
+  return `<div class="ph"><h2>Pedidos</h2><button class="btn sm" data-a="tipoV" data-t="pedido">+ Encomenda</button></div>${D.pedidos.length ? "" : '<div class="card"><p class="empty">Nenhum pedido em andamento. Os do site aparecem aqui sozinhos.</p></div>'}
+  ${Object.entries(g).map(([k, l]) => `<div class="card"><h3>${k}</h3>${l.map(cartaoP).join("")}</div>`).join("")}
+  ${en.length ? `<div class="card"><h3>Entregues, falta receber</h3>${en.map(cartaoP).join("")}</div>` : ""}`;
+},
+estoque() {
+  return `<div class="ph"><h2>Estoque</h2></div><div class="card"><p class="note" style="margin:0 0 6px">Produto pronto. Cada venda e cada pedido entregue baixam daqui. Quando produzir, toque em Ajustar e escolha "Entrou".</p>
+  ${D.skus.map(s => { const t = saldo(s.id); return `<div class="it"><div class="a"><b>${esc(s.nome)}</b><b class="${t < 0 ? "bad" : ""}">${num(t)}</b></div><span class="note">${D.locais.map(l => { const q = saldo(s.id, l.id); return `${esc(l.nome)}: ${q < 0 ? `<b class="bad">${num(q)}</b>` : num(q)}`; }).join(" · ")}</span> ${t < 0 ? '<span class="pill r">negativo: precisa contar</span>' : t < s.minimo ? `<span class="pill r">abaixo de ${num(s.minimo)}</span>` : ""}
+   <div class="acts"><button class="btn ghost sm" data-a="ajustaE" data-id="${esc(s.id)}">Ajustar</button></div></div>`; }).join("") || '<p class="empty">Nenhum produto pronto cadastrado.</p>'}</div>`;
 } };
-const zap = v => { let d = v.tel.replace(/\D/g, "").replace(/^0+/, ""); if (d.length === 10 || d.length === 11) d = "55" + d;
-  return `https://wa.me/${d}?text=${encodeURIComponent(`Oi, ${(v.cliente_nome || "").split(" ")[0]}! Aqui é da Melora Café. Passando para lembrar do seu pedido de ${fd(v.data)}, no valor de ${brl(v.total)}. Quer que eu mande a chave Pix?`)}`; };
 
-// ---------- pedidos do site ----------
+// ---------- vender ----------
+let V = null, buscaV = "";
+const num = v => Number(v).toLocaleString("pt-BR");
+const saldo = (sku, loc) => D.saldos.filter(s => s.tipo === "sku" && s.item_id === sku && (!loc || s.local_id === loc)).reduce((a, s) => a + +s.qtd, 0);
+const PREF = "melora-vender", pref = () => { try { return JSON.parse(localStorage.getItem(PREF)) || {}; } catch (e) { return {}; } };
+const limpaV = (tipo = "venda") => { const p = pref(); V = { tipo, id: crypto.randomUUID(), ed:false, sujo:false, ant:[], cart:{ q:{}, t:0, c:0 },
+  f:{ cliente:"", tel:"", vendedor: p.vendedor || "", canal: p.canal || "Presencial", local: D.locais.some(l => l.id === p.local) ? p.local : D.locais[0]?.id, data:hoje(), entrega:"", endereco:"", desc:"", descT:"r", frete:"", quem:"cliente", pg:"", obs:"" } }; };
+const clientes = () => { const m = new Map(); for (const v of [...D.vendas, ...D.pedidos]) { const n = (v.cliente_nome || "").trim(); if (n) m.set(n.toLowerCase(), { nome:n, tel: v.tel || m.get(n.toLowerCase())?.tel || "" }); } return [...m.values()].sort((a, b) => a.nome.localeCompare(b.nome)); };
+const contaV = () => { const m = VND.montar(D.produtos, V.cart, V.ant), n = s => s.trim() ? val(s) : 0, dv = n(V.f.desc), fr = n(V.f.frete), desc = VND.desconto(m.sub, V.f.descT, dv); return { ...m, dv, fr, desc, total: VND.total(m.sub, desc, fr >= 0 ? fr : 0, V.f.quem) }; };
+const resumoV = () => { const c = contaV(); if (!c.itens.length) return '<p class="note">Nenhum produto escolhido.</p>';
+  return c.itens.map(i => ln(`${i.qtd}x ${esc(i.nome)}${i.n ? ` (${i.c} de canela)` : ""}`, brl(i.qtd * i.preco), "sub")).join("") + (c.desc ? ln("Desconto", brl(-c.desc)) : "") + (c.fr > 0 && V.f.quem === "cliente" ? ln("Frete", brl(c.fr)) : "") + ln("Total", brl(c.total), "tot") + (c.fr > 0 && V.f.quem === "melora" ? `<p class="note">O frete de ${brl(c.fr)} sai da margem da Melora.</p>` : ""); };
+const itTxt = v => (v.itens || []).map(i => `${i.qtd}x ${i.nome}${i.mix ? ` (${i.mix})` : ""}`).join(", ");
+const listaV = () => { const b = buscaV.trim().toLowerCase(), l = D.vendas.filter(v => !b || `${v.cliente_nome} ${v.vendedor} ${itTxt(v)}`.toLowerCase().includes(b)).reverse(), m = l.slice(0, 20);
+  return (m.map(v => `<div class="it"><div class="a"><b>${esc(v.cliente_nome || "Sem nome")}</b><b>${brl(v.total)}</b></div><span class="note">${esc(itTxt(v))}<br>${fd(v.data)}${v.vendedor ? " · " + esc(v.vendedor) : ""}${v.canal && v.canal !== v.vendedor ? " · " + esc(v.canal) : ""}</span> ${v.pago ? '<span class="pill">pago</span>' : '<span class="pill r">a receber</span>'}
+   ${v.pago && (v.legado_id || v.pedido_id) ? "" : `<div class="acts">${v.pago ? "" : `<button class="btn sm" data-a="recebe" data-id="${v.id}">Recebi</button>`}${v.legado_id || v.pedido_id ? "" : `<button class="btn ghost sm" data-a="editaV" data-id="${v.id}">Editar</button>`}</div>`}</div>`).join("") || '<p class="empty">Nenhuma venda encontrada.</p>') + (l.length > 20 ? `<p class="note">Mostrando 20 de ${l.length}. Use a busca para achar as outras.</p>` : ""); };
+const salvaV = async () => {
+  const f = V.f, c = contaV(), er = m => { $("#errV").textContent = m; }, ped = V.tipo === "pedido"; er("");
+  if (!c.itens.length) return er("Escolha pelo menos um produto."); if (!(c.dv >= 0) || !(c.fr >= 0)) return er("Confira o desconto e o frete."); if (!f.vendedor) return er("Escolha o vendedor.");
+  if (ped && !f.cliente.trim()) return er("Informe o nome do cliente."); if (!ped && !f.pg && !f.cliente.trim()) return er("Venda a receber precisa do nome do cliente.");
+  if (ped && !f.entrega) return er("Informe a data de entrega.");
+  if (ocup) return; ocup = true; const b = $("#fV button.btn:not([type=button])"); b.disabled = true;
+  try {
+    await rpc(ped ? "salvar_pedido" : "salvar_venda", { p:{ id:V.id, editar:V.ed, cliente:f.cliente, tel:f.tel, vendedor:f.vendedor, canal:f.canal, local:f.local, itens:c.env, desconto:c.desc, frete:c.fr, frete_quem:f.quem, total:c.total, pago:!!f.pg, forma:f.pg, obs:f.obs, ...(ped ? { entrega:f.entrega, endereco:f.endereco } : { data:f.data }) } });
+    try { localStorage.setItem(PREF, JSON.stringify({ vendedor:f.vendedor, canal:f.canal, local:f.local })); } catch (e) {}
+    const ed = V.ed; limpaV(); await carregar(true).catch(() => {}); if (ped) { if (location.hash !== "#pedidos") location.hash = "#pedidos"; } else { desenha(); scrollTo(0, 0); }
+    toast(`${ped ? "Encomenda" : "Venda"} ${ed ? "corrigida" : ped ? "salva" : "registrada"}: ${brl(c.total)}`);
+  } catch (e) { er(/fetch/i.test(e.message) ? "Sem conexão. Toque de novo: a venda não duplica." : e.message); b.disabled = false; } finally { ocup = false; } };
+const zap = v => { let d = v.tel.replace(/\D/g, "").replace(/^0+/, ""); if (d.length === 10 || d.length === 11) d = "55" + d;
+  return `https://wa.me/${d}${v.data === undefined ? "" : "?text="}${v.data === undefined ? "" : encodeURIComponent(`Oi, ${(v.cliente_nome || "").split(" ")[0]}! Aqui é da Melora Café. Passando para lembrar do seu pedido de ${fd(v.data)}, no valor de ${brl(v.total)}. Quer que eu mande a chave Pix?`)}`; };
+
+// ---------- pedidos ----------
 const FP = { pix:"Pix", link_cartao:"Link de cartão", cartao_entrega:"Cartão na entrega", dinheiro:"Dinheiro na entrega" };
-const totP = p => (Math.round(p.total * 100) - Math.round(p.desconto * 100) + Math.round(p.frete * 100)) / 100;
-const pedidosSite = () => D.pedidos.length ? `<div class="card"><h3>Pedidos do site</h3><p class="note">Ao confirmar o pagamento ou a entrega, a venda entra sozinha no financeiro.</p>${D.pedidos.map(p => { const pg = p.pagamento_status === "pago", en = p.status === "entregue";
-  return `<div class="it"><div class="a"><b>${esc(p.cliente_nome)}</b><b>${brl(totP(p))}</b></div><span class="note">${esc(p.itens.map(i => `${i.qtd}x ${(i.produto || i.acessorio)?.nome || "item"}${i.cor ? ` (${i.cor})` : ""}`).join(", "))}<br>${esc(p.codigo)} · pedido em ${fd(p.data_encomenda)}${p.data_entrega ? ` · entrega ${fd(p.data_entrega)}` : ""} · ${esc(FP[p.forma_pagamento] || p.forma_pagamento || "Pix")}${p.tel ? ` · ${esc(p.tel)}` : ""}${p.email ? ` · ${esc(p.email)}` : ""}</span> ${pg ? '<span class="pill">pago</span>' : p.pagamento_status === "informado" ? '<span class="pill">cliente diz que pagou</span>' : '<span class="pill r">sem pagamento</span>'} ${en ? '<span class="pill">entregue</span>' : ""}
-   <div class="acts">${pg ? "" : `<button class="btn sm" data-a="pagoP" data-id="${p.id}">Confirmar pagamento</button>`}${en ? "" : `<button class="btn ${pg ? "" : "ghost "}sm" data-a="entregaP" data-id="${p.id}">Entregue</button>`}<button class="btn ghost sm" data-a="outroP" data-id="${p.id}">Outra situação</button></div></div>`; }).join("")}</div>` : "";
-const semCusto = () => { const f = {}; for (const v of D.vendas) if (v.pedido_id) for (const i of v.itens || []) if (i.custo === null) (f[i.pid] ||= { nome:i.nome, n:0 }).n += i.qtd;
+const totP = p => (Math.round(p.total * 100) - Math.round(p.desconto * 100) + (p.frete_quem === "melora" ? 0 : Math.round(p.frete * 100))) / 100;
+const cartaoP = p => { const pg = p.pagamento_status === "pago", en = p.status === "entregue", site = p.origem === "site";
+  return `<div class="it"><div class="a"><b>${esc(p.cliente_nome)}</b><b>${brl(totP(p))}</b></div><span class="note">${esc(p.itens.map(i => `${i.qtd}x ${(i.produto || i.acessorio)?.nome || "item"}${i.n ? ` · ${i.n} drips (${i.canela} de canela)` : ""}${i.cor ? ` (${i.cor})` : ""}`).join(", "))}
+   <br>${esc([site ? ({ app:"Entregador de app", norte:"Entrega Zona Norte", sul:"Entrega Zona Sul" })[p.entrega_tipo] : null, p.endereco || (site ? p.coleta : null), p.turno, FP[p.forma_pagamento] || p.forma_pagamento, p.tel, p.email].filter(Boolean).join(" · "))}${p.obs ? `<br>${esc(p.obs)}` : ""}
+   <br>${esc(p.codigo)} · pedido em ${fd(p.data_encomenda)}${!site && p.preenchido_por ? " · " + esc(p.preenchido_por) : ""}</span> ${site ? '<span class="pill">site</span> ' : ""}${pg ? '<span class="pill">pago</span>' : p.pagamento_status === "informado" ? '<span class="pill">cliente diz que pagou</span>' : '<span class="pill r">falta receber</span>'}
+   <div class="acts">${en ? "" : `<button class="btn sm" data-a="entregaP" data-id="${p.id}">Entregue</button>`}${pg ? "" : `<button class="btn ${en ? "" : "ghost "}sm" data-a="pagoP" data-id="${p.id}">Confirmar pagamento</button>`}${p.tel ? `<a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(zap({ tel:p.tel }))}">WhatsApp</a>` : ""}${site || en ? "" : `<button class="btn ghost sm" data-a="editaP" data-id="${p.id}">Editar</button>`}<button class="btn ghost sm" data-a="outroP" data-id="${p.id}">Outra situação</button></div></div>`; };
+const semCusto = () => { const f = {}; for (const v of D.vendas) if (!v.legado_id) for (const i of v.itens || []) if (i.custo === null) (f[i.pid] ||= { nome:i.nome, n:0 }).n += i.qtd;
   const l = Object.entries(f); return l.length ? `<div class="card"><h3>Falta o custo</h3><p class="note">Sem ele, o lucro aparece maior do que é.</p>${l.map(([id, x]) => `<div class="it"><div class="a"><b>${esc(x.nome)}</b><span class="note">${q1(x.n, "vendido", "vendidos")}</span></div><div class="acts"><button class="btn sm" data-a="custo" data-id="${esc(id)}" data-n="${esc(x.nome)}">Informar custo</button></div></div>`).join("")}</div>` : ""; };
 
 const vendedores = () => { const l = F.porVendedor(D, vendTudo ? "" : mes), mx = Math.max(1, ...l.map(v => v.total));
@@ -293,7 +378,10 @@ $("#tela").addEventListener("pointermove", e => { const t = $("#tip"); if (!t) r
   t.hidden = false; t.textContent = `${brl(b.receita)} em vendas · ${brl(b.fixas + b.variaveis)} em despesas`; const w = t.parentNode.clientWidth, m = t.offsetWidth / 2; t.style.left = Math.max(m, Math.min(w - m, (+i + .5) / barras.length * w)) + "px"; });
 
 let ultima = "";
-const desenha = () => { if (!D || $("#app").hidden) return; const a = T[location.hash.slice(1)] ? location.hash.slice(1) : "painel"; $("#tela").innerHTML = T[a](); document.querySelectorAll("nav.tabs a").forEach(x => { const on = x.hash === "#" + a; x.classList.toggle("on", on); on ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"); });
+const FINS = ["painel","contas","caixa","socios"];
+const desenha = () => { if (!D || $("#app").hidden) return; let a = location.hash.slice(1); if (!T[a] || (!dono && [...FINS, "ajustes"].includes(a))) a = dono ? "painel" : "vender"; const fin = FINS.includes(a);
+  $("#tela").innerHTML = (fin ? `<nav class="sub4" aria-label="Financeiro">${[["painel","Resumo"],["contas","Contas"],["caixa","Caixa"],["socios","Sócios"]].map(([k, t]) => `<a href="#${k}"${k === a ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : "") + T[a](); $("#bLanca").hidden = !fin;
+  document.querySelectorAll("nav.tabs a").forEach(x => { const on = x.hash === "#" + (fin ? "painel" : a); x.classList.toggle("on", on); on ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"); });
   if (a !== ultima) scrollTo(0, 0); ultima = a; if (a === "ajustes") somaPct(); };
 addEventListener("hashchange", desenha);
 let larg = innerWidth; addEventListener("resize", () => { if (innerWidth !== larg && !imp) { larg = innerWidth; if (ultima === "painel") desenha(); } });
@@ -306,7 +394,7 @@ const janela = (tit, corpo, salvar, { ok = "Salvar", apagar } = {}) => {
   if (apagar) $("#dDel").onclick = async e => { if (!e.target.dataset.c) { e.target.dataset.c = 1; e.target.textContent = "Confirmar: apagar"; return; } if (await faz(apagar)) { dlg.close(); toast("Apagado"); } };
   if (!dlg.open) dlg.showModal(); };
 dlg.addEventListener("submit", async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); $("#dlg .err").textContent = "";
-  let msg; if (await faz(async () => { msg = await aoSalvar(f); })) { dlg.close(); toast(msg || "Salvo"); } });
+  let msg; if (await faz(async () => { msg = await aoSalvar(f); })) { dlg.close(); toast(msg?.t || msg || "Salvo", msg?.desfaz); } });
 const exige = (ok, m) => { if (!ok) throw new Error(m); };
 const valor = s => { const v = val(s); exige(v > 0, "Informe um valor maior que zero."); return v; };
 const optS = (s, vazio) => (vazio ? `<option value="">${vazio}</option>` : "") + D.socios.filter(x => x.ativo || x.id === s).map(x => `<option value="${x.id}"${x.id === s ? " selected" : ""}>${esc(x.nome)}</option>`).join("");
@@ -361,14 +449,31 @@ const A = {
   pagarL: async d => { const l = D.lancamentos.find(x => x.id === d.id); if (await faz(() => muda("fin_lancamentos", l.id, { pago_em:hoje() }))) toast("Paga hoje: " + brl(l.valor), () => muda("fin_lancamentos", l.id, { pago_em:null })); },
   pagoP: d => { const p = D.pedidos.find(x => x.id === d.id); janela("Confirmar pagamento", `<p style="margin:0">${esc(p.cliente_nome)} · ${esc(p.codigo)}<br><b style="font-size:20px">${brl(totP(p))}</b></p><div class="f2"><label>Recebido em<input type="date" name="data" value="${hoje()}" min="${p.data_encomenda}" max="${hoje()}" required></label><label>Forma<select name="forma">${Object.entries(FP).map(([k, t]) => `<option value="${k}"${k === (p.forma_pagamento || "pix") ? " selected" : ""}>${t}</option>`).join("")}</select></label></div><p class="note">Confira o valor no extrato antes de confirmar.</p>`,
     async f => { await muda("pedidos", p.id, { pagamento_status:"pago", pago_em:f.data + "T12:00:00-03:00", forma_pagamento:f.forma }); return "Venda lançada: " + brl(totP(p)); }, { ok:"Confirmar" }); },
-  entregaP: async d => { const p = D.pedidos.find(x => x.id === d.id), pg = p.pagamento_status === "pago"; if (await faz(() => muda("pedidos", p.id, { status:"entregue" }))) toast(pg ? "Pedido entregue" : "Entregue. A venda ficou em A receber", () => muda("pedidos", p.id, { status:p.status })); },
-  outroP: d => { const p = D.pedidos.find(x => x.id === d.id), pg = p.pagamento_status === "pago"; janela("Pedido " + esc(p.codigo), `<label>O que aconteceu<select name="s"><option value="v2">Já lancei esta venda no app da equipe</option>${pg ? '<option value="np">O pagamento não entrou</option>' : ""}<option value="x">O pedido foi cancelado</option></select></label><p class="note">Se já está no app da equipe, o pedido sai desta lista e não conta duas vezes. Cancelar devolve os acessórios ao estoque e libera o cupom.</p>`,
-    async f => { await muda("pedidos", p.id, f.s === "x" ? { status:"cancelado" } : f.s === "v2" ? { venda_no_v2:true } : { pagamento_status:"pendente", pago_em:null }); return "Pedido atualizado"; }); },
+  entregaP: d => { const p = D.pedidos.find(x => x.id === d.id), pg = p.pagamento_status === "pago", ks = p.itens.filter(i => i.produto?.kit);
+    janela("Entregar pedido", `<p style="margin:0"><b>${esc(p.cliente_nome)}</b> · ${esc(p.codigo)}</p><label>Saiu de qual estoque<select name="loc">${D.locais.map(l => `<option value="${esc(l.id)}"${l.id === (p.local_estoque || pref().local) ? " selected" : ""}>${esc(l.nome)}</option>`).join("")}</select></label>
+     ${ks.map(i => `<label>${esc(i.produto.nome)}: quantos de canela${i.qtd > 1 ? " em cada kit" : ""}?<input name="k${i.id}" type="number" inputmode="numeric" min="0" max="${i.n || i.produto.kit}" value="${i.canela}" required></label><p class="note">O resto, até ${i.n || i.produto.kit}, sai como tradicional.</p>`).join("")}`,
+    async f => { await rpc("entregar_pedido", { p_id:p.id, p_local:f.loc, p_canela:Object.fromEntries(ks.map(i => [i.id, +f["k" + i.id]])) }); return { t: pg ? "Pedido entregue" : "Entregue. Falta receber", desfaz: () => muda("pedidos", p.id, { status:p.status }) }; }, { ok:"Entregue" }); },
+  outroP: d => { const p = D.pedidos.find(x => x.id === d.id), pg = p.pagamento_status === "pago"; janela("Pedido " + esc(p.codigo), `<label>O que aconteceu<select name="s">${p.origem === "site" || p.legado_id ? '<option value="v2">Já lancei esta venda no app antigo</option>' : ""}${p.status === "entregue" ? '<option value="ne">Ainda não foi entregue</option>' : ""}${pg ? '<option value="np">O pagamento não entrou</option>' : ""}<option value="x">O pedido foi cancelado</option></select></label><p class="note">Cancelar tira a venda do financeiro e devolve os produtos ao estoque.${p.cupom_id ? " O cupom do cliente volta a valer." : ""}</p>`,
+    async f => { await muda("pedidos", p.id, f.s === "x" ? { status:"cancelado" } : f.s === "v2" ? { venda_no_v2:true } : f.s === "ne" ? { status: p.origem === "site" ? "novo" : "aberto" } : { pagamento_status:"pendente", pago_em:null }); return "Pedido atualizado"; }); },
+  qt: d => { const c = V.cart, n = +d.n; if (d.k === "p") c.q[d.id] = Math.min(999, Math.max(0, (c.q[d.id] || 0) + n)); else c[d.k] = Math.min(499, Math.max(0, c[d.k] + n)); V.sujo = true; const y = scrollY; desenha(); scrollTo(0, y); $(`[data-a=qt][data-k="${d.k}"][data-id="${CSS.escape(d.id)}"][data-n="${d.n}"]`)?.focus({ preventScroll:true }); },
+  tipoV: d => { if (!V || V.ed) limpaV(d.t); else { V.tipo = d.t; V.f.pg = ""; } location.hash === "#vender" ? desenha() : location.hash = "#vender"; },
+  limpaV: () => { const p = V.ed && V.tipo === "pedido"; limpaV(); p ? location.hash = "#pedidos" : desenha(); },
+  editaV: d => { const v = D.vendas.find(x => x.id === d.id); limpaV(); Object.assign(V, { id:v.id, ed:true, ant:v.itens, cart:VND.abrir(D.produtos, v.itens) });
+    Object.assign(V.f, { cliente:v.cliente_nome || "", tel:v.tel || "", vendedor:v.vendedor || "", canal:v.canal || "Presencial", local:v.local_estoque, data:v.data, desc:vtxt(+v.desconto || ""), frete:vtxt(+v.frete || ""), quem:v.frete_quem, pg:v.pago ? v.forma_pagamento || "PIX" : "", obs:v.obs || "" }); desenha(); scrollTo(0, 0); },
+  editaP: d => { const p = D.pedidos.find(x => x.id === d.id), it = p.itens.map(i => ({ pid:i.produto_id, qtd:i.qtd, preco:+i.preco, ...(i.n ? { n:i.n, c:i.canela } : {}) })); limpaV("pedido"); Object.assign(V, { id:p.id, ed:true, ant:it, cart:VND.abrir(D.produtos, it) });
+    Object.assign(V.f, { cliente:p.cliente_nome, tel:p.tel || "", vendedor:p.preenchido_por || "", canal:p.canal || "WhatsApp", local:p.local_estoque || V.f.local, entrega:p.data_entrega || "", endereco:p.endereco || "", desc:vtxt(+p.desconto || ""), frete:vtxt(+p.frete || ""), quem:p.frete_quem, pg:p.pagamento_status === "pago" ? p.forma_pagamento || "pix" : "", obs:p.obs || "" }); location.hash = "#vender"; },
+  apagaV: () => { const v = D.vendas.find(x => x.id === V.id); janela("Apagar venda", `<p style="margin:0">${esc(v.cliente_nome || "Sem nome")} · <b>${brl(v.total)}</b><br>Os produtos voltam para o estoque.</p>`, async () => { const r = await apaga("vendas", v.id); exige(r?.length, "Esta venda já não existe."); limpaV(); return "Venda apagada"; }, { ok:"Apagar" }); },
+  ajustaE: d => { const s = D.skus.find(x => x.id === d.id), op = D.locais.map(l => `<option value="${esc(l.id)}">${esc(l.nome)}: ${num(saldo(s.id, l.id))}</option>`).join("");
+    janela(esc(s.nome), `<label>O que aconteceu<select name="t" id="eT"><option value="contagem">Contei e tem</option><option value="entrada">Entrou (produção)</option>${D.locais.length > 1 ? '<option value="transferencia">Mudou de lugar</option>' : ""}</select></label><label><span id="eL">Local</span><select name="l">${op}</select></label><label id="eD" hidden>Para<select name="d">${op}</select></label><label>Quantidade<input name="q" type="number" inputmode="numeric" min="0" step="1" required></label>`,
+    async f => { exige(f.q !== "", "Informe a quantidade."); await rpc("estoque_mover", { p_sku:s.id, p_local:f.l, p_tipo:f.t, p_qtd:+f.q, p_destino: f.t === "transferencia" ? f.d : null }); return "Estoque atualizado"; });
+    $("#eT").onchange = e => { const t = e.target.value === "transferencia"; $("#eD").hidden = !t; $("#eL").textContent = t ? "De" : "Local"; }; },
+  poeEq: () => janela("Liberar pessoa", `<p class="note" style="margin:0">Primeiro crie o usuário no painel do Supabase: Authentication, Users, Add user, com e-mail e senha. Depois libere aqui.</p><label>Nome (o mesmo usado nas vendas)<input name="n" maxlength="40" required></label><label>E-mail<input name="e" type="email" required></label>`, async f => { await rpc("equipe_liberar", { p_email:f.e, p_nome:f.n }); return "Acesso liberado"; }, { ok:"Liberar" }),
+  tiraEq: d => { const e = D.equipe.find(x => x.user_id === d.id); janela("Tirar acesso", `<p style="margin:0">${esc(e.nome)} não vai mais conseguir abrir o app. As vendas continuam registradas.</p>`, async () => { await api("equipe?papel=eq.equipe&user_id=eq." + d.id, { method:"DELETE" }); return "Acesso retirado"; }, { ok:"Tirar acesso" }); },
   copiaPromo: async () => { try { await navigator.clipboard.writeText(D.promo.map(p => [p.cliente_nome, p.tel, p.email || ""].join("\t")).join("\n")); toast(q1(D.promo.length, "contato copiado", "contatos copiados")); } catch (e) { toast("O navegador bloqueou a cópia."); } },
   tiraPromo: d => { const p = D.promo.find(x => x.tel === d.tel); janela("Tirar da lista", `<p style="margin:0">${esc(p.cliente_nome)} não vai mais aparecer entre os contatos para promoções.</p>`, async () => { await api(`pedidos?tel=eq.${encodeURIComponent(p.tel)}`, { method:"PATCH", body: JSON.stringify({ aceita_promo:false }) }); return "Contato retirado"; }, { ok:"Tirar" }); },
   custo: d => janela("Custo de " + esc(d.n), `<label>Quanto custa 1 unidade para a Melora<input name="v" inputmode="decimal" placeholder="0,00" required></label><p class="note">Vale para as vendas do site que estão sem custo e para as próximas.</p>`,
     async f => { const v = val(f.v); exige(v >= 0 && f.v.trim() !== "", "Informe o custo."); await api("fin_custos", { method:"POST", headers:{ Prefer:"resolution=merge-duplicates,return=representation" }, body: JSON.stringify({ item:d.id, custo:v }) }); return "Custo salvo"; }),
-  recebe: d => { const v = D.vendas.find(x => x.id === d.id); janela(`Receber de ${esc(v.cliente_nome || "cliente")}`, `<p style="margin:0;font-size:20px"><b>${brl(v.total)}</b></p><div class="f2"><label>Recebido em<input type="date" name="data" value="${hoje()}" min="${v.data}" max="${hoje()}" required></label><label>Forma<select name="forma"><option>PIX</option><option>Dinheiro</option><option>Cartão</option></select></label></div>${v.pedido_id ? "" : '<p class="note">Marque também no app de vendas, enquanto a equipe usar o V2.1.</p>'}`,
+  recebe: d => { const v = D.vendas.find(x => x.id === d.id); janela(`Receber de ${esc(v.cliente_nome || "cliente")}`, `<p style="margin:0;font-size:20px"><b>${brl(v.total)}</b></p><div class="f2"><label>Recebido em<input type="date" name="data" value="${hoje()}" min="${v.data}" max="${hoje()}" required></label><label>Forma<select name="forma"><option>PIX</option><option>Dinheiro</option><option>Cartão</option></select></label></div>${v.legado_id ? '<p class="note">Esta venda veio do app antigo. Se ele ainda estiver em uso, marque lá também.</p>' : ""}`,
     async f => { if (v.pedido_id) await muda("pedidos", v.pedido_id, { pagamento_status:"pago", pago_em:f.data + "T12:00:00-03:00", forma_pagamento:{ PIX:"pix", Dinheiro:"dinheiro" }[f.forma] || "cartao_entrega" }); else await muda("vendas", v.id, { pago:true, pago_em:f.data, forma_pagamento:f.forma, recebido_no_app:true }); return "Recebido: " + brl(v.total); }, { ok:"Confirmar" });  },
   combina: d => { const v = D.vendas.find(x => x.id === d.id); janela("Combinar data", `<label>Cliente vai pagar em<input type="date" name="data" value="${v.vence_em || hoje()}" required></label>`, async f => { await muda("vendas", v.id, { vence_em:f.data }); }); },
   origem: d => { const k = D.compras.find(x => x.id === d.id), o = F.origem(k.data, k.origem_dinheiro, D.config); janela("Quem pagou esta compra", `<p style="margin:0">${esc(k.loja)} · ${fd(k.data)} · <b>${brl(k.total)}</b></p><label>Dinheiro saiu de<select name="o"><option value="caixa"${o === "caixa" ? " selected" : ""}>Caixa da Melora</option><option value="bolso"${o === "bolso" ? " selected" : ""}>Bolso de um sócio</option></select></label><label>Sócio (se foi do bolso)<select name="s">${optS(k.socio_id || D.config.socio_padrao, "Não definido")}</select></label>`,
@@ -380,11 +485,17 @@ const A = {
     async () => { await cria("fin_fechamentos", { mes:d.m + "-01", base_divisao:c.base_divisao, resultado:v.resultado, prejuizo_anterior:v.prejuizo_anterior, base:v.base, pct_giro:c.pct_giro, pct_socios:c.pct_socios, pct_invest:c.pct_invest, giro:v.giro, socios:v.socios, invest:v.invest }); return "Mês fechado"; }, { ok:"Fechar mês" }); },
   reabrir: () => { const f = D.fechamentos.at(-1); janela("Reabrir " + nm(f.mes.slice(0,7)), `<p style="margin:0">A divisão deste mês é desfeita e você poderá fechar de novo. As retiradas já registradas continuam.</p>`, async () => { await api("fin_fechamentos?mes=eq." + f.mes, { method:"DELETE" }); return "Mês reaberto"; }, { ok:"Reabrir" }); },
   importar: async () => { const p = { p_vendas:imp.vendas, p_compras:imp.compras, p_remover: !!$("#rem")?.checked }; let r; if (await faz(async () => { r = await rpc("fin_sincronizar_v2", p); imp = null; })) toast(`${r.vendas} vendas e ${r.compras} compras atualizadas`); },
-  sair: () => { const t = ses?.access; sair(); if (t) fetch(U + "/auth/v1/logout?scope=local", { method:"POST", headers:{ apikey:ANON, Authorization:"Bearer " + t } }).catch(() => {}); } };
+  sair: () => { const t = ses?.access; V = null; sair(); if (t) fetch(U + "/auth/v1/logout?scope=local", { method:"POST", headers:{ apikey:ANON, Authorization:"Bearer " + t } }).catch(() => {}); } };
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset); });
 const somaPct = () => { const f = $("#fCfg"), s = ["pct_giro","pct_socios","pct_invest"].reduce((a, k) => a + val(f[k].value), 0), ok = Math.abs(s - 100) < .001, el = $("#somaPct"); el.textContent = ok ? "Soma 100%." : `Soma ${isFinite(s) ? pc(Math.round(s * 100) / 100) : "inválida"}. Precisa dar 100%.`; el.className = "note" + (ok ? "" : " bad"); return ok; };
 $("#tela").addEventListener("input", e => { if (e.target.name?.startsWith("pct_")) somaPct(); });
-$("#tela").addEventListener("submit", async e => { e.preventDefault(); if (e.target.id !== "fCfg") return; const f = Object.fromEntries(new FormData(e.target)), er = e.target.querySelector(".err"), meta = f.meta.trim() ? val(f.meta) : 0;
+const campoV = e => { const n = e.target.name; if (e.target.id === "bV") { buscaV = e.target.value; $("#lV").innerHTML = listaV(); return; } if (!V || !e.target.closest("#fV") || !(n in V.f)) return;
+  if (n === "vendedor" && e.target.value === "+") { if (e.type === "change") { V.f.vendedor = ""; janela("Outro vendedor", '<label>Nome<input name="n" maxlength="40" required></label>', async f => { exige(f.n.trim(), "Informe o nome."); V.f.vendedor = f.n.trim(); return "Vendedor escolhido"; }, { ok:"Usar" }); e.target.value = ""; } return; }
+  V.f[n] = e.target.value; V.sujo = true;
+  if (n === "cliente") { const c = clientes().find(c => c.nome === V.f.cliente); if (c?.tel && !V.f.tel) { V.f.tel = c.tel; $("#fV [name=tel]").value = c.tel; } }
+  if (n === "local" && e.type === "change") { const y = scrollY; desenha(); scrollTo(0, y); } else $("#resV").innerHTML = resumoV(); };
+$("#tela").addEventListener("input", campoV); $("#tela").addEventListener("change", campoV);
+$("#tela").addEventListener("submit", async e => { e.preventDefault(); if (e.target.id === "fV") return salvaV(); if (e.target.id !== "fCfg") return; const f = Object.fromEntries(new FormData(e.target)), er = e.target.querySelector(".err"), meta = f.meta.trim() ? val(f.meta) : 0;
   if (!somaPct()) return er.textContent = "Os três percentuais precisam somar 100%."; if (!(meta >= 0)) return er.textContent = "Confira a meta."; er.textContent = "";
   if (await faz(() => muda("fin_config", 1, { pct_giro:val(f.pct_giro), pct_socios:val(f.pct_socios), pct_invest:val(f.pct_invest), base_divisao:f.base_divisao, inicio_retiradas:f.inicio + "-01", meta_vendas:meta, socio_padrao:f.socio_padrao || null, atualizado_em:new Date().toISOString() }))) toast("Ajustes salvos"); });
 $("#tela").addEventListener("input", e => { if (e.target.id !== "arq" || !e.target.value.trim()) return;
@@ -392,7 +503,7 @@ $("#tela").addEventListener("input", e => { if (e.target.id !== "arq" || !e.targ
   catch (er) { imp = null; toast(er instanceof SyntaxError ? "Isso não parece ser a cópia do app de vendas. Copie de novo e cole aqui." : er.message); } });
 
 // venda nova do site aparece sozinha: atualiza ao voltar para o app e a cada minuto (nunca com janela aberta ou em Ajustes)
-const atualiza = async () => { if (!D || ocup || document.hidden || dlg.open || ultima === "ajustes") return; ocup = true; try { const y = scrollY; await carregar(); scrollTo(0, y); } catch (e) {} finally { ocup = false; } };
+const atualiza = async () => { if (!D || ocup || document.hidden || dlg.open || ultima === "ajustes") return; ocup = true; try { const y = scrollY; if (ultima === "vender") await carregar(true); else { await carregar(); scrollTo(0, y); } } catch (e) {} finally { ocup = false; } };
 document.addEventListener("visibilitychange", atualiza); setInterval(atualiza, 60000);
 
 if (ses) entrar().catch(e => { if (ses) { $("#login").hidden = false; $("#lErr").textContent = "Não consegui carregar: " + e.message; } }); else $("#login").hidden = false;
