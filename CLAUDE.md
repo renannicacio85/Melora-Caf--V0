@@ -35,7 +35,9 @@ docs/   → decisões e manuais.
   Lucro = vendas − custo dos produtos vendidos − frete pago pela Melora − despesas. Compra de insumo não é despesa (vira custo ao vender);
   equipamento é investimento; frete cobrado do cliente é repasse, nunca receita.
   Antes de `fin_config.inicio_retiradas` toda saída é "bolso" (investimento do sócio, não mexe no caixa); depois é "caixa". Dá para trocar item a item.
-  Divisão giro/sócios/investimentos: percentuais editáveis (somam 100), gravados no fechamento de cada mês. Mudar depois não altera mês fechado.
+  Divisão do mês (0024): cada participante em `fin_socios` tem `tipo` e `pct`; o Caixa (giro, materiais) não é cadastro, fica com o que sobrar de 100%.
+  Tipos: `aporta` (põe e retira), `retira` (só retira), `empresa` (a Melora: a retirada dela é gravada como `investimento` pago pelo caixa).
+  Retirada além da parte sai do Caixa e é descontada das próximas divisões. O fechamento guarda `partes`: mudar percentual não altera mês fechado.
   Nomes dos sócios ficam só no banco. `fin_sincronizar_v2` (Ajustes → colar) só existe para trazer algo que ainda tenha sido lançado no V2.1:
   não sobrescreve o que foi editado aqui (`editado_em`) nem traz de volta o que foi apagado (`v2_apagados`).
   Pedido do site vira venda sozinho (0019) quando `pagamento_status = pago` ou `status = entregue`; cancelar tira a venda.

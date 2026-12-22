@@ -18,6 +18,7 @@
 - 22/12/2026: o V3 começa pelo Financeiro. Até 31/12/2026 toda saída é investimento do bolso; de 01/01/2027 em diante, divisão inicial 40% giro, 30% sócios, 30% investimentos (editável).
 - Enquanto V2.1 e V3 convivem, vendas e compras são lançadas no V2.1 e sincronizadas. Pedido do site vira venda no V3 quando o pagamento é confirmado ou o pedido é entregue; se também foi importado no V2.1, conta uma vez só. O V2.1 não recebe os pedidos do site sozinho (não acessa o banco): segue pelo código MLR1.
 - 22/12/2026: tudo unificado no MELORA APP. O V2.1 deixa de ser usado (fica só como consulta). Leitura de print pela IA virou "Copiar instruções" → Claude → "Colar resposta"; automática exigiria chave paga de API.
+- 22/12/2026: a divisão passa a ser por participante, com percentual próprio (0024); o Caixa fica com a sobra. Percentuais a definir pelo dono.
 - Plano gratuito do Supabase pausa após 7 dias sem uso: com vendas diárias não ocorre; se pausar, reativar no painel.
 
 ## Pendências abertas (12/12/2026)
