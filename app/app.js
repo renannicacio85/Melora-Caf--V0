@@ -241,7 +241,7 @@ const lancar = (tipo = "despesa", l = null, quem = null) => {
   const h = hoje(), v = l || { tipo, descricao:"", valor:"", vencimento:h, competencia:h, pago_em:h, origem_dinheiro: F.origem(h, null, D.config), socio_id: quem || D.config.socio_padrao };
   if (["retirada","aporte"].includes(tipo) && !D.socios.length) return editaSocio();
   janela(l ? "Editar lançamento" : "Novo lançamento", `
-   <label>Tipo<select name="tipo" id="nT" ${l ? "disabled" : ""}>${TP.map(([a, b]) => `<option value="${a}"${a === v.tipo ? " selected" : ""}>${b}</option>`).join("")}</select></label>
+   <label>Tipo<select name="tipo" id="nT" ${l ? "disabled" : ""}>${TP.map(([a, b]) => `<option value="${a}"${a === v.tipo ? " selected" : ""}>${b}</option>`).join("")}${l ? "" : '<option value="compra">Compra de material (café, embalagens…)</option>'}</select></label>
    <div class="f2"><label>Valor<input name="valor" inputmode="decimal" placeholder="0,00" value="${vtxt(v.valor)}" required></label><label><span id="nDt">Vencimento</span><input type="date" name="data" value="${["retirada","aporte"].includes(v.tipo) ? v.pago_em : v.vencimento}" required></label></div>
    <label>Descrição<input name="descricao" maxlength="80" value="${esc(v.descricao)}" placeholder="Ex.: internet de janeiro"></label>
    <label data-so="despesa">Categoria<select name="categoria_id">${D.categorias.filter(k => k.ativo || k.id === v.categoria_id).map(k => `<option value="${k.id}"${k.id === v.categoria_id ? " selected" : ""}>${esc(k.nome)}</option>`).join("")}</select></label>
@@ -261,7 +261,8 @@ const lancar = (tipo = "despesa", l = null, quem = null) => {
       await cria("fin_lancamentos", Array.from({ length:n }, (_, i) => { const d = somaMesData(f.data, i), o = F.origem(d, null, D.config); return { ...b, descricao:`${desc} (${i + 1}/${n})`, valor:(i ? p : cent - p * (n - 1)) / 100, vencimento:d, competencia:d, pago_em:null, origem_dinheiro:o, socio_id: o === "bolso" ? f.socio_id || null : null }; })); return n + " parcelas criadas"; }
     await cria("fin_lancamentos", b); return "Lançado: " + brl(vl);
   }, { apagar: l && (() => l.recorrencia_id ? muda("fin_lancamentos", l.id, { cancelado:true }) : apaga("fin_lancamentos", l.id)) });
-  const upd = () => { const t = l ? l.tipo : $("#nT").value, soc = t === "retirada" || t === "aporte", rep = $("#nR")?.value;
+  const upd = () => { if (!l && $("#nT").value === "compra") return A.compra({});   // compra tem tela própria: entra no estoque
+    const t = l ? l.tipo : $("#nT").value, soc = t === "retirada" || t === "aporte", rep = $("#nR")?.value;
     dlg.querySelectorAll("[data-so]").forEach(x => x.hidden = !x.dataset.so.split(" ").includes(t));
     $("#nDt").textContent = soc ? "Data" : rep ? "Primeiro vencimento" : "Vencimento"; $("#nPgW").hidden = !!rep; $("#nPd").hidden = !!rep || !$("#nPg").value; if (rep) $("#nO").parentNode.hidden = true;
     if ($("#nR")) { $("#nPw").hidden = rep !== "parc"; $("#nRn").hidden = !rep; $("#nRn").textContent = rep === "parc" ? "Informe o valor total. Ele é dividido entre as parcelas, que entram em Contas a pagar." : "Entra em Contas a pagar todo mês, neste mesmo dia."; }
