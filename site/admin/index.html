@@ -9,19 +9,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>/* ?app=1: aberto dentro do MELORA APP, com a sessão e o tema dele */if(/[?&]app=1/.test(location.search)&&parent!==self)document.documentElement.classList.add("app");try{if(document.documentElement.classList.contains("app")&&localStorage.getItem("melora-tema")==="escuro")document.documentElement.dataset.tema="escuro"}catch(e){}</script>
 <style>
-:root{--esp:#2B1B14;--honey:#C88A2B;--hi:#8F5E16;--cream:#F3E8D0;--bg:#FBF7EF;--olive:#5C6540;--line:#e5d4b4;--soft:#6b4a36;--card:#fff}
+:root{--esp:#2B1B14;--honey:#C88A2B;--hi:#8F5E16;--cream:#F3E8D0;--bg:#FBF7EF;--olive:#5C6540;--line:#e5d4b4;--soft:#6b4a36;--card:#fff;--ink:#2B1B14;--pri:#2B1B14;--prit:#F3E8D0;--pill:#F3E8D0;--bad:#7a3b1d}
+:root[data-tema=escuro]{--ink:#F3E8D0;--bg:#1b110c;--card:#291a13;--soft:#cfb893;--line:#4b3627;--hi:#e3ad5b;--pill:#3f2c1f;--pri:#C88A2B;--prit:#1b110c;--bad:#eb9a72;--olive:#b3bd8b;--esp:#120a07;color-scheme:dark}
+:root.app header.top{display:none}:root.app #login{min-height:0;padding:40px 16px;background:none}:root.app nav.tabs{flex-wrap:wrap;padding:4px 2px 0}:root.app nav.tabs button{padding:0 13px;font-size:14px}:root.app main{padding:12px 2px 40px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--esp);font:15px/1.5 Montserrat,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Montserrat,system-ui,sans-serif}
 h1,h2,h3{font-family:"Playfair Display",Georgia,serif;margin:0;line-height:1.15}
 button,input,select,textarea{font:inherit;color:inherit}
-.btn{min-height:42px;padding:0 18px;border-radius:999px;border:2px solid var(--esp);background:var(--esp);color:var(--cream);font-weight:700;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--esp)}
+.btn{min-height:42px;padding:0 18px;border-radius:999px;border:2px solid var(--pri);background:var(--pri);color:var(--prit);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
 .btn.sm{min-height:34px;padding:0 12px;font-size:13px}
-.btn.danger{background:transparent;border-color:#7a3b1d;color:#7a3b1d}
+.btn.danger{background:transparent;border-color:var(--bad);color:var(--bad)}
 .btn:disabled{opacity:.5;cursor:default}
 label,.lbl{display:block;font-size:13px;font-weight:700;color:var(--soft)}
-input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
 textarea{min-height:78px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--honey);border-color:var(--honey)}
 .hidden{display:none!important}
@@ -30,7 +33,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--honey);border-co
 #login form{width:min(380px,100%);background:var(--cream);border-radius:18px;padding:30px;display:grid;gap:14px}
 #login img{width:64px;margin:0 auto}
 #login h1{text-align:center;font-size:26px}
-.err{color:#7a3b1d;font-weight:700;font-size:14px;min-height:1em}
+.err{color:var(--bad);font-weight:700;font-size:14px;min-height:1em}
 /* app */
 header.top{background:var(--esp);color:var(--cream);padding:12px max(4vw,14px);display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
 header.top img{width:34px}
@@ -39,7 +42,7 @@ header.top a{color:var(--cream);font-size:13px}
 header.top .btn{background:transparent;border-color:var(--cream);color:var(--cream)}
 nav.tabs{display:flex;gap:8px;padding:16px max(4vw,14px) 0;max-width:1100px;margin:0 auto}
 nav.tabs button{min-height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:transparent;font-weight:700;cursor:pointer}
-nav.tabs button[aria-pressed=true]{background:var(--esp);border-color:var(--esp);color:var(--cream)}
+nav.tabs button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--prit)}
 main{max-width:1100px;margin:0 auto;padding:16px max(4vw,14px) 60px}
 .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:6px 0 16px}
 .bar p{margin:0;color:var(--soft);font-size:14px}
@@ -50,12 +53,12 @@ main{max-width:1100px;margin:0 auto;padding:16px max(4vw,14px) 60px}
 .row b{display:block}
 .row small{color:var(--soft)}
 .row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--cream);color:var(--hi);margin-left:6px;vertical-align:middle}
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--pill);color:var(--hi);margin-left:6px;vertical-align:middle}
 .price{font-weight:800;white-space:nowrap}
 .abarow{grid-template-columns:auto 1fr auto}
 .abarow input{margin:0}
 /* editor */
-dialog{border:0;border-radius:18px;padding:0;width:min(720px,96vw);max-height:92vh;background:var(--bg)}
+dialog{color:inherit;border:0;border-radius:18px;padding:0;width:min(720px,96vw);max-height:92vh;background:var(--bg)}
 dialog::backdrop{background:rgba(43,27,20,.6)}
 dialog form{padding:22px;display:grid;gap:14px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -63,9 +66,9 @@ dialog form{padding:22px;display:grid;gap:14px}
 .foto{display:grid;grid-template-columns:160px 1fr;gap:14px;align-items:start}
 .foto .prev{width:160px;height:176px;border-radius:12px;overflow:hidden;background:var(--cream);border:1.5px solid var(--line)}
 .foto .prev img{width:100%;height:100%;object-fit:cover}
-.check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--esp)}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)}
 .check input{width:auto;margin:0}
-.cores{display:grid;gap:6px;margin-top:6px}.cor{display:grid;grid-template-columns:1fr 64px 92px 34px;gap:6px;align-items:center}.cor input{margin:0}.cor button{min-height:34px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:800}
+.cores{display:grid;gap:6px;margin-top:6px}.cor{display:grid;grid-template-columns:1fr 64px 92px 34px;gap:6px;align-items:center}.cor input{margin:0}.cor button{min-height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:800}
 .fotos{display:flex;gap:8px;flex-wrap:wrap}.fotos figure{position:relative;margin:0;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line);background:var(--cream)}.fotos img{width:100%;height:100%;object-fit:contain}.fotos figure{cursor:pointer}.fotos figure.sel{border:3px solid var(--honey)}.fotos .mv{top:auto;bottom:2px}.fotos .mv.l{right:auto;left:2px}
 .fotos button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(43,27,20,.8);color:#fff;cursor:pointer;font-weight:800}
 .grp{font:700 18px 'Playfair Display',Georgia,serif;margin:14px 0 2px}
@@ -88,7 +91,7 @@ dialog form{padding:22px;display:grid;gap:14px}
 .acts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .cuprow{grid-template-columns:120px 1fr auto}
 .cuprow code{font:800 15px Montserrat,monospace;letter-spacing:.08em}
-.pill.ativo{background:#eef0e6;color:var(--olive)}.pill.usado{background:var(--cream);color:var(--hi)}.pill.cancelado,.pill.expirado,.pill.vencido{background:#efe7e2;color:#7a3b1d}
+.pill.ativo{background:var(--pill);color:var(--olive)}.pill.usado{background:var(--pill);color:var(--hi)}.pill.cancelado,.pill.expirado,.pill.vencido{background:var(--pill);color:var(--bad)}
 .filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.filtros select,.filtros input{width:auto;margin:0}
 @media(max-width:860px){.fidtop{grid-template-columns:1fr}}
 @media(max-width:600px){.nfc{grid-template-columns:1fr}.cuprow{grid-template-columns:1fr}}
@@ -218,7 +221,7 @@ dialog form{padding:22px;display:grid;gap:14px}
       <label>Notas<input id="pNotas" maxlength="80" placeholder="Chocolate · Caramelo"></label>
     </div>
     <label>Descrição<textarea id="pDesc" maxlength="400"></textarea></label>
-    <div class="lbl">Vídeo (opcional)<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px"><span id="pVidTxt" style="color:var(--esp)"></span><button type="button" class="btn danger sm" id="pVidRm">Remover vídeo</button></div>
+    <div class="lbl">Vídeo (opcional)<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px"><span id="pVidTxt" style="color:var(--ink)"></span><button type="button" class="btn danger sm" id="pVidRm">Remover vídeo</button></div>
       <input type="file" id="pVid" accept="video/mp4,video/quicktime,video/webm" style="margin-top:6px">
       <div class="hint">Até 20 MB. Prefira vídeos curtos (15 a 30 s): carregam rápido e gastam menos da franquia grátis.</div></div>
     <label class="check"><input type="checkbox" id="pAtivo"> Ativo (aparece no site e pode ser vendido)</label>
@@ -260,7 +263,7 @@ dialog form{padding:22px;display:grid;gap:14px}
     <div class="lbl">Cores e estoque<div id="aCores" class="cores"></div>
       <button type="button" class="btn ghost sm" id="aAddCor" style="margin-top:6px">+ Adicionar cor</button>
       <div class="hint">Informe a quantidade de cada cor e, se quiser, qual foto mostra essa cor (o site troca a foto quando o cliente toca na cor). Cor com 0 aparece esgotada no site; se todas zerarem, o item à venda fica "Esgotado". Sem cores, nada muda.</div></div>
-    <div class="lbl">Vídeo (opcional)<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px"><span id="aVidTxt" style="color:var(--esp)"></span><button type="button" class="btn danger sm" id="aVidRm">Remover vídeo</button></div>
+    <div class="lbl">Vídeo (opcional)<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px"><span id="aVidTxt" style="color:var(--ink)"></span><button type="button" class="btn danger sm" id="aVidRm">Remover vídeo</button></div>
       <input type="file" id="aVid" accept="video/mp4,video/quicktime,video/webm" style="margin-top:6px">
       <div class="hint">Até 20 MB. Prefira vídeos curtos (15 a 30 s): carregam rápido e gastam menos da franquia grátis.</div></div>
     <label>Descrição<textarea id="aDesc" maxlength="400"></textarea></label>
@@ -278,7 +281,7 @@ dialog form{padding:22px;display:grid;gap:14px}
 <script src="../js/qrcode.js"></script>
 <script>
 {
-const S = window.MELORA, URL0 = S.supabaseUrl, ANON = S.supabaseAnon, KEY = "melora-painel";
+const S = window.MELORA, URL0 = S.supabaseUrl, ANON = S.supabaseAnon, APP = document.documentElement.classList.contains("app"), KEY = APP ? "melora-app" : "melora-painel";
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl = v => Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
@@ -289,6 +292,8 @@ const fotoSrc = u => !u ? "../img/logo-icon.png" : /^https?:/.test(u) ? u : "../
 // ---------- sessão (Supabase Auth via REST) ----------
 let ses = null;
 try { ses = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e) {}
+const relê = () => { try { const n = JSON.parse(localStorage.getItem(KEY)); if (n && n.exp > (ses ? ses.exp : 0)) ses = n; } catch(e) {} };
+addEventListener("storage", e => { if (e.key === KEY) e.newValue ? relê() : ses = null; });
 const guarda = s => { ses = s; s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); };
 const auth = async (grant, body) => {
   const r = await fetch(`${URL0}/auth/v1/token?grant_type=${grant}`, { method:"POST", headers:{ apikey:ANON, "Content-Type":"application/json" }, body: JSON.stringify(body) });
@@ -298,6 +303,7 @@ const auth = async (grant, body) => {
 };
 const token = async () => {
   if (!ses) throw new Error("sem sessão");
+  if (Date.now() > ses.exp) relê();
   if (Date.now() > ses.exp) { try { await auth("refresh_token", { refresh_token: ses.refresh }); } catch(e) { sair(); throw e; } }
   return ses.access;
 };
@@ -310,6 +316,8 @@ const api = async (path, opt = {}) => {
   return j;
 };
 const sair = () => {
+  // dentro do app, quem encerra a sessão é o app
+  if (APP) { ses = null; $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); $("#fLogin").innerHTML = "<p>Não consegui abrir o painel. Saia e entre de novo no app.</p>"; return; }
   if (ses) fetch(`${URL0}/auth/v1/logout`, { method:"POST", headers:{ apikey:ANON, Authorization:"Bearer " + ses.access } }).catch(()=>{});
   guarda(null); $("#app").classList.add("hidden"); $("#login").classList.remove("hidden");
 };
@@ -515,7 +523,7 @@ $("#novaAba").addEventListener("click", async () => {
 });
 
 // ---------- acessórios ----------
-const estq = a => { const c = (a.cores || []); if (!c.length) return ""; const t = c.reduce((s, x) => s + (+x.qtd || 0), 0); return t ? ` · estoque ${t}` : ' · <b style="color:#7a3b1d">esgotado</b>'; };
+const estq = a => { const c = (a.cores || []); if (!c.length) return ""; const t = c.reduce((s, x) => s + (+x.qtd || 0), 0); return t ? ` · estoque ${t}` : ' · <b style="color:var(--bad)">esgotado</b>'; };
 // Cada cor pode apontar para uma das fotos (pela chave k da foto, que não muda ao reordenar).
 const corFotoOpts = v => `<option value="">Sem foto</option>` + accFotos.map((x, i) => `<option value="${x.k}"${String(x.k) === String(v) ? " selected" : ""}>Foto ${i + 1}</option>`).join("");
 const corRow = (n = "", q = 0, k = "") => `<div class="cor"><input placeholder="Cor (ex.: Preta)" maxlength="30" value="${esc(n)}" aria-label="Cor"><input type="number" min="0" step="1" inputmode="numeric" value="${+q || 0}" aria-label="Quantidade"><select aria-label="Foto desta cor">${corFotoOpts(k)}</select><button type="button" aria-label="Tirar cor">×</button></div>`;
