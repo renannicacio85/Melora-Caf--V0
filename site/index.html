@@ -316,6 +316,8 @@ footer nav{all:unset;display:flex;flex-wrap:wrap;gap:6px 18px}footer nav a{color
 .checkout label{font-size:14px;font-weight:700;display:grid;gap:4px}
 .checkout input,.checkout select,.checkout textarea{font:16px Montserrat,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checkout .aceite{display:flex;align-items:flex-start;gap:10px;font-weight:400;cursor:pointer;padding:6px 0}
+.checkout .aceite input{width:22px;height:22px;flex:none;margin:0;padding:0;accent-color:#8F5E16}
 .cupom{border:1.5px dashed var(--honey);border-radius:12px;padding:10px 12px;background:var(--bg)}.cupom summary{font-size:15px;color:var(--hi)}.cupom[open]{display:grid;gap:10px}.cupom .btn{min-height:42px;font-size:15px}
 .cupom #cupcod{text-transform:uppercase;letter-spacing:.08em;font-weight:700}.sub.desc{color:var(--olive);font-weight:700}
 .total{display:flex;justify-content:space-between;font-weight:800;font-size:18px}
@@ -742,6 +744,11 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
       <label>Seu nome<input id="nome" autocomplete="name" required></label>
       <label>Entrega<select id="entrega"><option value="app">Entregador de app (você chama)</option><option value="norte">Entrega Melora · sábado · Zona Norte (+R$ 2)</option><option value="sul">Entrega Melora · domingo · Zona Sul (+R$ 2)</option></select></label>
     </div>
+    <div class="row2">
+      <label>WhatsApp (opcional)<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(81) 99999-9999" maxlength="20"></label>
+      <label>E-mail (opcional)<input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="voce@email.com" maxlength="120"></label>
+    </div>
+    <label class="aceite"><input id="promo" type="checkbox"><span>Autorizo a Melora a me enviar promoções pelo WhatsApp. Posso pedir para parar quando quiser.</span></label>
     <div id="colbox"><label>Ponto de coleta<select id="coleta"><option>Rua Jorge de Lima, 245 – Imbiribeira</option><option>Estrada dos Remédios, 691 – Afogados</option></select></label></div>
     <div id="endbox" hidden><div class="row2"><label>Endereço e bairro<input id="endereco" autocomplete="street-address" placeholder="Rua, nº, bairro"></label><label>Turno<select id="turno"><option>Manhã (9h–12h)</option><option>Tarde (14h–17h)</option></select></label></div></div>
     <p class="fine" id="shipnote"></p>
@@ -955,14 +962,14 @@ const pedido = () => {
   const obs = $("#obs").value.trim();
   const e = ent(); const end = $("#endereco").value.trim();
   const entTxt = e.fee ? `${e.label} (${brl(e.fee)})\nTurno: ${$("#turno").value}\nEndereço: ${end}` : `${e.label}\nPonto de coleta: ${$("#coleta").value}\nAssim que combinarmos o horário, mando o print do entregador.`;
-  return `${linhas.join("\n")}\n\nSubtotal: ${brl(sub())}${desconto()?`\nCupom fidelidade ${cupom.codigo}: −${brl(desconto())}`:""}${e.fee?`\nEntrega: ${brl(e.fee)}`:""}\nTotal: ${brl(valor)}\n\nNome: ${$("#nome").value.trim()}\nEntrega: ${entTxt}${obs?`\nObs.: ${obs}`:""}`;
+  return `${linhas.join("\n")}\n\nSubtotal: ${brl(sub())}${desconto()?`\nCupom fidelidade ${cupom.codigo}: −${brl(desconto())}`:""}${e.fee?`\nEntrega: ${brl(e.fee)}`:""}\nTotal: ${brl(valor)}\n\nNome: ${$("#nome").value.trim()}${telOk($("#tel").value)?`\nWhatsApp: ${$("#tel").value.trim()}`:""}${$("#email").value.trim()?`\nE-mail: ${$("#email").value.trim()}`:""}\nEntrega: ${entTxt}${obs?`\nObs.: ${obs}`:""}`;
 };
 const cafes = () => Object.keys(cart).filter(id => cart[id] > 0 && !accKey(id)).map(id => [id, cart[id]]);
 const acess = () => Object.keys(cart).filter(id => cart[id] > 0 && accKey(id)).map(id => { const a = accKey(id); return [a.id, cart[id], a.cor]; });
 const refApp = pago => {
   const o = {v:1, id:pcode, it:cafes(), ac:acess(), ent:$("#entrega").value,
     col:$("#coleta").value, end:$("#endereco").value.trim(), turno:ent().fee?$("#turno").value:"", nome:$("#nome").value.trim(),
-    obs:$("#obs").value.trim(), pg:pg(), troco:$("#troco").value.trim(), tot:valor, fee:sub()?ent().fee:0, pago:!!pago, cup:cupom?cupom.codigo:"", tel:cupom?cupom.tel:""};
+    obs:$("#obs").value.trim(), pg:pg(), troco:$("#troco").value.trim(), tot:valor, fee:sub()?ent().fee:0, pago:!!pago, cup:cupom?cupom.codigo:"", tel:cupom?cupom.tel:telOk($("#tel").value)||"", em:$("#email").value.trim(), pr:$("#promo").checked};
   return "MLR1." + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 };
 const mensagem = pago => (pg() !== "pix"
@@ -976,6 +983,10 @@ $("#form").addEventListener("submit", async e => {
   e.preventDefault();
   if (!Object.keys(cart).length) { toast("Adicione um item à sacola"); return; }
   if (!$("#nome").value.trim()) { $("#nome").focus(); toast("Informe seu nome"); return; }
+  const tel = $("#tel").value.trim(), email = $("#email").value.trim();
+  if (tel && !telOk(tel)) { $("#tel").focus(); toast("Confira o WhatsApp, com DDD"); return; }
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $("#email").focus(); toast("Confira o e-mail"); return; }
+  if ($("#promo").checked && !tel) { $("#tel").focus(); toast("Informe o WhatsApp para receber as promoções"); return; }
   if (ent().fee && sub() < MIN) { toast(`Entrega Melora a partir de ${brl(MIN)}`); return; }
   if (ent().fee && !$("#endereco").value.trim()) { $("#endereco").focus(); toast("Informe o endereço de entrega"); return; }
   if (cupom && sub() < cupom.minimo) { toast(`O cupom vale a partir de ${brl(cupom.minimo)}. Adicione itens ou remova o cupom.`); return; }
@@ -986,7 +997,7 @@ $("#form").addEventListener("submit", async e => {
     const r = await rpc("criar_pedido_site", { payload: { codigo: pcode, nome: $("#nome").value.trim(),
       itens: cafes(), acess: acess(), entrega: $("#entrega").value,
       coleta: $("#coleta").value, endereco: $("#endereco").value.trim(), turno: ent().fee ? $("#turno").value : "", obs: $("#obs").value.trim(),
-      tel: cupom ? cupom.tel : "", cupom: cupom ? cupom.codigo : "", pagamento: pg(), troco: pg() === "dinheiro" ? $("#troco").value.trim() : "" } });
+      tel: cupom ? cupom.tel : telOk(tel) || "", email, promo: $("#promo").checked, cupom: cupom ? cupom.codigo : "", pagamento: pg(), troco: pg() === "dinheiro" ? $("#troco").value.trim() : "" } });
     online = true; if (r && r.codigo) pcode = r.codigo;
     valor = r && r.total != null ? Number(r.total) : total();
     if (cupom) { try { localStorage.removeItem("melora-cupom"); } catch(er) {} }
@@ -1016,7 +1027,8 @@ $("#copy").addEventListener("click", async () => {
 const telOk = t => { let d = String(t||"").replace(/\D/g,""); if ((d.length === 12 || d.length === 13) && d.startsWith("55")) d = d.slice(2); return (d.length === 10 || d.length === 11) && d[0] !== "0" ? d : null; };
 const CUPERR = {invalido:"Código ou WhatsApp não conferem.", usado:"Este cupom já foi usado.", expirado:"Este cupom venceu.",
   cancelado:"Este cupom foi cancelado.", bloqueado:"Muitas tentativas erradas. Tente de novo em 1 hora."};
-const cupLock = on => { $("#cupcod").disabled = on; $("#cuptel").disabled = on; $("#cupok").textContent = on ? "Remover cupom" : "Aplicar cupom"; };
+const cupLock = on => { $("#tel").readOnly = on; if (on) $("#tel").value = $("#cuptel").value;   // o cupom só vale para o WhatsApp dele
+  $("#cupcod").disabled = on; $("#cuptel").disabled = on; $("#cupok").textContent = on ? "Remover cupom" : "Aplicar cupom"; };
 const aplicarCupom = async silencioso => {
   if (cupom) { cupom = null; cupLock(false); $("#cupmsg").textContent = "Cupom removido."; drawShip(); return; }
   const cod = $("#cupcod").value.toUpperCase().replace(/[^A-Z0-9]/g, ""), tel = telOk($("#cuptel").value);
