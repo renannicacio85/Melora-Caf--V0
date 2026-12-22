@@ -1,8 +1,9 @@
 const { test } = require("node:test"), A = require("node:assert/strict"), F = require("../app/fin.js");
-const cfg = { inicio_retiradas: "2027-01-01", base_divisao: "lucro", pct_giro: 40, pct_socios: 30, pct_invest: 30, saldo_data: null, saldo_valor: null, socio_padrao: "s1" };
+const cfg = { inicio_retiradas: "2027-01-01", base_divisao: "lucro", saldo_data: null, saldo_valor: null, socio_padrao: "s1" };
+const S = (id, tipo, pct, ativo = true) => ({ id, nome: id, tipo, pct, ativo }), SOC = [S("s1", "aporta", 15), S("s2", "retira", 15), S("em", "empresa", 30)];
 const base = o => ({ vendas: [], compras: [], lancamentos: [], fechamentos: [],
   categorias: [{ id: "f", nome: "Aluguel", natureza: "fixa" }, { id: "v", nome: "Anúncios", natureza: "variavel" }],
-  socios: [{ id: "s1", nome: "A", parte: 1, ativo: true }, { id: "s2", nome: "B", parte: 1, ativo: true }], ...o, config: { ...cfg, ...(o.config || {}) } });
+  socios: SOC, ...o, config: { ...cfg, ...(o.config || {}) } });
 const venda = (data, total, custo, x = {}) => ({ data, total, custo, frete: 0, frete_quem: "cliente", pago: true, pago_em: data, cliente_nome: "C", ...x });
 const desp = (d, valor, x = {}) => ({ tipo: "despesa", descricao: "D", valor, competencia: d, vencimento: d, pago_em: d, origem_dinheiro: "caixa", categoria_id: "f", ...x });
 
@@ -24,10 +25,11 @@ test("antes de janeiro a saída é do bolso: vira investimento do sócio e não 
   A.equal(F.saldoCaixa(d, "2026-12-31"), 43);
   A.equal(F.porSocio(d, "2026-12-31")[0].investido, 100);
 });
-test("divide 40/30/30 sem perder centavo", () => {
-  A.deepEqual(F.dividir(100, cfg), { giro: 40, socios: 30, invest: 30 });
-  const p = F.dividir(100.01, cfg); A.equal(Math.round((p.giro + p.socios + p.invest) * 100), 10001);
-  A.deepEqual(F.dividir(-5, cfg), { giro: 0, socios: 0, invest: 0 });
+test("divide pelos percentuais e o Caixa fica com a sobra, sem perder centavo", () => {
+  const p = F.dividir(100, SOC); A.deepEqual([p.giro, p.socios, p.invest], [40, 30, 30]); A.deepEqual(p.partes.map(x => x.valor), [15, 15, 30]);
+  const q = F.dividir(100.01, SOC); A.equal(Math.round((q.giro + q.partes.reduce((a, x) => a + x.valor, 0)) * 100), 10001);
+  A.equal(F.dividir(-5, SOC).giro, 0); A.equal(F.pctCaixa(SOC), 40);
+  const z = [S("a", "aporta", 0), S("b", "retira", 50, false)]; A.equal(F.dividir(80, z).giro, 80); A.equal(F.pctCaixa(z), 100);
 });
 test("só divide dinheiro recebido, no mês em que entrou", () => {
   const d = base({ vendas: [venda("2027-01-05", 100, 40), venda("2027-01-20", 100, 40, { pago: false, pago_em: null }), venda("2027-01-25", 50, 20, { pago_em: "2027-02-03" })] });
@@ -40,11 +42,21 @@ test("prejuízo é coberto antes de dividir de novo", () => {
   d.fechamentos.push({ mes: "2027-02-01", resultado: 20, prejuizo_anterior: 50, socios: 0, invest: 0, giro: 0 });
   A.equal(F.previa(d, "2027-03").prejuizo_anterior, 30);
 });
-test("partes sempre somam o caixa e a retirada sai da parte do sócio certo", () => {
-  const d = base({ vendas: [venda("2027-01-05", 200, 100)], fechamentos: [{ mes: "2027-01-01", resultado: 100, prejuizo_anterior: 0, giro: 40, socios: 30, invest: 30 }],
-    lancamentos: [{ tipo: "retirada", descricao: "R", valor: 10, pago_em: "2027-02-02", origem_dinheiro: "caixa", socio_id: "s1" }] });
-  const p = F.partes(d, "2027-02-10"); A.deepEqual(p, { caixa: 190, socios: 20, invest: 30, giro: 140 });
-  A.deepEqual(F.porSocio(d, "2027-02-10").map(s => s.disponivel), [5, 15]);
+const fech = { mes: "2027-01-01", resultado: 100, prejuizo_anterior: 0, partes: F.dividir(100, SOC).partes };
+const lan = (tipo, valor, socio_id, x = {}) => ({ tipo, descricao: "R", valor, competencia: "2027-02-02", pago_em: "2027-02-02", origem_dinheiro: "caixa", socio_id, ...x });
+test("separado + Caixa = dinheiro; cada retirada sai da parte certa e a Melora usa a dela investindo", () => {
+  const d = base({ vendas: [venda("2027-01-05", 200, 100)], fechamentos: [fech], lancamentos: [lan("retirada", 10, "s1"), lan("investimento", 12, null)] });
+  A.deepEqual(F.partes(d, "2027-02-10"), { caixa: 178, separado: 38, livre: 140 });
+  const l = F.porSocio(d, "2027-02-10"); A.deepEqual(l.map(s => s.saldo), [5, 15, 18]); A.equal(l[2].patrimonio, 12);
+});
+test("retirada pontual além da parte sai do Caixa e é descontada depois", () => {
+  const d = base({ vendas: [venda("2027-01-05", 200, 100)], fechamentos: [fech], lancamentos: [lan("retirada", 50, "s1")] });
+  A.equal(F.porSocio(d, "2027-02-10")[0].saldo, -35); A.deepEqual(F.partes(d, "2027-02-10"), { caixa: 150, separado: 45, livre: 105 });
+  d.fechamentos.push({ ...fech, mes: "2027-02-01" }); A.equal(F.porSocio(d, "2027-03-10")[0].saldo, -20);
+});
+test("aporte entra no caixa e conta para quem aportou; patrimônio soma o que foi pago do bolso", () => {
+  const d = base({ lancamentos: [lan("aporte", 100, "s1"), lan("investimento", 30, "s1", { pago_em: "2026-12-01", origem_dinheiro: "bolso" })] });
+  const l = F.porSocio(d, "2027-02-10"); A.equal(l[0].investido, 130); A.equal(l[2].patrimonio, 30); A.equal(l[2].saldo, 0); A.equal(F.partes(d, "2027-02-10").livre, 100);
 });
 test("saldo conferido substitui o histórico anterior", () => {
   const d = base({ config: { saldo_data: "2027-01-01", saldo_valor: 500 }, vendas: [venda("2026-12-05", 999, 1), venda("2027-01-01", 10, 1)] });

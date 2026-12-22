@@ -96,10 +96,12 @@ function baseMes(d, mes) {
   return { recebido: r(recebido), custo: r(custo), despesas: r(desp), lucro: r(lucro), resultado: r(d.config.base_divisao === "recebido" ? recebido : lucro) };
 }
 
-// Divide sem perder centavo: o que sobra do arredondamento fica no giro.
-function dividir(base, cfg) {
-  const b = Math.max(0, c(base)), s = Math.floor(b * cfg.pct_socios / 100 + 1e-6), i = Math.floor(b * cfg.pct_invest / 100 + 1e-6);
-  return { giro: r(b - s - i), socios: r(s), invest: r(i) };
+// Divide entre os participantes ativos (fin_socios.pct). O Caixa (giro) fica com o que sobrar, inclusive os centavos.
+const pctCaixa = socios => Math.round((100 - soma(socios.filter(s => s.ativo), s => +s.pct)) * 100) / 100;
+function dividir(base, socios) {
+  const b = Math.max(0, c(base)), partes = socios.filter(s => s.ativo).map(s => ({ id: s.id, nome: s.nome, tipo: s.tipo, pct: +s.pct, valor: r(Math.floor(b * s.pct / 100 + 1e-6)) }));
+  const t = f => soma(partes.filter(f), p => c(p.valor)), i = t(p => p.tipo === "empresa"), s = t(p => p.tipo !== "empresa");
+  return { giro: r(b - s - i), socios: r(s), invest: r(i), partes };
 }
 
 // Prévia do fechamento: prejuízo de meses anteriores é coberto antes de dividir.
@@ -107,7 +109,7 @@ function previa(d, mes) {
   const ant = d.fechamentos.filter(f => mesDe(f.mes) < mes).sort((a, b) => b.mes.localeCompare(a.mes))[0];
   const prej = ant ? Math.max(0, c(ant.prejuizo_anterior) - c(ant.resultado)) : 0;
   const b = baseMes(d, mes), base = Math.max(0, c(b.resultado) - prej);
-  return { ...b, mes, prejuizo_anterior: r(prej), base: r(base), ...dividir(r(base), d.config) };
+  return { ...b, mes, prejuizo_anterior: r(prej), base: r(base), ...dividir(r(base), d.socios) };
 }
 
 // Meses já terminados, a partir do início das retiradas, que ainda não foram fechados.
@@ -117,30 +119,27 @@ function mesesAbertos(d, hoje) {
   return l;
 }
 
-// Saldo de cada parte: o que os fechamentos separaram menos o que já foi usado. Giro é o que resta no caixa.
-function partes(d, hoje) {
-  const movs = movimentos(d).filter(m => m.data <= hoje), ini = d.config.inicio_retiradas;
-  const usado = t => -soma(movs.filter(m => m.origem === "caixa" && m.tipo === t && m.data >= ini), m => c(m.valor));
-  const socios = soma(d.fechamentos, f => c(f.socios)) - usado("retirada");
-  const invest = soma(d.fechamentos, f => c(f.invest)) - usado("investimento");
-  const caixa = c(saldoCaixa(d, hoje, movs));
-  return { caixa: r(caixa), socios: r(socios), invest: r(invest), giro: r(caixa - socios - invest) };
+// Por participante: quanto pôs do bolso, quanto retirou e o saldo da parte dele (separado nos fechamentos − usado depois do início).
+// Na "empresa", usado = investimentos pagos pelo caixa. Saldo negativo = retirou além da parte: quem cobriu foi o Caixa.
+function porSocio(d, hoje, movs = movimentos(d).filter(m => m.data <= hoje)) {
+  const ini = d.config.inicio_retiradas, sai = (l, f = () => true) => -soma(l.filter(f), m => c(m.valor));
+  const linha = s => {
+    const meus = movs.filter(m => (m.socio_id || null) === s.id), emp = s.tipo === "empresa";
+    const investido = sai(meus, m => m.origem === "bolso") - sai(meus, m => m.tipo === "aporte");
+    const usos = emp ? movs.filter(m => m.tipo === "investimento" && m.origem === "caixa").concat(meus.filter(m => m.tipo === "retirada")) : meus.filter(m => m.tipo === "retirada");
+    const separado = soma(d.fechamentos, f => soma((f.partes || []).filter(p => p.id === s.id), p => c(p.valor)));
+    return { id: s.id, nome: s.nome, tipo: s.tipo, pct: +s.pct, ativo: s.ativo, investido: r(investido), retirado: r(sai(usos)), falta: r(Math.max(0, investido - sai(usos))),
+      saldo: r(separado - sai(usos, m => m.data >= ini)), ...(emp ? { patrimonio: r(sai(movs, m => m.tipo === "investimento")) } : {}) };
+  };
+  const l = d.socios.map(linha), sem = linha({ id: null, nome: "Sem sócio definido", tipo: "aporta", pct: 0, ativo: false });
+  return sem.investido ? [...l, sem] : l;
 }
 
-// Por sócio: quanto pôs do bolso, quanto já retirou e quanto tem a retirar.
-function porSocio(d, hoje) {
-  const movs = movimentos(d).filter(m => m.data <= hoje), ativos = d.socios.filter(s => s.ativo), peso = soma(ativos, s => +s.parte);
-  const total = c(partes(d, hoje).socios), ret = soma(movs.filter(m => m.tipo === "retirada" && m.data >= d.config.inicio_retiradas), m => -c(m.valor));
-  const linha = (id, nome, parte) => {
-    const meus = movs.filter(m => (m.socio_id || null) === id);
-    const investido = soma(meus.filter(m => m.origem === "bolso"), m => -c(m.valor)) + soma(meus.filter(m => m.tipo === "aporte"), m => c(m.valor));
-    const retirado = soma(meus.filter(m => m.tipo === "retirada"), m => -c(m.valor));
-    const retPer = soma(meus.filter(m => m.tipo === "retirada" && m.data >= d.config.inicio_retiradas), m => -c(m.valor));
-    return { id, nome, investido: r(investido), retirado: r(retirado), falta: r(Math.max(0, investido - retirado)), disponivel: r((total + ret) * parte - retPer) };
-  };
-  const l = d.socios.map(s => linha(s.id, s.nome, s.ativo && peso ? +s.parte / peso : 0));
-  const sem = linha(null, "Sem sócio definido", 0);
-  return sem.investido ? [...l, sem] : l;
+// Dinheiro em caixa = o que está separado para os participantes + o Caixa (livre, para materiais e giro).
+function partes(d, hoje) {
+  const movs = movimentos(d).filter(m => m.data <= hoje), total = c(saldoCaixa(d, hoje, movs));
+  const separado = soma(porSocio(d, hoje, movs), s => s.id ? Math.max(0, c(s.saldo)) : 0);
+  return { caixa: r(total), separado: r(separado), livre: r(total - separado) };
 }
 
 const aPagar = d => validos(d).filter(l => !l.pago_em).sort((a, b) => a.vencimento.localeCompare(b.vencimento));
@@ -159,6 +158,6 @@ function doV2(arq) {
       itens: k.itens || [], frete: +k.frete || 0, total: +k.total })) };
 }
 
-const FIN = { mesDe, somaMes, origem, classeItem, resultado, porVendedor, movimentos, saldoCaixa, baseMes, dividir, previa, mesesAbertos, partes, porSocio, aPagar, aReceber, doV2 };
+const FIN = { mesDe, somaMes, origem, classeItem, resultado, porVendedor, movimentos, saldoCaixa, baseMes, pctCaixa, dividir, previa, mesesAbertos, partes, porSocio, aPagar, aReceber, doV2 };
 if (typeof module !== "undefined" && module.exports) module.exports = FIN; else raiz.FIN = FIN;
 })(globalThis);
