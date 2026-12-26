@@ -1,5 +1,6 @@
 // Pesquisas de degustação: um bloco por produto. Link único: /degustacao/ (a pessoa escolhe). Direto no produto: ?p=chave.
 // Pesquisa nova: linha em pesquisa_produtos (banco), bloco aqui, cor de capa ([data-p=…]) e chave no início do index.html.
+// formatos: foto dupla (pacote | drip). Com ela, a página pergunta pacote ou drip e, no pacote, o modo de preparo (listas em index.html e no banco).
 // O id de cada pergunta é o que o app mostra em Relatórios, Pesquisas (rótulos em app/pesquisas.js).
 window.MELORA_PESQUISA={
 cappuccino:{id:'cappuccino-classico',nome:'Cappuccino Clássico',foto:'../img/sache-cappuccino.jpg',alt:'Sachê de Cappuccino Clássico Melora, 20 g',recorte:'50% 0',
@@ -13,7 +14,7 @@ perguntas:(FORA,TALVEZ,SIM)=>[
 {id:'cremosidade',k:'Cremosidade',q:'A espuma rendeu bigode?',d:'<path d="M30 32q-6-6-12 0-4 4-9 0 3 12 13 10 5-1 8-5 3 4 8 5 10 2 13-10-5 4-9 0-6-6-12 0Z" fill="#fffdf8" stroke="#2B1B14" stroke-width="2.800" stroke-linejoin="round"/>',w:['Cara lisa','Buço discreto','Bigodinho respeitável','Bigodão','Papai Noel aprova']},
 {id:'docura',k:'Doçura',q:'A doçura acertou o ponto?',d:'<path d="M16 34h14v14H16ZM31 34h14v14H31ZM23 19h14v14H23Z" fill="#fffdf8" stroke="#2B1B14" stroke-width="2.800" stroke-linejoin="round"/>',w:['Errou o endereço','Passou perto','Tá no caminho','Quase perfeita','Na medida']},
 {id:'compra',k:'Compra',q:'E aí, levaria pra casa?',d:'<path d="M16 28h28l-3 22H19Z" fill="#C88A2B" stroke="#2B1B14" stroke-width="2.800" stroke-linejoin="round"/><path d="M23 33v-8q0-8 7-8t7 8v8" fill="none" stroke="#2B1B14" stroke-width="2.800" stroke-linecap="round"/>',o:['Tô fora','Talvez','Com certeza'],f:[FORA,TALVEZ,SIM],w:['Oxe! Conta pra gente o que faltou.','Em cima do muro a vista é boa.','Já pode separar a caneca!']}]},
-tradicional:{id:'cafe-tradicional',nome:'Café Tradicional',foto:'../img/degustacao-tradicional.jpg',alt:'Café Tradicional Melora: pacote moído de 220 g e sachê Drip Coffee lado a lado',recorte:'42% 50%',
+tradicional:{id:'cafe-tradicional',nome:'Café Tradicional',foto:'../img/degustacao-tradicional.jpg',formatos:'../img/formato-tradicional.jpg',alt:'Café Tradicional Melora: pacote moído de 220 g e sachê Drip Coffee lado a lado',recorte:'42% 50%',
 intro:'Sem firula: só você, o café e a sua sinceridade.',
 resumo:'100% arábica do Sul de Minas, torra média. Notas de chocolate, amêndoa e caramelo.',
 capaAlt:'Xícara de café de óculos escuros, com a mão na cintura',
@@ -26,7 +27,7 @@ perguntas:(FORA,TALVEZ,SIM)=>[
 {id:"corpo",k:"Corpo",q:"Marcou presença na boca?",e:"Corpo é aquela sensação de café cheio, encorpado.",d:"<path d=\"M15 27h27q0 24-10 24h-7Q15 51 15 27Z\" fill=\"#fffdf8\" stroke=\"#2B1B14\" stroke-width=\"2.800\" stroke-linejoin=\"round\"/><path d=\"M42 31q9 0 6 8-2 4-8 4\" fill=\"none\" stroke=\"#2B1B14\" stroke-width=\"2.800\"/><path d=\"M17 33h23q-1 15-9 15h-5q-8 0-9-15Z\" fill=\"#6B3A1E\"/>",w:["Passou correndo", "Meio tímido", "Fez uma visita", "Puxou a cadeira", "Dono da festa"]},
 {id:"docura",k:"Doçura",q:"Dá pra tomar sem açúcar?",d:"<path d=\"M16 34h14v14H16ZM31 34h14v14H31ZM23 19h14v14H23Z\" fill=\"#fffdf8\" stroke=\"#2B1B14\" stroke-width=\"2.800\" stroke-linejoin=\"round\"/>",w:["Traz o açucareiro", "Só com açúcar", "Meia colherinha", "Quase puro", "Puro e feliz"]},
 {id:'compra',k:'Compra',q:'E aí, levaria pra casa?',d:"<path d=\"M16 28h28l-3 22H19Z\" fill=\"#C88A2B\" stroke=\"#2B1B14\" stroke-width=\"2.800\" stroke-linejoin=\"round\"/><path d=\"M23 33v-8q0-8 7-8t7 8v8\" fill=\"none\" stroke=\"#2B1B14\" stroke-width=\"2.800\" stroke-linecap=\"round\"/>",o:['Tô fora','Talvez','Com certeza'],f:[FORA,TALVEZ,SIM],w:['Oxe! Conta pra gente o que faltou.','Em cima do muro a vista é boa.','Já pode separar a caneca!']}]},
-canela:{id:'cafe-canela-pura',nome:'Café com Canela Pura',foto:'../img/degustacao-canela.jpg',alt:'Café com Canela Melora: pacote moído de 220 g e sachê Drip Coffee lado a lado',recorte:'42% 50%',
+canela:{id:'cafe-canela-pura',nome:'Café com Canela Pura',foto:'../img/degustacao-canela.jpg',formatos:'../img/formato-canela.jpg',alt:'Café com Canela Melora: pacote moído de 220 g e sachê Drip Coffee lado a lado',recorte:'42% 50%',
 intro:'A canela entrou no café sem pedir licença. Ela pode ficar?',
 resumo:'100% arábica do Sul de Minas com canela pura no blend, sem aroma artificial.',
 capaAlt:'Xícara sorridente com um pau de canela, acenando',

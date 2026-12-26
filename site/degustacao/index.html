@@ -96,6 +96,14 @@ legend{display:contents}.q{display:grid;grid-template-columns:58px 1fr;gap:14px;
 .t{display:block;font-size:15px;font-weight:600}.t small{font-size:14px;font-weight:400;color:var(--soft)}
 textarea,.id input[type=text],.id input[type=tel]{display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);padding:11px 13px;font-size:16px;font-weight:400}
 textarea{min-height:48px;resize:vertical}::placeholder{color:var(--soft);opacity:1}
+#prep fieldset{padding:26px 0 24px}#prep b.tt{display:block;font:700 22px/1.15 "Playfair Display",Georgia,serif}#prep .k{display:block;font-size:14px;font-weight:700;color:var(--hi)}
+.fmt,.modos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.fmt label,.modos label{position:relative;border:2px solid var(--line);border-radius:12px;background:#fffdf8;color:#2B1B14;font-weight:700;font-size:15px;line-height:1.2;cursor:pointer;overflow:hidden}
+.fmt label{text-align:center}.fmt i{display:block;aspect-ratio:1;background-size:200% 100%;margin-bottom:10px}.fmt small{display:block;font-size:13px;font-weight:500;color:var(--soft);padding:2px 8px 12px}
+.modos label{display:flex;align-items:center;gap:10px;min-height:76px;padding:8px 10px}.modos svg{flex:none;width:50px;height:54px}.modos label:last-child{grid-column:1/-1}
+.fmt input,.modos input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+:is(.fmt,.modos) label:has(:checked){background:#F3E8D0;border-color:var(--honey);box-shadow:0 0 0 2px var(--honey)}:is(.fmt,.modos) label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+#prep .w:empty{display:none}#prep input[type=text]{display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);padding:11px 13px;font-size:16px;font-weight:400}
 .id{padding:28px 0}.id h2{font-size:25px;margin-bottom:14px}
 .op{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .op label{position:relative;display:grid;place-items:center;text-align:center;min-height:52px;padding:8px;border:2px solid var(--line);border-radius:12px;font-weight:600;font-size:15px;cursor:pointer}
@@ -108,7 +116,7 @@ footer{background:#2B1B14;color:#F3E8D0;text-align:center;padding:26px 20px;font
 </style>
 <div id="prog"><div><i></i><i></i><i></i><i></i><i></i><i></i><span id="cont" aria-live="polite">0 de 6</span></div></div>
 <main>
-<form id="f" novalidate><div id="qs"></div>
+<form id="f" novalidate><div id="prep" hidden></div><div id="qs"></div>
 <section class="id"><h2>Quer se revelar ou manter o mistério?</h2>
 <div class="op"><label><input type="radio" name="modo" id="m-anon" value="anon" checked>Anônimo</label><label><input type="radio" name="modo" id="m-id" value="id">Com meu contato</label></div>
 <div id="dados" hidden><label class="t" for="nome">Nome <small>(opcional)</small><input type="text" id="nome" autocomplete="name" maxlength="80"></label>
@@ -135,33 +143,43 @@ if(!T[atual]){const cup=$('cup').innerHTML,capa=$('capa').innerHTML;$('lista').i
 $('nome-produto').textContent=Q.nome;$('intro').textContent=Q.intro;$('resumo').textContent=Q.resumo;$('alerg').textContent=Q.alergenicos||'';$('alerg').hidden=!Q.alergenicos;
 $('foto').src=Q.foto;$('foto').alt=Q.alt;if(Q.xicara)$('cup').innerHTML=Q.xicara;if(Q.capa)$('capa').innerHTML=Q.capa;$('capa').setAttribute('aria-label',Q.capaAlt);
 $('outros').innerHTML=Object.entries(T).filter(([k])=>k!==atual).map(([k,x])=>`<a href="?p=${k}"><b>${x.nome}</b>Avaliar também</a>`).join('');
+// só cafés: pacote ou drip e, no pacote, como preparou (chaves iguais às do banco e de app/pesquisas.js)
+const MODOS=[['pano','Coado no pano','Raiz, do jeito de vó','<path d="M42 14h12M14 14h28" '+L+'/><path d="M16 15q2 22 13 27 11-5 13-27Z" fill="#F3E8D0" stroke="#2B1B14" stroke-width="3" stroke-linejoin="round"/><path d="M19 23h20" stroke="#8F5E16" stroke-width="3"/><path d="M29 47v8" stroke="#C88A2B" stroke-width="3.500" stroke-linecap="round"/>'],
+['papel','Filtro de papel','O clássico da casa','<path d="M12 14h36L35 36H25Z" fill="#fffdf8" stroke="#2B1B14" stroke-width="3" stroke-linejoin="round"/><path d="M18 19h24l-3 5H21Z" fill="#8F5E16"/><path d="M18 40h24v14q0 4-4 4H22q-4 0-4-4Z" fill="#F3E8D0" stroke="#2B1B14" stroke-width="3" stroke-linejoin="round"/><path d="M20 49h20v5q0 2-2 2H22q-2 0-2-2Z" fill="#C88A2B"/>'],
+['expresso','Máquina de expresso','Pressão na medida','<path d="M12 12h36v14H12ZM16 26v30M12 58h36" fill="#F3E8D0" stroke="#2B1B14" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M27 26h12v5H27Z" fill="#2B1B14"/><path d="M33 34v6" stroke="#C88A2B" stroke-width="3" stroke-linecap="round"/><path d="M26 44h14v5q0 5-5 5h-4q-5 0-5-5Z" fill="#fffdf8" stroke="#2B1B14" stroke-width="2.500"/><circle cx="20" cy="19" r="2.500" fill="#C88A2B"/>'],
+['prensa','Prensa francesa','Paciência recompensada','<path d="M28 5v14M22 5h12" '+L+'/><path d="M15 18h27v38H15Z" fill="#fffdf8" stroke="#2B1B14" stroke-width="3" stroke-linejoin="round"/><path d="M17 34h23v20H17Z" fill="#8F5E16"/><path d="M16 33h25" stroke="#2B1B14" stroke-width="3.500"/><path d="M42 25h8v20h-8" '+L+'/>'],
+['outro','Outro','Conta esse segredo pra gente','<circle cx="30" cy="34" r="20" fill="#F3E8D0" stroke="#2B1B14" stroke-width="3"/><path d="M24 28q0-7 7-7t7 7q0 5-7 8v3" fill="none" stroke="#8F5E16" stroke-width="4" stroke-linecap="round"/><circle cx="31" cy="46" r="2.600" fill="#8F5E16"/>']];
+if(Q.formatos){$('prep').hidden=false;$('prep').innerHTML=`<fieldset id="qf"><legend><span class="k">Antes do veredito</span><b class="tt">Qual dos dois você provou?</b></legend><div class="fmt">${[['pacote','Pacote moído','Você escolhe o preparo'],['drip','Drip Coffee','Sachê individual, só pôr água']].map(([v,t,e],i)=>`<label><input type="radio" name="fmt" id="fmt-${v}" value="${v}"><i style="background-image:url(${Q.formatos});background-position:${i*100}% 0"></i>${t}<small>${e}</small></label>`).join('')}</div><div class="w" id="wf"></div></fieldset>
+<fieldset id="qm" hidden><legend><span class="k">Preparo</span><b class="tt">Como você preparou?</b></legend><div class="modos">${MODOS.map(([v,t,,d])=>`<label><input type="radio" name="modoprep" id="mp-${v}" value="${v}"><svg viewBox="4 0 52 62" aria-hidden="true">${d}</svg>${t}</label>`).join('')}</div><div class="w" id="wm"></div><label class="t" id="lo" for="outro" hidden>Qual foi o preparo? <small>(opcional)</small><input type="text" id="outro" maxlength="60" autocomplete="off"></label></fieldset>`}
 const dica=p=>p.o?'Escolha sua xícara':'Toque nas estrelas';
 const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="m12 3 2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.900l-5.400 2.900 1.100-6.100L3.200 9.400l6.100-.8Z"/></svg>';
 const uuid=()=>crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-const novo=()=>({envio:uuid(),n:P.map(()=>0),s:P.map(()=>''),modo:'anon',nome:'',tel:'',fim:false});let S=novo();
+const novo=()=>({envio:uuid(),n:P.map(()=>0),s:P.map(()=>''),fmt:'',prep:'',outro:'',modo:'anon',nome:'',tel:'',fim:false});let S=novo();
 $('qs').innerHTML=P.map((p,i)=>`<fieldset id="q${i}"><legend><span class="q"><svg viewBox="0 0 60 68" aria-hidden="true"><path d="M30 2l27 16v32L30 66 3 50V18Z" fill="#F3E8D0" stroke="#C88A2B" stroke-width="3"/>${p.d}</svg><span><small>${p.k}</small><b>${p.q}</b>${p.e?`<em>${p.e}</em>`:''}</span></span></legend>
 <div class="${p.o?'fig':'st'}">${(p.o||p.w).map((t,j)=>`<label><input type="radio" name="n${i}" id="n${i}-${j+1}" value="${j+1}" ${p.o?'':`aria-label="${j+1} de 5: ${t}"`}>${p.o?`<svg viewBox="-2 -4 138 138" aria-hidden="true">${p.f[j]}</svg>${t}`:star}</label>`).join('')}</div><div class="w" id="w${i}">${dica(p)}</div>
 <label class="t" for="s${i}">Sugestão <small>(opcional)</small></label><textarea id="s${i}" rows="1" maxlength="300" placeholder="Pode falar, a gente aguenta"></textarea></fieldset>`).join('');
 const pinta=()=>{P.forEach((p,i)=>{const n=S.n[i];$('q'+i).querySelectorAll('.st label,.fig label').forEach((l,j)=>{l.classList.toggle('on',p.o?j+1===n:j<n);l.querySelector('input').checked=j+1===n});
  if(n){$('w'+i).textContent=p.w[n-1];$('w'+i).className='w'}});
+ if(Q.formatos){$('qm').hidden=S.fmt!=='pacote';$('lo').hidden=S.prep!=='outro';if(S.fmt)$('wf').className='w',$('wf').textContent='';if(S.prep)$('wm').className='w',$('wm').textContent=MODOS.find(m=>m[0]===S.prep)[2]}
  const c=S.n.filter(Boolean).length;document.querySelectorAll('#prog i').forEach((e,i)=>e.classList.toggle('on',i<c));$('cont').textContent=c+' de '+P.length;
  $('dados').hidden=S.modo==='anon';$('f').hidden=$('prog').hidden=S.fim;$('fim').hidden=!S.fim;};
-const campos=()=>{P.forEach((p,i)=>$('s'+i).value=S.s[i]);$('nome').value=S.nome;$('tel').value=S.tel;$(S.modo==='anon'?'m-anon':'m-id').checked=true};
+const campos=()=>{P.forEach((p,i)=>$('s'+i).value=S.s[i]);if(Q.formatos){document.querySelectorAll('#prep input[type=radio]').forEach(e=>e.checked=e.value===(e.name==='fmt'?S.fmt:S.prep));$('outro').value=S.outro}$('nome').value=S.nome;$('tel').value=S.tel;$(S.modo==='anon'?'m-anon':'m-id').checked=true};
 const fone=v=>{const d=v.replace(/\D/g,'').slice(0,11),k=d.length>10?7:6;return d.length<3?d:'('+d.slice(0,2)+') '+(d.length<=6?d.slice(2):d.slice(2,k)+'-'+d.slice(k))};
 $('f').addEventListener('input',e=>{const t=e.target,i=+t.id[1];
- if(/^n\d-/.test(t.id))S.n[i]=+t.value;else if(/^s\d$/.test(t.id))S.s[i]=t.value;else if(t.name==='modo')S.modo=t.value;else if(t.id==='nome')S.nome=t.value;else if(t.id==='tel')S.tel=t.value=fone(t.value);pinta()});
+ if(/^n\d-/.test(t.id))S.n[i]=+t.value;else if(/^s\d$/.test(t.id))S.s[i]=t.value;else if(t.name==='fmt')S.fmt=t.value;else if(t.name==='modoprep')S.prep=t.value;else if(t.id==='outro')S.outro=t.value;else if(t.name==='modo')S.modo=t.value;else if(t.id==='nome')S.nome=t.value;else if(t.id==='tel')S.tel=t.value=fone(t.value);pinta()});
 const envia=async id=>{const b=$('envia'),M=window.MELORA;if(b.disabled)return false;b.disabled=true;b.textContent='Enviando…';$('erro').textContent='';
  const sug={},notas={};P.forEach((p,i)=>{if(S.s[i].trim())sug[p.id]=S.s[i].trim();if(!p.o)notas[p.id]=S.n[i]});
  try{const r=await fetch(M.supabaseUrl+'/rest/v1/rpc/enviar_pesquisa',{method:'POST',headers:{apikey:M.supabaseAnon,Authorization:'Bearer '+M.supabaseAnon,'Content-Type':'application/json'},
-  body:JSON.stringify({payload:{envio:S.envio,produto:PRODUTO,notas,compra:S.n[P.length-1],sugestoes:sug,...(id?{nome:S.nome.trim(),tel:S.tel}:{})}})});
+  body:JSON.stringify({payload:{envio:S.envio,produto:PRODUTO,notas,compra:S.n[P.length-1],...(S.fmt?{formato:S.fmt}:{}),...(S.fmt==='pacote'?{preparo:S.prep,...(S.prep==='outro'&&S.outro.trim()?{preparo_outro:S.outro.trim()}:{})}:{}),sugestoes:sug,...(id?{nome:S.nome.trim(),tel:S.tel}:{})}})});
   if(!r.ok){const j=await r.json().catch(()=>({}));$('erro').textContent=j.message==='Pesquisa encerrada'?'Esta pesquisa já foi encerrada. Obrigado pelo carinho!':'Não consegui enviar agora. Toque de novo em instantes.';return false}return true}
  catch(e){$('erro').textContent='Sem conexão. Suas respostas continuam aqui: tente de novo.';return false}
  finally{b.disabled=false;b.textContent='Enviar meu veredito'}};
 $('f').addEventListener('submit',async e=>{e.preventDefault();const f=S.n.indexOf(0);S.n.forEach((n,i)=>{if(!n){$('w'+i).textContent='Psiu, faltou sua opinião aqui';$('w'+i).className='w bad'}});
+ if(Q.formatos){const a=!S.fmt?['f','fmt-pacote']:S.fmt==='pacote'&&!S.prep?['m','mp-pano']:0;if(a){$('w'+a[0]).textContent='Psiu, faltou escolher aqui';$('w'+a[0]).className='w bad';$(a[1]).focus({preventScroll:true});$('q'+a[0]).scrollIntoView();return}}
  if(f>=0){$('n'+f+'-1').focus({preventScroll:true});$('q'+f).scrollIntoView();return}
  const tel=S.tel.replace(/\D/g,''),id=S.modo==='id';if(id&&tel&&tel.length<10){$('erro').textContent='Confira o telefone, com DDD.';$('tel').focus();return}
  if(!await envia(id)){return}S.fim=true;pinta();$('fim').focus({preventScroll:true});$('fim').scrollIntoView()});
-$('nova').addEventListener('click',()=>{S=novo();P.forEach((p,i)=>{$('w'+i).textContent=dica(p);$('w'+i).className='w'});campos();pinta();scrollTo(0,0)});
+$('nova').addEventListener('click',()=>{S=novo();if(Q.formatos)['wf','wm'].forEach(k=>{$(k).textContent='';$(k).className='w'});P.forEach((p,i)=>{$('w'+i).textContent=dica(p);$('w'+i).className='w'});campos();pinta();scrollTo(0,0)});
 campos();pinta();
 }
 </script></body></html>
