@@ -1,6 +1,7 @@
 // MELORA APP: Relatórios, Pesquisas. Respostas da degustação (site/degustacao) por produto. Usa as funções de app.js e telas.js.
 "use strict";
-const PQ = { apresentacao:"Apresentação", aroma:"Aroma", sabor:"Sabor", cremosidade:"Cremosidade", docura:"Doçura", compra:"Compra" }, COMPRA = ["", "Tô fora", "Talvez", "Com certeza"];
+const PQ = { apresentacao:"Apresentação", aroma:"Aroma", sabor:"Sabor", cremosidade:"Cremosidade", corpo:"Corpo", canela:"Canela", docura:"Doçura", compra:"Compra" }, COMPRA = ["", "Tô fora", "Talvez", "Com certeza"];
+const LINKQ = { "cafe-tradicional":"tradicional", "cafe-canela-pura":"canela" };   // mesmas chaves de site/degustacao/produtos.js
 let fQ = { prod:"", per:"", n:20 };
 const rotQ = k => PQ[k] || k[0].toUpperCase() + k.slice(1), n1 = v => v.toLocaleString("pt-BR", { minimumFractionDigits:1, maximumFractionDigits:1 }), pct0 = (a, b) => b ? Math.round(a / b * 100) + "%" : "0%";
 const mediaQ = l => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0, diaQ = r => new Intl.DateTimeFormat("en-CA", { timeZone:"America/Recife" }).format(new Date(r.criado_em));
@@ -28,7 +29,8 @@ Object.assign(T, { pesquisas() {
 Object.assign(A, {
   fq: d => { fQ[d.k] = d.v; fQ.n = 20; fica(); },
   maisQ: () => { fQ.n += 40; fica(); },
-  linkQ: () => copia(new URL("../degustacao/", location.href.split("#")[0]).href, "Link da pesquisa copiado"),
+  linkQ: () => janela("Link da pesquisa", `<label>Produto<select name="p">${op(D.pesqProdutos.filter(p => p.ativo).map(p => [p.id, p.nome]), fQ.prod)}</select></label>`, async f => {
+    const u = new URL("../degustacao/", location.href.split("#")[0]); if (LINKQ[f.p]) u.searchParams.set("p", LINKQ[f.p]); await navigator.clipboard.writeText(u.href); return "Link copiado: " + nomeQ(f.p); }, { ok:"Copiar link" }),
   // célula que começa com = + - @ vira fórmula na planilha: o apóstrofo impede
   csvQ: () => { const l = filtraQ(), ks = [...new Set(l.flatMap(r => Object.keys(r.notas)))], sk = [...ks, "compra"], c = v => String(v ?? "").replace(/[\t\r\n]+/g, " ").replace(/^(?=[=+\-@])/, "'");
     copia([["data", "produto", "nome", "telefone", ...ks.map(rotQ), "Compraria", ...sk.map(k => "Sugestão: " + rotQ(k))], ...l.map(r => { const x = D.clientes.find(y => y.id === r.cliente_id); return [diaQ(r), nomeQ(r.produto_id), x?.nome || r.nome || "Anônimo", x?.tel, ...ks.map(k => r.notas[k]), COMPRA[r.compra], ...sk.map(k => r.sugestoes?.[k])]; })].map(x => x.map(c).join("\t")).join("\n"), "Copiado. Cole no Excel ou no Google Planilhas."); },

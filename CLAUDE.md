@@ -7,7 +7,7 @@ Responda em português, direto, e mostre a conta quando envolver dinheiro.
 ```
 site/   → site público (HTML/CSS/JS puro, sem build). GitHub Pages: raiz do domínio.
 site/admin/ → painel gerencial do dono (produtos, acessórios, fotos, preços, abas, fidelidade). GitHub Pages: /admin/.
-site/degustacao/ → pesquisa de degustação (hoje: Cappuccino Clássico). GitHub Pages: /degustacao/.
+site/degustacao/ → pesquisas de degustação: /degustacao/ (cappuccino), ?p=tradicional, ?p=canela. Textos e perguntas em produtos.js.
 site/fidelidade/ → página aberta pela tag NFC (cupom de fidelidade). GitHub Pages: /fidelidade/.
 app/    → MELORA APP (PWA, login Supabase). GitHub Pages: /app/. É o único app: substituiu o V2.1 (artefato) e abre o painel do site por dentro.
           app.js (sessão, dados, financeiro, ajustes, MENU e rotas) · telas.js (vendas, estoque, relatórios, cadastros) · pesquisas.js (Relatórios, Pesquisas) ·
