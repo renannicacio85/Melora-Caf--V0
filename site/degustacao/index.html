@@ -6,11 +6,11 @@
 <title>Melora Café · Pesquisa de degustação</title>
 <link rel="icon" href="../img/logo-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script>document.documentElement.dataset.p={tradicional:"tradicional",canela:"canela"}[new URLSearchParams(location.search).get("p")]||"cappuccino"</script>
+<script>document.documentElement.dataset.p={cappuccino:"cappuccino",tradicional:"tradicional",canela:"canela"}[new URLSearchParams(location.search).get("p")]||"escolha"</script>
 <style>
 :root{color-scheme:light;--hink:#2B1B14;--hsoft:#6D4213;--favo:.45;--bg:#FBF6EC;--hero:#F3E8D0;--ink:#2B1B14;--soft:#6D4213;--honey:#C88A2B;--hi:#8F5E16;--line:#d9c08f;--field:#fff;--off:#e6d6b6;--btn:#2B1B14;--btnt:#F3E8D0}
 /* cada produto tem a sua cor de capa: cappuccino em creme, tradicional em café, canela em mel */
-[data-p=tradicional]{--hero:#3D2214;--hink:#F3E8D0;--hsoft:#EAC086;--favo:.6}[data-p=canela]{--hero:#C88A2B;--hink:#2B1B14;--hsoft:#2B1B14}
+[data-p=cappuccino]{--hero:#F3E8D0}[data-p=tradicional]{--hero:#3D2214;--hink:#F3E8D0;--hsoft:#EAC086;--favo:.6}[data-p=canela]{--hero:#C88A2B;--hink:#2B1B14;--hsoft:#2B1B14}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
@@ -38,15 +38,30 @@ h1{font-size:clamp(34px,9.4vw,50px);font-weight:800}
 .res{margin:0;font-size:15.5px;font-weight:500}.al{margin:6px 0 0;font-size:13px;color:var(--hsoft);font-weight:600}
 .vap{animation:v 2.6s ease-in-out infinite}@keyframes v{50%{transform:translateY(-5px);opacity:.45}}
 .txt{grid-column:1/-1;margin-top:12px}
+/* sem ?p= a pessoa escolhe o que provou; com ?p= vai direto às perguntas */
+#escolha{max-width:640px;margin:auto;padding:26px 20px 36px}[data-p=escolha] :is(header,#prog,main),html:not([data-p=escolha]) #escolha{display:none}
+#escolha h1{font-size:clamp(32px,9vw,46px)}#escolha>p{margin:8px 0 20px;font-size:17px;font-weight:500}
+#lista{display:grid;gap:14px}
+.esc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:176px;border-radius:16px;overflow:hidden;background:var(--hero);color:var(--hink);text-decoration:none;border:2px solid #C88A2B;transition:transform .15s}
+.esc:active{transform:scale(.985)}.esc img{width:100%;height:0;min-height:100%;object-fit:cover;display:block}
+.esc>span{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:14px 14px 12px}
+.esc b{font:800 22px/1.08 "Playfair Display",Georgia,serif;text-wrap:balance}
+.esc span span{display:flex;align-items:flex-end;justify-content:space-between;gap:6px}.esc svg{width:70px;height:93px;overflow:visible}
+.esc i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--hink);color:var(--hero)}.esc i svg{width:20px;height:20px}
+.troca{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-14px 0 2px;color:var(--hink);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px;justify-self:start}
+@media(min-width:560px){.esc{min-height:220px}.esc b{font-size:28px}}
 /* cafés: xícara ao lado do título, foto dos dois produtos na largura toda, resumo embaixo */
-:is([data-p=tradicional],[data-p=canela]) header>div{display:grid;grid-template-columns:minmax(0,1fr) 112px;column-gap:12px;grid-template-rows:auto 1fr}
+:is([data-p=tradicional],[data-p=canela]) header>div{display:grid;grid-template-columns:minmax(0,1fr) 112px;column-gap:12px;grid-template-rows:auto auto 1fr}
 :is([data-p=tradicional],[data-p=canela]) .cena{display:contents}
-:is([data-p=tradicional],[data-p=canela]) #capa{grid-column:2;grid-row:1/3;align-self:center}
+:is([data-p=tradicional],[data-p=canela]) .troca{grid-column:1/-1}
+:is([data-p=tradicional],[data-p=canela]) #capa{grid-column:2;grid-row:2/4;align-self:center}
 :is([data-p=tradicional],[data-p=canela]) #foto{grid-column:1/-1;aspect-ratio:35/24;margin-top:20px}
 </style>
 <div class="top"><a href="../"><img src="../img/logo-d.png" alt="Melora Café"></a><span>Pesquisa de degustação</span></div>
 <nav aria-label="Site Melora Café"><a href="../#loja">Nossos cafés</a><a href="../#quem-somos">Quem somos</a><a href="../#preparo">Sugestão de preparo</a><a href="../#desafio-do-acucar">Desafio do açúcar</a><a href="../#manual">Manual do cafezeiro</a><a href="../#entregas">Entregas</a><a href="../#sugestoes">Sugestões</a></nav>
+<section id="escolha"><h1>O que você provou?</h1><p>Toque no produto e dê seu veredito. São 6 perguntas rápidas.</p><div id="lista"></div></section>
 <header><div>
+<a class="troca" href="./">Escolher outro produto</a>
 <h1 id="nome-produto">Cappuccino Clássico</h1>
 <p class="intro" id="intro">Sua língua foi convocada para o nosso júri. Relaxe: a prova é de sabor, não de matemática.</p>
 <div class="cena"><img id="foto" src="data:,"  alt="">
@@ -115,10 +130,11 @@ const cor=(x,y)=>`<path d="M${x} ${y+8}q-12-8-8-14 4-5 8 0 4-5 8 0 4 6-8 14Z" fi
 const FORA=`<path d="M112 40h14M116 118h12M108 128h16" ${L} stroke-opacity=".45"/><path d="M50 110L30 124l-8-6M78 110l18 6 6 12" ${L}/><path d="M95 74L122 18" ${L} stroke="#5C6540"/><path d="M106 22q-8-20 14-18 20 0 12 17-12 9-26 1Z" fill="#5C6540" stroke="#2B1B14" stroke-width="3"/><g fill="#F3E8D0"><circle cx="114" cy="12" r="2.500"/><circle cx="124" cy="16" r="2.500"/><circle cx="123" cy="8" r="2"/></g><path d="M34 80L14 88" ${L}/>${mao(10,89)}<g transform="rotate(-9 64 80)">${cup}${olho(50,70)}${olho(72,70)}<circle cx="53" cy="70" r="3" fill="#2B1B14"/><circle cx="75" cy="70" r="3" fill="#2B1B14"/><path d="M42 59l10-3M80 59l-10-3M52 91q5-7 10 0t11-1" ${L}/></g>${mao(96,76)}`;
 const TALVEZ=`<path d="M50 110v16h-8M76 110v16h8" ${L}/>${cup}<path d="M106 15q0-11 10-11t10 9q0 7-9 10v6" fill="none" stroke="#C88A2B" stroke-width="5" stroke-linecap="round"/><circle cx="117" cy="38" r="3.200" fill="#C88A2B"/><path d="M42 72h13" ${L}/>${olho(75,71)}<circle cx="77" cy="68" r="3" fill="#2B1B14"/><path d="M41 65l14 1M67 59q8-6 16-1M55 91l18-5" ${L}/><path d="M34 86Q16 104 44 104" ${L}/><path d="M44 106q0-8 8-8h12" ${L}/>${mao(48,102)}<path d="M20 56q7 10 0 14-8-4 0-14Z" fill="#fffdf8" stroke="#2B1B14" stroke-width="2.500"/>`;
 const SIM=`<path d="M50 110l-8 14h-8M76 110l10 12 8-3M35 76Q14 66 12 40M92 78q22-8 23-38" ${L}/>${mao(12,35)}${mao(115,35)}${cup}${cor(49,70)}${cor(77,70)}<path d="M48 86h30q-1 18-15 18T48 86Z" fill="#2B1B14"/><path d="M55 99q8-6 16 0-8 8-16 0Z" fill="#F3E8D0"/><g stroke-width="4.500" stroke-linecap="round" fill="none"><path d="M22 14l5 7M100 12l6-6M34 3v6" stroke="#C88A2B"/><path d="M90 1l-3 7M8 16l6-4M122 14l4 7" stroke="#5C6540"/></g>`;
-const Q=window.MELORA_PESQUISA[document.documentElement.dataset.p],PRODUTO=Q.id,P=Q.perguntas(FORA,TALVEZ,SIM);
+const T=window.MELORA_PESQUISA,atual=document.documentElement.dataset.p,Q=T[atual]||T.cappuccino,PRODUTO=Q.id,P=Q.perguntas(FORA,TALVEZ,SIM);
+if(!T[atual]){const cup=$('cup').innerHTML,capa=$('capa').innerHTML;$('lista').innerHTML=Object.entries(T).map(([k,x])=>`<a class="esc" data-p="${k}" href="?p=${k}"><img src="${x.foto}" alt="" style="object-position:${x.recorte||'50% 50%'}"><span><b>${x.nome}</b><span><svg viewBox="0 0 130 172" aria-hidden="true">${(x.capa||capa).replace(/<use [^>]*?(\/>|><\/use>)/,x.xicara||cup)}</svg><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span></span></a>`).join('')}
 $('nome-produto').textContent=Q.nome;$('intro').textContent=Q.intro;$('resumo').textContent=Q.resumo;$('alerg').textContent=Q.alergenicos||'';$('alerg').hidden=!Q.alergenicos;
 $('foto').src=Q.foto;$('foto').alt=Q.alt;if(Q.xicara)$('cup').innerHTML=Q.xicara;if(Q.capa)$('capa').innerHTML=Q.capa;$('capa').setAttribute('aria-label',Q.capaAlt);
-$('outros').innerHTML=Object.entries(window.MELORA_PESQUISA).filter(([k])=>k!==document.documentElement.dataset.p).map(([k,x])=>`<a href="${k==='cappuccino'?'./':'?p='+k}"><b>${x.nome}</b>Avaliar também</a>`).join('');
+$('outros').innerHTML=Object.entries(T).filter(([k])=>k!==atual).map(([k,x])=>`<a href="?p=${k}"><b>${x.nome}</b>Avaliar também</a>`).join('');
 const dica=p=>p.o?'Escolha sua xícara':'Toque nas estrelas';
 const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="m12 3 2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.900l-5.400 2.900 1.100-6.100L3.200 9.400l6.100-.8Z"/></svg>';
 const uuid=()=>crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
