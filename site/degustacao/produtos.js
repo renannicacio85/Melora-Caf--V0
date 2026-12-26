@@ -1,6 +1,7 @@
 // Pesquisas de degustação: um bloco por produto. Link único: /degustacao/ (a pessoa escolhe). Direto no produto: ?p=chave.
 // Pesquisa nova: linha em pesquisa_produtos (banco), bloco aqui, cor de capa ([data-p=…]) e chave no início do index.html.
 // formatos: foto dupla (pacote | drip). Com ela, a página pergunta pacote ou drip e, no pacote, o modo de preparo (listas em index.html e no banco).
+// Mudou este arquivo: suba o ?v= dele no index.html, senão o navegador usa o antigo.
 // O id de cada pergunta é o que o app mostra em Relatórios, Pesquisas (rótulos em app/pesquisas.js).
 window.MELORA_PESQUISA={
 cappuccino:{id:'cappuccino-classico',nome:'Cappuccino Clássico',foto:'../img/sache-cappuccino.jpg',alt:'Sachê de Cappuccino Clássico Melora, 20 g',recorte:'50% 0',
