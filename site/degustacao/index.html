@@ -29,37 +29,35 @@ main{max-width:640px;margin:auto;padding:0 20px 48px}
 nav{background:#2B1B14;display:flex;gap:4px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}nav a{flex:none;color:#F3E8D0;text-decoration:none;font-weight:600;font-size:14px;padding:11px 10px}@media(min-width:900px){nav{justify-content:center}}
 header{background:var(--hero);color:var(--hink);position:relative;overflow:hidden}
 header::before{content:"";position:absolute;top:0;right:0;width:104px;height:180px;opacity:var(--favo);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v33L28 65 0 49V16zM28 65v32' fill='none' stroke='%23C88A2B' stroke-width='1.5'/%3E%3C/svg%3E") right -20px top -14px/70px auto}
-header>div{position:relative;max-width:640px;margin:auto;padding:26px 20px 24px}
+header>div{position:relative;max-width:640px;margin:auto;padding:20px 20px 18px}
 h1{font-size:clamp(34px,9.4vw,50px);font-weight:800}
-.intro{font-size:18px;font-weight:500;margin:12px 0 0;max-width:34ch}
-.cena{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:6px;align-items:end;margin:20px 0 0}
+.intro{font-size:16px;font-weight:500;margin:8px 0 0;max-width:40ch}
+.cena{display:grid;grid-template-columns:136px 100px minmax(0,1fr);gap:6px 26px;align-items:end;margin:14px 0 0}
 [data-p=canela] header::before{filter:brightness(.25)}.cena img{width:100%;aspect-ratio:7/8;object-fit:cover;display:block;border-radius:6px;border:1px solid var(--line)}
 .cena svg{width:100%;height:auto;overflow:visible}
-.res{margin:0;font-size:15.5px;font-weight:500}.al{margin:6px 0 0;font-size:13px;color:var(--hsoft);font-weight:600}
+.res{margin:0;font-size:15px;font-weight:500}.al{margin:6px 0 0;font-size:13px;color:var(--hsoft);font-weight:600}
 .vap{animation:v 2.6s ease-in-out infinite}@keyframes v{50%{transform:translateY(-5px);opacity:.45}}
-.txt{grid-column:1/-1;margin-top:12px}
+.txt{grid-column:1/-1;margin-top:6px}
 /* sem ?p= a pessoa escolhe o que provou; com ?p= vai direto às perguntas */
-#escolha{max-width:640px;margin:auto;padding:26px 20px 36px}[data-p=escolha] :is(header,#prog,main),html:not([data-p=escolha]) #escolha{display:none}
-#escolha h1{font-size:clamp(32px,9vw,46px)}#escolha>p{margin:8px 0 20px;font-size:17px;font-weight:500}
-#lista{display:grid;gap:14px}
-.esc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:176px;border-radius:16px;overflow:hidden;background:var(--hero);color:var(--hink);text-decoration:none;border:2px solid #C88A2B;transition:transform .15s}
+#escolha{max-width:640px;margin:auto;padding:18px 20px 32px}[data-p=escolha] :is(header,#prog,main),html:not([data-p=escolha]) #escolha{display:none}
+#escolha h1{font-size:clamp(32px,9vw,46px)}#escolha>p{margin:6px 0 16px;font-size:16px;font-weight:500}
+#lista{display:grid;gap:12px}
+.esc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:146px;border-radius:16px;overflow:hidden;background:var(--hero);color:var(--hink);text-decoration:none;border:2px solid #C88A2B;transition:transform .15s}
 .esc:active{transform:scale(.985)}.esc img{width:100%;height:0;min-height:100%;object-fit:cover;display:block}
 .esc>span{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:14px 14px 12px}
 .esc b{font:800 22px/1.08 "Playfair Display",Georgia,serif;text-wrap:balance}
-.esc span span{display:flex;align-items:flex-end;justify-content:space-between;gap:6px}.esc svg{width:70px;height:93px;overflow:visible}
+.esc span span{display:flex;align-items:flex-end;justify-content:space-between;gap:6px}.esc svg{width:54px;height:71px;overflow:visible}
 .esc i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--hink);color:var(--hero)}.esc i svg{width:20px;height:20px}
 .troca{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-14px 0 2px;color:var(--hink);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px;justify-self:start}
-@media(min-width:560px){.esc{min-height:220px}.esc b{font-size:28px}}
-/* cafés: xícara ao lado do título, foto dos dois produtos na largura toda, resumo embaixo */
-:is([data-p=tradicional],[data-p=canela]) header>div{display:grid;grid-template-columns:minmax(0,1fr) 112px;column-gap:12px;grid-template-rows:auto auto 1fr}
-:is([data-p=tradicional],[data-p=canela]) .cena{display:contents}
-:is([data-p=tradicional],[data-p=canela]) .troca{grid-column:1/-1}
-:is([data-p=tradicional],[data-p=canela]) #capa{grid-column:2;grid-row:2/4;align-self:center}
-:is([data-p=tradicional],[data-p=canela]) #foto{grid-column:1/-1;aspect-ratio:35/24;margin-top:20px}
+@media(min-width:560px){.esc{min-height:220px}.esc>span>span>svg{width:70px;height:93px}.esc b{font-size:28px}}
+/* capa curta de propósito: a primeira pergunta tem que aparecer sem rolar */
+:is([data-p=tradicional],[data-p=canela]) .cena{grid-template-columns:minmax(0,236px) minmax(0,104px);gap:6px 10px;justify-content:space-between}
+:is([data-p=tradicional],[data-p=canela]) #foto{aspect-ratio:35/24}
+@media(min-width:560px){:is([data-p=tradicional],[data-p=canela]) .cena{grid-template-columns:320px 130px}}
 </style>
 <div class="top"><a href="../"><img src="../img/logo-d.png" alt="Melora Café"></a><span>Pesquisa de degustação</span></div>
 <nav aria-label="Site Melora Café"><a href="../#loja">Nossos cafés</a><a href="../#quem-somos">Quem somos</a><a href="../#preparo">Sugestão de preparo</a><a href="../#desafio-do-acucar">Desafio do açúcar</a><a href="../#manual">Manual do cafezeiro</a><a href="../#entregas">Entregas</a><a href="../#sugestoes">Sugestões</a></nav>
-<section id="escolha"><h1>O que você provou?</h1><p>Toque no produto e dê seu veredito. São 6 perguntas rápidas.</p><div id="lista"></div></section>
+<section id="escolha"><h1>O que você provou?</h1><p>Toque no produto. São 6 perguntas rápidas.</p><div id="lista"></div></section>
 <header><div>
 <a class="troca" href="./">Escolher outro produto</a>
 <h1 id="nome-produto">Cappuccino Clássico</h1>
@@ -75,10 +73,12 @@ h1{font-size:clamp(34px,9.4vw,50px);font-weight:800}
 <p class="al" id="alerg">Contém leite e derivados. Contém lactose. Não contém glúten.</p></div></div>
 </div></header>
 <style>
-#prog{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 20px;border-bottom:1px solid var(--line)}
-#prog div{max-width:600px;margin:auto;display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600}
-#prog i{flex:1;height:8px;border-radius:4px;background:var(--off)}#prog i.on{background:var(--honey)}#prog span{margin-left:8px;white-space:nowrap}
-fieldset{border:0;margin:0;padding:26px 0 24px;border-bottom:1px solid var(--line);scroll-margin-top:44px}
+#prog{position:fixed;left:0;right:0;bottom:0;z-index:3;background:#2B1B14;color:#F3E8D0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:2px solid #C88A2B;transition:transform .25s}#prog.fora{transform:translateY(110%);visibility:hidden}
+#prog>div{max-width:600px;margin:auto;display:flex;gap:16px;align-items:center}#prog p{flex:1;margin:0;font-size:14px;font-weight:600}#prog p span{display:block;margin-bottom:6px}
+#prog i{flex:1;height:7px;border-radius:4px;background:#5b4334}#prog i.on{background:#C88A2B}
+#vai{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-width:158px;min-height:50px;padding:0 16px;border:2px solid #C88A2B;border-radius:12px;background:none;color:#F3E8D0;font-weight:700;font-size:16px;cursor:pointer}
+#vai.ok{background:#C88A2B;color:#2B1B14}#vai svg{width:20px;height:20px}#vai.ok svg{animation:desce 1.1s ease-in-out infinite}@keyframes desce{50%{transform:translateY(5px)}}
+fieldset{border:0;margin:0;padding:26px 0 24px;border-bottom:1px solid var(--line);scroll-margin-top:0}
 legend{display:contents}.q{display:grid;grid-template-columns:58px 1fr;gap:14px;align-items:center}
 .q svg{width:58px;height:66px}.q small{display:block;font-size:14px;font-weight:700;color:var(--hi)}.q b{display:block;font:700 22px/1.15 "Playfair Display",Georgia,serif}
 .q em{display:block;margin-top:4px;font-style:normal;font-size:15px;color:var(--soft)}
@@ -104,7 +104,7 @@ textarea{min-height:48px;resize:vertical}::placeholder{color:var(--soft);opacity
 .fmt input,.modos input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 :is(.fmt,.modos) label:has(:checked){background:#F3E8D0;border-color:var(--honey);box-shadow:0 0 0 2px var(--honey)}:is(.fmt,.modos) label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
 #prep .w:empty{display:none}#prep input[type=text]{display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);padding:11px 13px;font-size:16px;font-weight:400}
-.id{padding:28px 0}.id h2{font-size:25px;margin-bottom:14px}
+.id{padding:28px 0;scroll-margin-top:0}.id h2{font-size:25px;margin-bottom:14px}
 .op{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .op label{position:relative;display:grid;place-items:center;text-align:center;min-height:52px;padding:8px;border:2px solid var(--line);border-radius:12px;font-weight:600;font-size:15px;cursor:pointer}
 .op input{position:absolute;opacity:0}.op label:has(:checked){background:#F3E8D0;border-color:var(--honey)}.op label:has(:focus-visible){outline:3px solid var(--honey)}
@@ -114,10 +114,9 @@ textarea{min-height:48px;resize:vertical}::placeholder{color:var(--soft);opacity
 .aviso{font-size:14px;color:var(--soft);margin:0}.err{font-weight:600;margin:0 0 10px}.err:empty{display:none}.big:disabled{opacity:.6}
 footer{background:#2B1B14;color:#F3E8D0;text-align:center;padding:26px 20px;font:600 19px "Playfair Display",Georgia,serif}
 </style>
-<div id="prog"><div><i></i><i></i><i></i><i></i><i></i><i></i><span id="cont" aria-live="polite">0 de 6</span></div></div>
 <main>
 <form id="f" novalidate><div id="prep" hidden></div><div id="qs"></div>
-<section class="id"><h2>Quer se revelar ou manter o mistério?</h2>
+<section class="id" id="quem"><h2>Quer se revelar ou manter o mistério?</h2>
 <div class="op"><label><input type="radio" name="modo" id="m-anon" value="anon" checked>Anônimo</label><label><input type="radio" name="modo" id="m-id" value="id">Com meu contato</label></div>
 <div id="dados" hidden><label class="t" for="nome">Nome <small>(opcional)</small><input type="text" id="nome" autocomplete="name" maxlength="80"></label>
 <label class="t" for="tel">Telefone <small>(opcional)</small><input type="tel" id="tel" autocomplete="tel-national" placeholder="(00) 00000-0000" maxlength="15"></label><p class="aviso">Com nome e telefone, você entra no cadastro de clientes da Melora. Se preferir, volte para Anônimo: não guardamos nada que identifique você.</p></div>
@@ -127,6 +126,7 @@ footer{background:#2B1B14;color:#F3E8D0;text-align:center;padding:26px 20px;font
 <div class="mais"><a href="../#desafio-do-acucar"><b>Desafio do açúcar</b>7 dias, zero sermão</a><a href="../#quem-somos"><b>Quem somos</b>MEL + HORA: a história do nome</a><a href="../#preparo"><b>Sugestão de preparo</b>Drip coffee em 6 passos</a><a href="https://www.instagram.com/meloracafee/" target="_blank" rel="noopener"><b>Instagram</b>@meloracafee</a></div>
 <h3>Provou outro também?</h3><div class="mais" id="outros"></div><button class="sec" id="nova" type="button">Responder de novo</button></section>
 </main>
+<div id="prog"><div><p><span id="cont" aria-live="polite">0 de 6</span><span id="pips" style="display:flex;gap:4px;margin:0"><i></i><i></i><i></i><i></i><i></i><i></i></span></p><button type="button" id="vai"><span id="vai-t">Começar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
 <footer>O sabor que adoça o momento.</footer>
 <script src="../config.js"></script>
 <script src="produtos.js?v=2"></script><!-- mudou produtos.js: suba o ?v= -->
@@ -155,18 +155,26 @@ const dica=p=>p.o?'Escolha sua xícara':'Toque nas estrelas';
 const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="m12 3 2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.900l-5.400 2.900 1.100-6.100L3.200 9.400l6.100-.8Z"/></svg>';
 const uuid=()=>crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 const novo=()=>({envio:uuid(),n:P.map(()=>0),s:P.map(()=>''),fmt:'',prep:'',outro:'',modo:'anon',nome:'',tel:'',fim:false});let S=novo();
-$('qs').innerHTML=P.map((p,i)=>`<fieldset id="q${i}"><legend><span class="q"><svg viewBox="0 0 60 68" aria-hidden="true"><path d="M30 2l27 16v32L30 66 3 50V18Z" fill="#F3E8D0" stroke="#C88A2B" stroke-width="3"/>${p.d}</svg><span><small>${p.k}</small><b>${p.q}</b>${p.e?`<em>${p.e}</em>`:''}</span></span></legend>
+$('qs').innerHTML=P.map((p,i)=>`<fieldset id="q${i}"><legend><span class="q"><svg viewBox="0 0 60 68" aria-hidden="true"><path d="M30 2l27 16v32L30 66 3 50V18Z" fill="#F3E8D0" stroke="#C88A2B" stroke-width="3"/>${p.d}</svg><span><small>${i+1} de ${P.length} · ${p.k}</small><b>${p.q}</b>${p.e?`<em>${p.e}</em>`:''}</span></span></legend>
 <div class="${p.o?'fig':'st'}">${(p.o||p.w).map((t,j)=>`<label><input type="radio" name="n${i}" id="n${i}-${j+1}" value="${j+1}" ${p.o?'':`aria-label="${j+1} de 5: ${t}"`}>${p.o?`<svg viewBox="-2 -4 138 138" aria-hidden="true">${p.f[j]}</svg>${t}`:star}</label>`).join('')}</div><div class="w" id="w${i}">${dica(p)}</div>
 <label class="t" for="s${i}">Sugestão <small>(opcional)</small></label><textarea id="s${i}" rows="1" maxlength="300" placeholder="Pode falar, a gente aguenta"></textarea></fieldset>`).join('');
 const pinta=()=>{P.forEach((p,i)=>{const n=S.n[i];$('q'+i).querySelectorAll('.st label,.fig label').forEach((l,j)=>{l.classList.toggle('on',p.o?j+1===n:j<n);l.querySelector('input').checked=j+1===n});
  if(n){$('w'+i).textContent=p.w[n-1];$('w'+i).className='w'}});
  if(Q.formatos){$('qm').hidden=S.fmt!=='pacote';$('lo').hidden=S.prep!=='outro';if(S.fmt)$('wf').className='w',$('wf').textContent='';if(S.prep)$('wm').className='w',$('wm').textContent=MODOS.find(m=>m[0]===S.prep)[2]}
- const c=S.n.filter(Boolean).length;document.querySelectorAll('#prog i').forEach((e,i)=>e.classList.toggle('on',i<c));$('cont').textContent=c+' de '+P.length;
+ const c=S.n.filter(Boolean).length;document.querySelectorAll('#prog i').forEach((e,i)=>e.classList.toggle('on',i<c));$('cont').textContent=c+' de '+P.length+(c===1?' respondida':' respondidas');document.querySelector('nav').hidden=!!T[atual]&&!S.fim;guia();
  $('dados').hidden=S.modo==='anon';$('f').hidden=$('prog').hidden=S.fim;$('fim').hidden=!S.fim;};
+// guia: o botão do rodapé leva à próxima parte; acende quando a parte da vez já foi respondida
+const passos=()=>[...document.querySelectorAll('#prep fieldset,#qs fieldset,#quem')].filter(e=>e.offsetParent),desce=e=>e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+const feito=e=>e.id==='qf'?!!S.fmt:e.id==='qm'?!!S.prep:!!S.n[+e.id[1]];
+let alvo;function guia(){if(!T[atual]||S.fim)return;const l=passos(),topo=e=>e.getBoundingClientRect().top,k=l.findIndex(e=>topo(e)>70),da=k>0?l[k-1]:k<0?l[l.length-1]:null;alvo=k<0?null:l[k];
+ const digita=/^(TEXTAREA)$/.test(document.activeElement?.tagName)||/^(text|tel)$/.test(document.activeElement?.type),fim=$('envia').getBoundingClientRect().bottom<innerHeight;
+ $('prog').classList.toggle('fora',!alvo||digita||fim);$('vai-t').textContent=!da?'Começar':alvo?.id==='quem'?'Finalizar':'Próxima';$('vai').classList.toggle('ok',!da||feito(da))}
+$('vai').addEventListener('click',()=>alvo&&desce(alvo));let q;const olha=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(guia)};
+addEventListener('scroll',olha,{passive:true});addEventListener('resize',olha);document.addEventListener('focusin',olha);document.addEventListener('focusout',()=>setTimeout(olha,60));
 const campos=()=>{P.forEach((p,i)=>$('s'+i).value=S.s[i]);if(Q.formatos){document.querySelectorAll('#prep input[type=radio]').forEach(e=>e.checked=e.value===(e.name==='fmt'?S.fmt:S.prep));$('outro').value=S.outro}$('nome').value=S.nome;$('tel').value=S.tel;$(S.modo==='anon'?'m-anon':'m-id').checked=true};
 const fone=v=>{const d=v.replace(/\D/g,'').slice(0,11),k=d.length>10?7:6;return d.length<3?d:'('+d.slice(0,2)+') '+(d.length<=6?d.slice(2):d.slice(2,k)+'-'+d.slice(k))};
 $('f').addEventListener('input',e=>{const t=e.target,i=+t.id[1];
- if(/^n\d-/.test(t.id))S.n[i]=+t.value;else if(/^s\d$/.test(t.id))S.s[i]=t.value;else if(t.name==='fmt')S.fmt=t.value;else if(t.name==='modoprep')S.prep=t.value;else if(t.id==='outro')S.outro=t.value;else if(t.name==='modo')S.modo=t.value;else if(t.id==='nome')S.nome=t.value;else if(t.id==='tel')S.tel=t.value=fone(t.value);pinta()});
+ if(/^n\d-/.test(t.id))S.n[i]=+t.value;else if(/^s\d$/.test(t.id))S.s[i]=t.value;else if(t.name==='fmt')S.fmt=t.value;else if(t.name==='modoprep')S.prep=t.value;else if(t.id==='outro')S.outro=t.value;else if(t.name==='modo')S.modo=t.value;else if(t.id==='nome')S.nome=t.value;else if(t.id==='tel')S.tel=t.value=fone(t.value);pinta();if(t.name==='fmt')setTimeout(()=>desce($(S.fmt==='pacote'?'qm':'q0')),350);else if(t.name==='modoprep'&&S.prep!=='outro')setTimeout(()=>desce($('q0')),700)});
 const envia=async id=>{const b=$('envia'),M=window.MELORA;if(b.disabled)return false;b.disabled=true;b.textContent='Enviando…';$('erro').textContent='';
  const sug={},notas={};P.forEach((p,i)=>{if(S.s[i].trim())sug[p.id]=S.s[i].trim();if(!p.o)notas[p.id]=S.n[i]});
  try{const r=await fetch(M.supabaseUrl+'/rest/v1/rpc/enviar_pesquisa',{method:'POST',headers:{apikey:M.supabaseAnon,Authorization:'Bearer '+M.supabaseAnon,'Content-Type':'application/json'},
