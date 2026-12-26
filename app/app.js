@@ -53,10 +53,11 @@ let D = null, mes = hoje().slice(0,7), abaContas = "pagar", vendTudo = false, im
 let dono = false;
 const carregar = async quieto => {
   if (dono) await rpc("fin_gerar_recorrentes", { p_ate: fimMes(F.somaMes(hoje().slice(0,7), 1)) });
-  const [vendas, todosP, produtos, skus, saldos, locais, equipe, insumos, composicao, clientes, listas, producoes, movs] = await Promise.all([todos("vendas","data,criado_em,id"),
+  const [vendas, todosP, produtos, skus, saldos, locais, equipe, insumos, composicao, clientes, listas, producoes, movs, pesquisas, pesqProdutos] = await Promise.all([todos("vendas","data,criado_em,id"),
     todos("pedidos","criado_em,id","*,itens:pedido_itens(id,qtd,cor,n,canela,preco,produto_id,produto:produtos(nome,kit),acessorio:acessorios(nome))"),
     api("produtos?select=*&order=ordem,nome"), api("skus?select=*&order=ordem,nome"), todos("saldos","item_id,local_id,tipo"), api("locais?select=*&order=id"), api("equipe?select=*&order=nome"),
-    todos("insumos","nome"), todos("composicao","sku_id,insumo_id"), todos("clientes","nome,id"), api("listas?select=*&order=ordem,nome"), todos("producoes","data,criado_em,id"), api("movimentos?select=*&order=criado_em.desc,id.desc&limit=400")]);
+    todos("insumos","nome"), todos("composicao","sku_id,insumo_id"), todos("clientes","nome,id"), api("listas?select=*&order=ordem,nome"), todos("producoes","data,criado_em,id"), api("movimentos?select=*&order=criado_em.desc,id.desc&limit=400"),
+    todos("pesquisas","criado_em,id"), api("pesquisa_produtos?select=*&order=criado_em")]);
   // em andamento: falta entregar ou receber
   const pedidos = todosP.filter(p => !["cancelado"].includes(p.status) && !p.venda_no_v2 && (p.status !== "entregue" || p.pagamento_status !== "pago")).sort((a, b) => (a.data_entrega || "9").localeCompare(b.data_entrega || "9"));
   const fin = !dono ? {} : await Promise.all([
@@ -64,7 +65,7 @@ const carregar = async quieto => {
     todos("fin_lancamentos","vencimento,id"), todos("fin_fechamentos","mes"), todos("compras","data,criado_em,id")])
     .then(([cfg, socios, categorias, recorrencias, lancamentos, fechamentos, compras]) => ({ config: cfg[0], socios, categorias, recorrencias, lancamentos, fechamentos, compras }));
   const promo = todosP.filter(p => p.aceita_promo && p.tel).sort((a, b) => (b.aceita_promo_em || "").localeCompare(a.aceita_promo_em || "")).filter((p, i, l) => l.findIndex(x => x.tel === p.tel) === i);
-  D = { vendas, pedidos, todosP, produtos, skus, saldos, locais, equipe, insumos, composicao, clientes, listas, producoes, movs, promo, ...fin };
+  D = { vendas, pedidos, todosP, produtos, skus, saldos, locais, equipe, insumos, composicao, clientes, listas, producoes, movs, pesquisas, pesqProdutos, promo, ...fin };
   $("#nPed").textContent = pedidos.filter(p => p.status === "novo").length; $("#nPed").hidden = $("#nPed").textContent === "0";
   if (!quieto) desenha();
 };
@@ -210,7 +211,7 @@ const MENU = {
   vendas: [["vender","Vender"],["vendas","Vendas"],["pedidos","Pedidos"],["agenda","Calendário"],["clientes","Clientes"]],
   estoque: [["estoque","Saldos"],["producao","Produção"],["compras","Compras", 1],["movs","Histórico"]],
   financeiro: [["painel","Resumo", 1],["contas","Contas", 1],["caixa","Caixa", 1],["socios","Sócios", 1]],
-  relatorios: [["geral","Vendas e lucro", 1],["custos","Custos", 1],["relcompras","Compras", 1]],
+  relatorios: [["geral","Vendas e lucro", 1],["custos","Custos", 1],["relcompras","Compras", 1],["pesquisas","Pesquisas", 1]],
   gerencial: [["site","Site", 1],["produtos","Produtos", 1],["cadastros","Cadastros", 1],["promo","Promoções", 1],["ajustes","Ajustes", 1]] };
 const grupoDe = a => Object.keys(MENU).find(g => MENU[g].some(([k, , d]) => k === a && (dono || !d)));
 const desenha = () => { if (!D || $("#app").hidden) return; let a = location.hash.slice(1); if (!T[a] || !grupoDe(a)) a = dono ? "geral" : "vender"; const g = grupoDe(a), fin = g === "financeiro";

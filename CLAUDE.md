@@ -7,9 +7,10 @@ Responda em português, direto, e mostre a conta quando envolver dinheiro.
 ```
 site/   → site público (HTML/CSS/JS puro, sem build). GitHub Pages: raiz do domínio.
 site/admin/ → painel gerencial do dono (produtos, acessórios, fotos, preços, abas, fidelidade). GitHub Pages: /admin/.
+site/degustacao/ → pesquisa de degustação (hoje: Cappuccino Clássico). GitHub Pages: /degustacao/.
 site/fidelidade/ → página aberta pela tag NFC (cupom de fidelidade). GitHub Pages: /fidelidade/.
 app/    → MELORA APP (PWA, login Supabase). GitHub Pages: /app/. É o único app: substituiu o V2.1 (artefato) e abre o painel do site por dentro.
-          app.js (sessão, dados, financeiro, ajustes, MENU e rotas) · telas.js (vendas, estoque, relatórios, cadastros) ·
+          app.js (sessão, dados, financeiro, ajustes, MENU e rotas) · telas.js (vendas, estoque, relatórios, cadastros) · pesquisas.js (Relatórios, Pesquisas) ·
           estoque.js, vendas.js, fin.js (contas puras, com testes). Mudou um .js: suba o `?v=` no index.html.
 tests/  → testes das contas do financeiro: `node --test tests/*.test.js` (rodar sempre que mexer em app/fin.js, app/vendas.js ou app/estoque.js).
 supabase/migrations/ → SQL da base (Postgres + RLS). Aplicar em ordem numérica.
@@ -17,7 +18,7 @@ docs/   → decisões e manuais.
 ```
 - **Base:** Supabase (Postgres). Equipe autenticada (tabela `equipe`) lê e grava tudo via RLS.
   Visitante anônimo do site NÃO acessa tabelas; só chama as funções `criar_pedido_site`,
-  `informar_pagamento`, `enviar_feedback` e as da fidelidade (`fidelidade_info`, `gerar_cupom_fidelidade`,
+  `informar_pagamento`, `enviar_feedback`, `enviar_pesquisa` e as da fidelidade (`fidelidade_info`, `gerar_cupom_fidelidade`,
   `validar_cupom_fidelidade`) e lê `produtos` ativos.
 - **Fidelidade (NFC):** tag NFC → `site/fidelidade/?t=TOKEN` (token em `fidelidade_config`, trocável no painel).
   Cupom individual `XXXX-XXXX` preso ao WhatsApp, uso único, validade e regras no painel (aba Fidelidade).
@@ -55,6 +56,10 @@ docs/   → decisões e manuais.
   dá entrada nos insumos e atualiza o custo médio. Tudo por `estoque_lanca` (referência `venda:`, `producao:`, `compra:`).
   Excluir cadastro = `apagar_cadastro` (com histórico, só some das listas).
   Gerencial → Site abre `/admin/?app=1` num quadro, com a sessão do app; /admin/ sozinho continua funcionando com login próprio.
+- **Pesquisa de degustação (0025):** `site/degustacao/` grava por `enviar_pesquisa`; o app lê em Relatórios, Pesquisas, por produto.
+  Notas de 1 a 5 em `pesquisas.notas` (chave da pergunta), compra 1 a 3. Anônimo não guarda IP nem contato. Com nome e WhatsApp, entra em `clientes`
+  (`origem = 'pesquisa'`); se o WhatsApp já existe, só liga à resposta, sem alterar o cadastro. Isso não é autorização para promoções.
+  Encerrar uma pesquisa: `pesquisa_produtos.ativo = false`.
 - **Contato e promoções (0020):** WhatsApp e e-mail são opcionais no pedido. `pedidos.aceita_promo` só fica verdadeiro se o cliente marcar
   a caixa (nunca pré-marcada) e informar o WhatsApp. Lista e retirada em /app/ → Gerencial. Regras do pedido ficam em `criar_pedido_base`.
 - **Entrega Melora:** R$ 2, pedido mínimo R$ 30 (regra também no banco). Por segurança, nunca dizer quem entrega
