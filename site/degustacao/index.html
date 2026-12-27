@@ -92,7 +92,7 @@ legend{display:contents}.q{display:grid;grid-template-columns:58px 1fr;gap:14px;
 .fig label{position:relative;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;padding:8px 4px 10px;border:2px solid var(--line);border-radius:12px;background:#fffdf8;color:#2B1B14;font-weight:700;font-size:15px;line-height:1.2;cursor:pointer}
 .fig svg{width:100%;height:auto;display:block;margin-bottom:6px;transition:transform .2s}
 .fig label.on{background:#F3E8D0;border-color:var(--honey);box-shadow:0 0 0 2px var(--honey)}.fig label.on svg{transform:scale(1.07)}.fig label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
-.w{min-height:24px;margin:6px 0 10px;font-weight:600;font-size:15px;color:var(--soft)}.w.bad{color:var(--ink);text-decoration:underline;text-decoration-color:var(--honey);text-decoration-thickness:3px;text-underline-offset:4px}
+.w{min-height:24px;margin:6px 0 10px;font-weight:600;font-size:15px;color:var(--soft)}.w.bad{padding:10px 12px;border:2px solid #C88A2B;border-left-width:8px;border-radius:10px;background:#F3E8D0;color:#2B1B14}
 .t{display:block;font-size:15px;font-weight:600}.t small{font-size:14px;font-weight:400;color:var(--soft)}
 textarea,.id input[type=text],.id input[type=tel]{display:block;width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);padding:11px 13px;font-size:16px;font-weight:400}
 textarea{min-height:48px;resize:vertical}::placeholder{color:var(--soft);opacity:1}
@@ -109,9 +109,9 @@ textarea{min-height:48px;resize:vertical}::placeholder{color:var(--soft);opacity
 .op label{position:relative;display:grid;place-items:center;text-align:center;min-height:52px;padding:8px;border:2px solid var(--line);border-radius:12px;font-weight:600;font-size:15px;cursor:pointer}
 .op input{position:absolute;opacity:0}.op label:has(:checked){background:#F3E8D0;border-color:var(--honey)}.op label:has(:focus-visible){outline:3px solid var(--honey)}
 #dados{display:grid;gap:14px;margin-bottom:18px}
-#fim{padding-top:32px;outline:0}#fim h2{font-size:34px;font-weight:800}
+#fim{padding-top:32px;outline:0}#fim h2{font-size:34px;font-weight:800}#festa{display:block;width:150px;height:150px;margin:0 auto 10px}
 .ir{display:grid;place-items:center;text-decoration:none;margin-top:18px}.mais{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 22px}.mais a{border:1.5px solid var(--line);border-radius:12px;background:var(--field);padding:14px;color:var(--soft);text-decoration:none;font-size:14px}.mais b{display:block;color:var(--ink);font:700 18px/1.15 "Playfair Display",Georgia,serif;margin-bottom:4px}#fim h3{font:700 20px "Playfair Display",Georgia,serif;margin:0}.sec{min-height:44px;border:0;background:none;padding:0;font-weight:600;color:var(--hi);text-decoration:underline;cursor:pointer}
-.aviso{font-size:14px;color:var(--soft);margin:0}.err{font-weight:600;margin:0 0 10px}.err:empty{display:none}.big:disabled{opacity:.6}
+.aviso{font-size:14px;color:var(--soft);margin:0}.err{font-weight:700;margin:0 0 12px;padding:12px 14px;border:2px solid #C88A2B;border-left-width:8px;border-radius:10px;background:#F3E8D0;color:#2B1B14}.err:empty{display:none}.big:disabled{opacity:.6}
 footer{background:#2B1B14;color:#F3E8D0;text-align:center;padding:26px 20px;font:600 19px "Playfair Display",Georgia,serif}
 </style>
 <main>
@@ -121,7 +121,7 @@ footer{background:#2B1B14;color:#F3E8D0;text-align:center;padding:26px 20px;font
 <div id="dados" hidden><label class="t" for="nome">Nome <small>(opcional)</small><input type="text" id="nome" autocomplete="name" maxlength="80"></label>
 <label class="t" for="tel">Telefone <small>(opcional)</small><input type="tel" id="tel" autocomplete="tel-national" placeholder="(00) 00000-0000" maxlength="15"></label><p class="aviso">Com nome e telefone, você entra no cadastro de clientes da Melora. Se preferir, volte para Anônimo: não guardamos nada que identifique você.</p></div>
 <p class="err" id="erro" role="alert"></p><button class="big" id="envia">Enviar meu veredito</button></section></form>
-<section id="fim" hidden tabindex="-1"><h2>Obrigado, paladar de ouro!</h2><p>Seu veredito foi dado. Já que você está na casa da Melora, puxe uma cadeira:</p>
+<section id="fim" hidden tabindex="-1"><svg id="festa" viewBox="-2 -4 138 138" role="img" aria-label="Xícara comemorando"></svg><h2>Obrigado, paladar de ouro!</h2><p><b>Resposta enviada.</b> Seu veredito foi dado. Já que você está na casa da Melora, puxe uma cadeira:</p>
 <a class="big ir" href="../#loja">Conhecer nossos cafés</a>
 <div class="mais"><a href="../#desafio-do-acucar"><b>Desafio do açúcar</b>7 dias, zero sermão</a><a href="../#quem-somos"><b>Quem somos</b>MEL + HORA: a história do nome</a><a href="../#preparo"><b>Sugestão de preparo</b>Drip coffee em 6 passos</a><a href="https://www.instagram.com/meloracafee/" target="_blank" rel="noopener"><b>Instagram</b>@meloracafee</a></div>
 <h3>Provou outro também?</h3><div class="mais" id="outros"></div><button class="sec" id="nova" type="button">Responder de novo</button></section>
@@ -142,7 +142,7 @@ const T=window.MELORA_PESQUISA,atual=document.documentElement.dataset.p,Q=T[atua
 if(!T[atual]){const cup=$('cup').innerHTML,capa=$('capa').innerHTML;$('lista').innerHTML=Object.entries(T).map(([k,x])=>`<a class="esc" data-p="${k}" href="?p=${k}"><img src="${x.foto}" alt="" style="object-position:${x.recorte||'50% 50%'}"><span><b>${x.nome}</b><span><svg viewBox="0 0 130 172" aria-hidden="true">${(x.capa||capa).replace(/<use [^>]*?(\/>|><\/use>)/,x.xicara||cup)}</svg><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span></span></a>`).join('')}
 $('nome-produto').textContent=Q.nome;$('intro').textContent=Q.intro;$('resumo').textContent=Q.resumo;$('alerg').textContent=Q.alergenicos||'';$('alerg').hidden=!Q.alergenicos;
 $('foto').src=Q.foto;$('foto').alt=Q.alt;if(Q.xicara)$('cup').innerHTML=Q.xicara;if(Q.capa)$('capa').innerHTML=Q.capa;$('capa').setAttribute('aria-label',Q.capaAlt);
-$('outros').innerHTML=Object.entries(T).filter(([k])=>k!==atual).map(([k,x])=>`<a href="?p=${k}"><b>${x.nome}</b>Avaliar também</a>`).join('');
+$('festa').innerHTML=SIM;$('outros').innerHTML=Object.entries(T).filter(([k])=>k!==atual).map(([k,x])=>`<a href="?p=${k}"><b>${x.nome}</b>Avaliar também</a>`).join('');
 // só cafés: pacote ou drip e, no pacote, como preparou (chaves iguais às do banco e de app/pesquisas.js)
 const MODOS=[['pano','Coado no pano','Raiz, do jeito de vó','<path d="M42 14h12M14 14h28" '+L+'/><path d="M16 15q2 22 13 27 11-5 13-27Z" fill="#F3E8D0" stroke="#2B1B14" stroke-width="3" stroke-linejoin="round"/><path d="M19 23h20" stroke="#8F5E16" stroke-width="3"/><path d="M29 47v8" stroke="#C88A2B" stroke-width="3.500" stroke-linecap="round"/>'],
 ['papel','Filtro de papel','O clássico da casa','<path d="M12 14h36L35 36H25Z" fill="#fffdf8" stroke="#2B1B14" stroke-width="3" stroke-linejoin="round"/><path d="M18 19h24l-3 5H21Z" fill="#8F5E16"/><path d="M18 40h24v14q0 4-4 4H22q-4 0-4-4Z" fill="#F3E8D0" stroke="#2B1B14" stroke-width="3" stroke-linejoin="round"/><path d="M20 49h20v5q0 2-2 2H22q-2 0-2-2Z" fill="#C88A2B"/>'],
@@ -162,31 +162,32 @@ const pinta=()=>{P.forEach((p,i)=>{const n=S.n[i];$('q'+i).querySelectorAll('.st
  if(n){$('w'+i).textContent=p.w[n-1];$('w'+i).className='w'}});
  if(Q.formatos){$('qm').hidden=S.fmt!=='pacote';$('lo').hidden=S.prep!=='outro';if(S.fmt)$('wf').className='w',$('wf').textContent='';if(S.prep)$('wm').className='w',$('wm').textContent=MODOS.find(m=>m[0]===S.prep)[2]}
  const c=S.n.filter(Boolean).length;document.querySelectorAll('#prog i').forEach((e,i)=>e.classList.toggle('on',i<c));$('cont').textContent=c+' de '+P.length+(c===1?' respondida':' respondidas');document.querySelector('nav').hidden=!!T[atual]&&!S.fim;guia();
- $('dados').hidden=S.modo==='anon';$('f').hidden=$('prog').hidden=S.fim;$('fim').hidden=!S.fim;};
+ $('dados').hidden=S.modo==='anon';$('f').hidden=$('prog').hidden=S.fim;$('fim').hidden=!S.fim;document.querySelector('header').hidden=S.fim;};
 // guia: o botão do rodapé leva à próxima parte; acende quando a parte da vez já foi respondida
 const passos=()=>[...document.querySelectorAll('#prep fieldset,#qs fieldset,#quem')].filter(e=>e.offsetParent),desce=e=>e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-const feito=e=>e.id==='qf'?!!S.fmt:e.id==='qm'?!!S.prep:!!S.n[+e.id[1]];
+const feito=e=>e.id==='qf'?!!S.fmt:e.id==='qm'?!!S.prep:e.id==='quem'?true:!!S.n[+e.id[1]];
 let alvo;function guia(){if(!T[atual]||S.fim)return;const l=passos(),topo=e=>e.getBoundingClientRect().top,k=l.findIndex(e=>topo(e)>70),da=k>0?l[k-1]:k<0?l[l.length-1]:null;alvo=k<0?null:l[k];
  const digita=/^(TEXTAREA)$/.test(document.activeElement?.tagName)||/^(text|tel)$/.test(document.activeElement?.type),fim=$('envia').getBoundingClientRect().bottom<innerHeight;
- $('prog').classList.toggle('fora',!alvo||digita||fim);$('vai-t').textContent=!da?'Começar':alvo?.id==='quem'?'Finalizar':'Próxima';$('vai').classList.toggle('ok',!da||feito(da))}
-$('vai').addEventListener('click',()=>alvo&&desce(alvo));let q;const olha=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(guia)};
+ const ult=!alvo||alvo.id==='quem'&&topo(alvo)<innerHeight*.5;if(ult)alvo='envia';
+ $('prog').classList.toggle('fora',digita||fim);$('vai-t').textContent=ult?'Enviar':da?'Próxima':'Começar';$('vai').querySelector('svg').style.display=ult?'none':'';$('vai').classList.toggle('ok',ult||!da||feito(da))}
+$('vai').addEventListener('click',()=>alvo==='envia'?$('envia').click():alvo&&desce(alvo));let q;const olha=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(guia)};
 addEventListener('scroll',olha,{passive:true});addEventListener('resize',olha);document.addEventListener('focusin',olha);document.addEventListener('focusout',()=>setTimeout(olha,60));
 const campos=()=>{P.forEach((p,i)=>$('s'+i).value=S.s[i]);if(Q.formatos){document.querySelectorAll('#prep input[type=radio]').forEach(e=>e.checked=e.value===(e.name==='fmt'?S.fmt:S.prep));$('outro').value=S.outro}$('nome').value=S.nome;$('tel').value=S.tel;$(S.modo==='anon'?'m-anon':'m-id').checked=true};
 const fone=v=>{const d=v.replace(/\D/g,'').slice(0,11),k=d.length>10?7:6;return d.length<3?d:'('+d.slice(0,2)+') '+(d.length<=6?d.slice(2):d.slice(2,k)+'-'+d.slice(k))};
 $('f').addEventListener('input',e=>{const t=e.target,i=+t.id[1];
  if(/^n\d-/.test(t.id))S.n[i]=+t.value;else if(/^s\d$/.test(t.id))S.s[i]=t.value;else if(t.name==='fmt')S.fmt=t.value;else if(t.name==='modoprep')S.prep=t.value;else if(t.id==='outro')S.outro=t.value;else if(t.name==='modo')S.modo=t.value;else if(t.id==='nome')S.nome=t.value;else if(t.id==='tel')S.tel=t.value=fone(t.value);pinta();if(t.name==='fmt')setTimeout(()=>desce($(S.fmt==='pacote'?'qm':'q0')),350);else if(t.name==='modoprep'&&S.prep!=='outro')setTimeout(()=>desce($('q0')),700)});
-const envia=async id=>{const b=$('envia'),M=window.MELORA;if(b.disabled)return false;b.disabled=true;b.textContent='Enviando…';$('erro').textContent='';
+const envia=async id=>{const b=$('envia'),M=window.MELORA;if(b.disabled)return false;b.disabled=true;b.textContent=$('vai-t').textContent='Enviando…';const pare=new AbortController(),tempo=setTimeout(()=>pare.abort(),20000);$('erro').textContent='';
  const sug={},notas={};P.forEach((p,i)=>{if(S.s[i].trim())sug[p.id]=S.s[i].trim();if(!p.o)notas[p.id]=S.n[i]});
- try{const r=await fetch(M.supabaseUrl+'/rest/v1/rpc/enviar_pesquisa',{method:'POST',headers:{apikey:M.supabaseAnon,Authorization:'Bearer '+M.supabaseAnon,'Content-Type':'application/json'},
+ try{const r=await fetch(M.supabaseUrl+'/rest/v1/rpc/enviar_pesquisa',{method:'POST',signal:pare.signal,headers:{apikey:M.supabaseAnon,Authorization:'Bearer '+M.supabaseAnon,'Content-Type':'application/json'},
   body:JSON.stringify({payload:{envio:S.envio,produto:PRODUTO,notas,compra:S.n[P.length-1],...(S.fmt?{formato:S.fmt}:{}),...(S.fmt==='pacote'?{preparo:S.prep,...(S.prep==='outro'&&S.outro.trim()?{preparo_outro:S.outro.trim()}:{})}:{}),sugestoes:sug,...(id?{nome:S.nome.trim(),tel:S.tel}:{})}})});
-  if(!r.ok){const j=await r.json().catch(()=>({}));$('erro').textContent=j.message==='Pesquisa encerrada'?'Esta pesquisa já foi encerrada. Obrigado pelo carinho!':'Não consegui enviar agora. Toque de novo em instantes.';return false}return true}
- catch(e){$('erro').textContent='Sem conexão. Suas respostas continuam aqui: tente de novo.';return false}
- finally{b.disabled=false;b.textContent='Enviar meu veredito'}};
-$('f').addEventListener('submit',async e=>{e.preventDefault();const f=S.n.indexOf(0);S.n.forEach((n,i)=>{if(!n){$('w'+i).textContent='Psiu, faltou sua opinião aqui';$('w'+i).className='w bad'}});
+  if(!r.ok){const j=await r.json().catch(()=>({}));$('erro').textContent=j.message==='Pesquisa encerrada'?'Esta pesquisa já foi encerrada. Obrigado pelo carinho!':'Não foi enviado. Suas respostas continuam aqui: toque de novo em instantes.';return false}return true}
+ catch(e){$('erro').textContent='Não foi enviado: sem conexão com a Melora. Suas respostas continuam aqui. Confira a internet e toque de novo.';return false}
+ finally{clearTimeout(tempo);b.disabled=false;b.textContent='Enviar meu veredito';guia();if($('erro').textContent)$('erro').scrollIntoView({block:'center'})}};
+$('f').addEventListener('submit',async e=>{e.preventDefault();$('erro').textContent='';const f=S.n.indexOf(0);S.n.forEach((n,i)=>{if(!n){$('w'+i).textContent='Psiu, faltou sua opinião aqui';$('w'+i).className='w bad'}});
  if(Q.formatos){const a=!S.fmt?['f','fmt-pacote']:S.fmt==='pacote'&&!S.prep?['m','mp-pano']:0;if(a){$('w'+a[0]).textContent='Psiu, faltou escolher aqui';$('w'+a[0]).className='w bad';$(a[1]).focus({preventScroll:true});$('q'+a[0]).scrollIntoView();return}}
  if(f>=0){$('n'+f+'-1').focus({preventScroll:true});$('q'+f).scrollIntoView();return}
- const tel=S.tel.replace(/\D/g,''),id=S.modo==='id';if(id&&tel&&tel.length<10){$('erro').textContent='Confira o telefone, com DDD.';$('tel').focus();return}
- if(!await envia(id)){return}S.fim=true;pinta();$('fim').focus({preventScroll:true});$('fim').scrollIntoView()});
+ const tel=S.tel.replace(/\D/g,''),id=S.modo==='id';if(id&&tel&&tel.length<10){$('erro').textContent='Falta pouco: o telefone precisa do DDD, como (81) 90000-0000. Ou deixe em branco.';$('tel').focus({preventScroll:true});$('erro').scrollIntoView({block:'center'});return}
+ if(!await envia(id)){return}S.fim=true;pinta();$('fim').focus({preventScroll:true});scrollTo(0,0)});
 $('nova').addEventListener('click',()=>{S=novo();if(Q.formatos)['wf','wm'].forEach(k=>{$(k).textContent='';$(k).className='w'});P.forEach((p,i)=>{$('w'+i).textContent=dica(p);$('w'+i).className='w'});campos();pinta();scrollTo(0,0)});
 campos();pinta();
 }
