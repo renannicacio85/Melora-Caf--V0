@@ -56,7 +56,7 @@ docs/   → decisões e manuais.
   dá entrada nos insumos e atualiza o custo médio. Tudo por `estoque_lanca` (referência `venda:`, `producao:`, `compra:`).
   Excluir cadastro = `apagar_cadastro` (com histórico, só some das listas).
   Gerencial → Site abre `/admin/?app=1` num quadro, com a sessão do app; /admin/ sozinho continua funcionando com login próprio.
-- **Pesquisa de degustação (0025):** `site/degustacao/` grava por `enviar_pesquisa`; o app lê em Relatórios, Pesquisas, por produto.
+- **Pesquisa de degustação (0025):** `site/degustacao/` grava por `enviar_pesquisa`; o app lê em Relatórios, Pesquisas, por produto. Uma pergunta por tela (`passos()` no index.html): manter limpo, sem ícones ou textos extras.
   Notas de 1 a 5 em `pesquisas.notas` (chave da pergunta), compra 1 a 3.
   Cafés (0027): `formato` pacote ou drip e, só no pacote, `preparo` (pano, papel, expresso, prensa, outro); cappuccino fica nulo. Anônimo não guarda IP nem contato. Com nome e WhatsApp, entra em `clientes`
   (`origem = 'pesquisa'`); se o WhatsApp já existe, só liga à resposta, sem alterar o cadastro. Isso não é autorização para promoções.
