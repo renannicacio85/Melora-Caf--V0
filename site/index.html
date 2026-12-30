@@ -21,7 +21,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;font-variant-numeric:lining-nums;overflow-x:clip}
 h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.08;text-wrap:balance;margin:0}
 h2{font-size:clamp(30px,4.4vw,46px)}h3{font-size:22px}
 p{margin:0 0 1em}a{color:inherit}
@@ -62,7 +62,7 @@ nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);fl
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
 .chips span{font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;background:rgba(233,162,59,.14);color:var(--honey2)}
 .shot{position:relative}
-.shot img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.shot img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:22px;box-shadow:0 14px 28px -16px rgba(43,27,20,.45)}
 .comb{position:absolute;pointer-events:none;opacity:.18}
 .drip{position:absolute;top:0;left:12%;width:40px;height:130px}
 @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.hero p{max-width:none}}
@@ -90,11 +90,11 @@ nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);fl
 .prod .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 58%;transform:scale(var(--z,1));transition:transform .5s}
 .prod:hover .ph img{transform:scale(calc(var(--z,1) * 1.04))}
 .prod .bd{padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
-.tag{align-self:flex-start;font-size:13px;font-weight:800;color:var(--hi);}
+.tag{align-self:flex-start;font-size:14px;font-weight:800;color:var(--hi);}
 .prod p{color:var(--soft);font-size:15px;margin:0;flex:1}
 .notes{font-size:14px;color:var(--soft)}
 .buy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
-.price{font:700 24px "Playfair Display",serif;white-space:nowrap}.price small{display:block;font:600 13px Montserrat,sans-serif;color:var(--soft)}
+.price{font:800 21px Montserrat,sans-serif;font-variant-numeric:lining-nums;white-space:nowrap}.price small{display:block;font:600 13px Montserrat,sans-serif;color:var(--soft)}
 .add{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--esp);color:var(--cream);font:800 15px Montserrat,sans-serif;cursor:pointer}
 :root[data-theme=dark] .add{background:var(--honey);color:var(--esp)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .add{background:var(--honey);color:var(--esp)}}
@@ -377,7 +377,7 @@ footer{background:var(--alt);color:var(--soft);border-top:1px solid var(--line)}
 .fbside h2{font-size:clamp(26px,3vw,34px)}
 
 .bag{overflow-anchor:none}.pay{scroll-margin-top:80px;padding:16px 20px 24px;display:grid;gap:12px;background:var(--card);border-top:1px solid var(--line)}
-.pay h3{font-size:24px}.ptot{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:18px}.ptot b{font:700 28px "Playfair Display",serif}
+.pay h3{font-size:24px}.ptot{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:18px}.ptot b{font:800 26px Montserrat,sans-serif}
 .pqr{width:min(240px,70%);margin:4px auto;background:#fff;padding:8px;border-radius:14px;border:1px solid var(--line)}.pqr svg{display:block;width:100%;height:auto}
 #pcc{font:13px/1.4 ui-monospace,Menlo,monospace;width:100%;padding:10px;border-radius:10px;border:1px solid var(--campo);background:var(--bg);color:var(--ink);resize:none;word-break:break-all}
 .ghost2{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--honey)}.ghost2:hover{background:rgba(200,138,43,.12)}
@@ -390,6 +390,28 @@ footer{background:var(--alt);color:var(--soft);border-top:1px solid var(--line)}
 .gd{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}.gd i{width:8px;height:8px;border-radius:50%;background:rgba(43,27,20,.25)}.gd i.on{background:#2B1B14}
 .gp,.gn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#2B1B14;font:700 22px/1 Montserrat,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}.gp{left:8px}.gn{right:8px}@media(hover:none){.gp,.gn{display:none}}
 .cores{display:flex;flex-wrap:wrap;gap:6px}.cores button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--campo);background:transparent;color:var(--ink);font:700 13px Montserrat,sans-serif;cursor:pointer}.cores button[aria-pressed=true]{background:var(--esp);border-color:var(--esp);color:var(--cream)}.cores button:disabled{opacity:.45;text-decoration:line-through;cursor:default}
+/* menu "Mais", entrega em cartões e versão de celular da vitrine */
+.links button{display:none}.mais{display:contents}
+@media(max-width:1279px){nav .wrap{position:relative}.links{overflow:visible;gap:2px}.links a,.links button{padding:11px 9px;font:600 14px Montserrat,sans-serif}
+ .links button{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 14px;margin-left:auto;border:0;border-radius:8px;background:rgba(243,232,208,.1);color:#F3E8D0;cursor:pointer}.links button::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}.links button[aria-expanded=true]::after{margin-top:4px;transform:rotate(225deg)}
+ .mais{display:none}.mais.ver{display:grid;position:absolute;right:max(5vw,16px);top:calc(100% - 4px);min-width:230px;padding:8px;border-radius:14px;background:#2B1B14;box-shadow:0 14px 28px -10px rgba(0,0,0,.5);z-index:2}.mais a{display:flex;align-items:center;min-height:44px}}
+@media(min-width:1280px){.links{flex-wrap:wrap;overflow:visible}}
+@media(max-width:350px){.links a{padding:11px 5px}.links button{padding:0 9px}.brand img{min-width:0;height:38px}.ig{display:none}}
+.acoes{display:flex;flex-wrap:wrap;gap:12px}
+.veracc{margin:24px 0 0;text-align:center}.desliza{display:none}
+.checkout .ents{border:0;margin:0 0 4px;padding:0;display:grid;gap:8px}.ents legend{padding:0;margin-bottom:8px;font-weight:800;font-size:15px}
+.checkout .ents label{grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:10px 12px;min-height:60px;border:1.5px solid var(--campo);border-radius:12px;background:var(--bg);font-weight:500;cursor:pointer}
+.checkout .ents label:has(:checked){border:2px solid var(--ink);padding:9.5px 11.5px;background:var(--alt)}.checkout .ents input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:#8F5E16}.ents b{display:block;font-size:15px}.ents strong{max-width:64px;text-align:right;font-size:14px}
+.it select{margin-top:6px;width:100%;min-height:44px;padding:0 8px;border-radius:10px;border:1px solid var(--campo);background:var(--card);color:var(--ink);font:600 14px Montserrat,sans-serif}
+@media(max-width:560px){
+ .hero.band{padding-top:28px;padding-bottom:36px}.hero h1{font-size:38px}.hero p{font-size:17px;margin:14px 0 20px}.sig{margin:16px 0 0!important}.chips{margin-top:16px}
+ #loja .tabs{margin:18px 0}#grid{gap:14px}
+ #grid .prod{display:grid;grid-template-columns:104px minmax(0,1fr)}#grid .ph{aspect-ratio:auto;height:100%}#grid .ph img{position:absolute;inset:0}#grid .bd{padding:14px;gap:6px}#grid h3{font-size:19px}#grid .prod p{font-size:14px;line-height:1.5}#grid .buy{gap:8px;margin-top:4px}#grid .price small{white-space:normal;line-height:1.3}#grid .add{flex:none}#grid .price{font-size:19px}#grid .add{padding:0 14px;font-size:14px}#grid .cores button{padding:0 11px}
+ #grid .vbtn{left:6px;top:6px;padding:0 10px;font-size:13px}
+ .story img{aspect-ratio:16/10}
+ .desliza{display:block;margin:20px 0 0;font-size:14px;font-weight:700;color:var(--hi)}
+ .steps{display:flex;gap:14px;margin:12px calc(-1*max(5vw,16px)) 0;padding:0 max(5vw,16px) 8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:max(5vw,16px)}.steps li{flex:0 0 82%;scroll-snap-align:start}
+}
 a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}.prod .price.sm{font-size:16px}
 </style>
 </head>
@@ -397,7 +419,7 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
 <a class="pular" href="#inicio">Ir para o conteúdo</a>
 <nav aria-label="Principal"><div class="wrap">
   <a class="brand" href="#inicio" aria-label="Melora Café, página inicial"><img src="img/logo-d.png" alt="Melora Café"></a>
-  <div class="links scroll"><a href="#quem-somos" data-v="quem-somos">Quem somos</a><a href="#loja">Nossos cafés</a><a href="#acessorios" data-v="acessorios">Acessórios</a><a href="#preparo">Sugestão de preparo</a><a href="#historia-do-cafe" data-v="historia-do-cafe">História do café</a><a href="#manual" data-v="manual">Manual do cafezeiro</a><a href="#desafio-do-acucar" data-v="desafio-do-acucar">Desafio do açúcar</a><a href="#entregas">Entregas</a><a href="#sugestoes" data-v="sugestoes">Sugestões</a></div>
+  <div class="links"><a href="#loja">Cafés</a><a href="#entregas">Entregas</a><a href="#quem-somos" data-v="quem-somos">Quem somos</a><button type="button" id="maisBtn" aria-expanded="false" aria-controls="maisLinks">Mais</button><div class="mais" id="maisLinks"><a href="#acessorios" data-v="acessorios">Acessórios</a><a href="#preparo">Sugestão de preparo</a><a href="#historia-do-cafe" data-v="historia-do-cafe">História do café</a><a href="#manual" data-v="manual">Manual do cafezeiro</a><a href="#desafio-do-acucar" data-v="desafio-do-acucar">Desafio do açúcar</a><a href="#sugestoes" data-v="sugestoes">Sugestões</a></div></div>
   <a class="ig" href="https://www.instagram.com/meloracafee/" target="_blank" rel="noopener" aria-label="Instagram @meloracafee"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Instagram</span></a>
   <button class="bag-btn" id="openBag" aria-haspopup="dialog" aria-label="Sacola, 0 itens">Sacola <span id="count">0</span></button>
 </div></nav>
@@ -409,14 +431,25 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
     <div>
       <h1>O sabor que <em>adoça</em> o momento.</h1>
       <p>Café 100% arábica do Sul de Minas, blend com torra artesanal em pequenos lotes no Recife. Encorpado, aromático e com um preço justo, porque café bom não precisa ser luxo.</p>
-      <a class="btn" href="#loja">Ver os cafés</a>
-      <a class="btn ghost" href="#preparo" style="margin-left:8px">Como preparar</a>
+      <div class="acoes"><a class="btn" href="#loja">Ver os cafés</a><a class="btn ghost" href="#preparo">Como preparar</a></div>
       <p class="sig">Prove antes de adoçar.</p>
       <div class="chips"><span>100% arábica</span><span>Sul de Minas</span><span>Peneira 15+</span><span>Torra média</span></div>
     </div>
     <div class="shot"><img src="img/linha-principal.jpg" alt="Três pacotes Melora Café: Tradicional moído, Em grãos e Com canela"></div>
   </div>
 </header>
+
+<section class="band shop" id="loja"><div class="wrap">
+  <h2>Escolha o seu café</h2>
+  <p class="lead" style="margin-top:14px">Monte a sacola, pague com Pix ou cartão e receba em Recife.</p>
+  <div class="tabs" role="group" aria-label="Filtrar produtos">
+    <button data-f="todos" aria-pressed="true">Todos</button>
+    <button data-f="principal" aria-pressed="false">Linha Família</button>
+    <button data-f="drip" aria-pressed="false">Linha Drip Coffee</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="veracc"><a class="btn ghost" href="#acessorios">Ver xícaras, coadores e acessórios</a></p>
+</div></section>
 
 <section class="band" id="historia"><div class="wrap story">
   <img src="img/embalagem.jpg" alt="Embalagem Melora Café" loading="lazy">
@@ -432,17 +465,6 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
       <div><small>Validade</small><b>12 meses</b></div>
     </div>
   </div>
-</div></section>
-
-<section class="band shop" id="loja"><div class="wrap">
-  <h2>Escolha o seu café</h2>
-  <p class="lead" style="margin-top:14px">Monte sua sacola e envie o pedido direto pelo WhatsApp. Pagamento via PIX.</p>
-  <div class="tabs" role="group" aria-label="Filtrar produtos">
-    <button data-f="todos" aria-pressed="true">Todos</button>
-    <button data-f="principal" aria-pressed="false">Linha Família</button>
-    <button data-f="drip" aria-pressed="false">Linha Drip Coffee</button>
-  </div>
-  <div class="grid" id="grid"></div>
 </div></section>
 
 <section class="band sens" id="sabor"><div class="wrap">
@@ -476,9 +498,10 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
 <symbol id="bag" viewBox="0 0 64 84"><path d="M2 0h60v66L32 83 2 66z" fill="url(#weave)" stroke="#cfc6b8" stroke-width="1"/><path d="M2 66l30 6 30-6" fill="none" stroke="#ddd5c8" stroke-width="1"/><rect x="2" y="0" width="60" height="5" fill="url(#seal)"/><text x="32" y="12.5" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="700" font-size="5" fill="#8d8d8d" letter-spacing=".3">TEAR HERE · OPEN</text><path d="M4 15h56" stroke="#9a9a9a" stroke-width=".9" stroke-dasharray="3 1.6"/><path d="M2 20h7v40H2z" fill="#fff" stroke="#c9c2b6" stroke-width=".9"/><path d="M62 20h-7v40h7z" fill="#fff" stroke="#c9c2b6" stroke-width=".9"/><path d="M5 24v32M59 24v32" stroke="#e2ddd4" stroke-width="1.2"/><path d="M22 18v48M42 18v48" stroke="#f0ebe2" stroke-width="2"/></symbol>
 <symbol id="kettle" viewBox="0 0 80 60"><path d="M6 26c0-8 5-12 13-12h20c8 0 13 4 13 12v26c0 3-2 5-5 5H11c-3 0-5-2-5-5z" fill="#2a160c"/><path d="M12 14c2-8 30-8 32 0" fill="none" stroke="#2a160c" stroke-width="4"/><rect x="20" y="6" width="16" height="4" rx="2" fill="#3d2214"/><path d="M52 44c8-2 12-10 14-20 2-8 6-12 12-14" fill="none" stroke="#2a160c" stroke-width="4" stroke-linecap="round"/><rect x="11" y="30" width="6" height="18" rx="3" fill="#c67a1e" opacity=".35"/></symbol>
 </defs></svg>
-  <ol class="steps">
+  <p class="desliza" aria-hidden="true">Deslize para ver os 6 passos →</p>
+  <ol class="steps" tabindex="0" aria-label="Os 6 passos do drip coffee">
     <li><div class="ill"><svg viewBox="0 0 200 144" aria-hidden="true"><ellipse cx="74" cy="132" rx="46" ry="6" fill="#000" opacity=".18"/><use href="#kettle" x="26" y="58" width="120" height="78"/><g transform="translate(166 66) scale(.9)"><rect x="-9" y="-6" width="18" height="52" rx="9" fill="#fff" stroke="#2a160c" stroke-width="2.5"/><circle cy="40" r="11" fill="#fff" stroke="#2a160c" stroke-width="2.5"/><rect x="-3.5" y="10" width="7" height="32" rx="3.5" fill="#C88A2B"/><circle cy="40" r="7" fill="#C88A2B"/></g><text x="150" y="30" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="14" fill="#8F5E16">90–96 °C</text><path class="stm" d="M140 58c-4-6 4-10 0-16" stroke="#b99a74" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div><div class="tx"><b>Aqueça a água</b><span>Ferva e espere cerca de 1 minuto: a água fica entre 90 °C e 96 °C. Fervendo demais, amarga o café.</span><br><em>Água filtrada</em></div></li>
-    <li><div class="ill"><svg viewBox="0 0 200 144" aria-hidden="true"><ellipse cx="100" cy="134" rx="80" ry="5" fill="#000" opacity=".15"/><g transform="rotate(-6 46 90)"><use href="#pouch" x="14" y="50" width="62" height="82"/><path d="M16 56l52 0" stroke="#fbf5ea" stroke-width="1.2" stroke-dasharray="2 2"/></g><clipPath id="tornc"><rect x="100" y="63" width="90" height="80"/></clipPath><g clip-path="url(#tornc)"><use href="#bag" x="112" y="48" width="62" height="82"/></g><g transform="translate(112 38) rotate(-10 30 6)"><rect x="0" y="0" width="62" height="11" rx="1" fill="url(#weave)" stroke="#cfc6b8"/><rect x="0" y="0" width="62" height="4" fill="url(#seal)"/><text x="31" y="9.5" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="700" font-size="4.6" fill="#8d8d8d">TEAR HERE · OPEN</text></g><ellipse cx="143" cy="64" rx="28" ry="3.5" fill="url(#grounds)"/><path d="M86 74c8-8 16-8 22-4" fill="none" stroke="#c67a1e" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arw)"/><text x="143" y="30" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="9" fill="#8F5E16">rasgue no pontilhado</text></svg></div><div class="tx"><b>Abra e rasgue</b><span>Abra o sachê Melora pelo picote e tire o filtro. Rasgue o topo na linha “TEAR HERE · OPEN”; o café fica à mostra.</span><br><em>14 g = 1 xícara</em></div></li>
+    <li><div class="ill"><svg viewBox="0 0 200 144" aria-hidden="true"><ellipse cx="100" cy="134" rx="80" ry="5" fill="#000" opacity=".15"/><g transform="rotate(-6 46 90)"><use href="#pouch" x="14" y="50" width="62" height="82"/><path d="M16 56l52 0" stroke="#fbf5ea" stroke-width="1.2" stroke-dasharray="2 2"/></g><clipPath id="tornc"><rect x="100" y="63" width="90" height="80"/></clipPath><g clip-path="url(#tornc)"><use href="#bag" x="112" y="48" width="62" height="82"/></g><g transform="translate(112 38) rotate(-10 30 6)"><rect x="0" y="0" width="62" height="11" rx="1" fill="url(#weave)" stroke="#cfc6b8"/><rect x="0" y="0" width="62" height="4" fill="url(#seal)"/><text x="31" y="9.5" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="700" font-size="4.6" fill="#8d8d8d">TEAR HERE · OPEN</text></g><ellipse cx="143" cy="64" rx="28" ry="3.5" fill="url(#grounds)"/><path d="M86 74c8-8 16-8 22-4" fill="none" stroke="#c67a1e" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arw)"/><text x="143" y="30" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="9" fill="#8F5E16">rasgue no pontilhado</text></svg></div><div class="tx"><b>Abra e rasgue</b><span>Abra o sachê Melora pelo picote e tire o filtro. Rasgue o topo na linha pontilhada, onde está escrito “TEAR HERE” (rasgue aqui); o café fica à mostra.</span><br><em>14 g = 1 xícara</em></div></li>
     <li><div class="ill"><svg viewBox="0 0 200 144" aria-hidden="true"><ellipse cx="100" cy="134" rx="40" ry="5" fill="#000" opacity=".15"/><path d="M70 46h60v68l-30 18-30-18z" fill="url(#weave)" stroke="#cfc6b8"/><path d="M70 114l30 7 30-7" fill="none" stroke="#ddd5c8"/><path d="M90 50v64M110 50v64" stroke="#f0ebe2" stroke-width="2"/><ellipse cx="100" cy="47" rx="30" ry="6" fill="url(#grounds)" stroke="#cfc6b8"/><path d="M70 62 L34 54 L34 84 L70 92Z M64 67 L40 62 L40 77 L64 86Z" fill="#fff" fill-rule="evenodd" stroke="#b9b1a4" stroke-width="1.2" stroke-linejoin="round"/><path d="M130 62 L166 54 L166 84 L130 92Z M136 67 L160 62 L160 77 L136 86Z" fill="#fff" fill-rule="evenodd" stroke="#b9b1a4" stroke-width="1.2" stroke-linejoin="round"/><path d="M60 122H28" stroke="#c67a1e" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arw)"/><path d="M140 122h32" stroke="#c67a1e" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arw)"/><text x="40" y="46" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="8" fill="#8F5E16">alça</text><text x="160" y="46" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="8" fill="#8F5E16">alça</text></svg></div><div class="tx"><b>Abra as alças</b><span>Puxe para fora as duas alças laterais (as molduras brancas dos lados do filtro). Elas abrem como duas abas e o filtro se abre em forma de bolsa.</span><br><em>Puxe com cuidado</em></div></li>
     <li><div class="ill"><svg viewBox="0 0 200 144" aria-hidden="true"><ellipse cx="100" cy="74" rx="44" ry="7" fill="#efe2cc" stroke="#2a160c" stroke-width="3"/><path d="M70 40h60v40H70z" fill="url(#weave)" stroke="#cfc6b8"/><path d="M90 40v40M110 40v40" stroke="#f0ebe2" stroke-width="2"/><ellipse cx="100" cy="41" rx="30" ry="5.5" fill="url(#grounds)" stroke="#cfc6b8"/><ellipse cx="100" cy="138" rx="50" ry="6" fill="#000" opacity=".18"/><path d="M56 74c0 4 39 8 44 8s44-4 44-8l-7 52c-1 7-7 11-14 11H77c-7 0-13-4-14-11z" fill="#fbf5ea" stroke="#2a160c" stroke-width="3" stroke-linejoin="round"/><path d="M142 86c18-1 20 28 0 28" fill="none" stroke="#2a160c" stroke-width="3.2"/><path d="M56 74c0 4 39 8 44 8s44-4 44-8" fill="none" stroke="#2a160c" stroke-width="3"/><path d="M71 50 L50 62 L46 90 L56 92 L58 70 L71 62Z M66 55 L54 64 L51 85 L53 85 L56 67 L66 59Z" fill="#fff" fill-rule="evenodd" stroke="#b9b1a4" stroke-width="1.2" stroke-linejoin="round"/><path d="M129 50 L150 62 L154 90 L144 92 L142 70 L129 62Z M134 55 L146 64 L149 85 L147 85 L144 67 L134 59Z" fill="#fff" fill-rule="evenodd" stroke="#b9b1a4" stroke-width="1.2" stroke-linejoin="round"/><circle cx="52" cy="70" r="11" fill="none" stroke="#c67a1e" stroke-width="2.4"/><circle cx="148" cy="70" r="11" fill="none" stroke="#c67a1e" stroke-width="2.4"/><path d="M30 40c6 8 12 14 18 18" fill="none" stroke="#c67a1e" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arw)"/><path d="M170 40c-6 8-12 14-18 18" fill="none" stroke="#c67a1e" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arw)"/><text x="100" y="22" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="9" fill="#8F5E16">alças presas na borda</text></svg></div><div class="tx"><b>Prenda na xícara</b><span>Passe cada alça por cima da borda, uma de cada lado, deixando a ponta por fora da xícara. O filtro fica suspenso, sem encostar no fundo.</span><br><em>Xícara de 150 ml ou mais</em></div></li>
     <li><div class="ill"><svg viewBox="0 0 200 144" aria-hidden="true"><ellipse cx="100" cy="74" rx="44" ry="7" fill="#efe2cc" stroke="#2a160c" stroke-width="3"/><path d="M70 40h60v40H70z" fill="url(#weave)" stroke="#cfc6b8"/><path d="M90 40v40M110 40v40" stroke="#f0ebe2" stroke-width="2"/><ellipse cx="100" cy="41" rx="30" ry="5.5" fill="#2e170a" stroke="#cfc6b8"/><ellipse cx="100" cy="138" rx="50" ry="6" fill="#000" opacity=".18"/><path d="M56 74c0 4 39 8 44 8s44-4 44-8l-7 52c-1 7-7 11-14 11H77c-7 0-13-4-14-11z" fill="#fbf5ea" stroke="#2a160c" stroke-width="3" stroke-linejoin="round"/><path d="M142 86c18-1 20 28 0 28" fill="none" stroke="#2a160c" stroke-width="3.2"/><path d="M56 74c0 4 39 8 44 8s44-4 44-8" fill="none" stroke="#2a160c" stroke-width="3"/><path d="M71 50 L50 62 L46 90 L56 92 L58 70 L71 62Z M66 55 L54 64 L51 85 L53 85 L56 67 L66 59Z" fill="#fff" fill-rule="evenodd" stroke="#b9b1a4" stroke-width="1.2" stroke-linejoin="round"/><path d="M129 50 L150 62 L154 90 L144 92 L142 70 L129 62Z M134 55 L146 64 L149 85 L147 85 L144 67 L134 59Z" fill="#fff" fill-rule="evenodd" stroke="#b9b1a4" stroke-width="1.2" stroke-linejoin="round"/><use href="#kettle" x="-6" y="-4" width="96" height="70" transform="rotate(22 40 30)"/><path class="flow" d="M99 14c0 10 0 20 1 28" stroke="#9fd0ea" stroke-width="3" stroke-dasharray="6 2" fill="none" stroke-linecap="round"/><path d="M94 43c-5 2-4 5 2 5 7 0 8-4 3-5" fill="none" stroke="#e9a23b" stroke-width="1.4"/><text x="176" y="20" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="11" fill="#8F5E16">30 ml</text><text x="176" y="31" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="600" font-size="8" fill="#6b4a36">espere 30 s</text><text x="176" y="45" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="11" fill="#8F5E16">+120 ml</text><text x="176" y="56" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="600" font-size="8" fill="#6b4a36">em círculos</text></svg></div><div class="tx"><b>Despeje em 2 tempos</b><span>Primeiro uns 30 ml para o café "florescer" e espere 30 s. Depois complete aos poucos, em círculos, até cerca de 150 ml.</span><br><em>Tempo total: 2 a 3 min</em></div></li>
@@ -492,13 +515,13 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
 
 <section class="band" id="entregas"><div class="wrap">
   <h2>Como seu café chega até você</h2>
-  <p class="lead" style="margin-top:14px">Duas formas de receber em Recife. Em ambas, o pagamento é via PIX antes da saída do pedido.</p>
+  <p class="lead" style="margin-top:14px">Duas formas de receber em Recife. Pague com Pix ou cartão online antes da saída do pedido. Na Entrega Melora, também dá para pagar na entrega, em cartão ou dinheiro.</p>
   <div class="ship">
     <article class="sc">
       <div class="sv"><svg viewBox="0 0 240 150" aria-hidden="true"><ellipse cx="120" cy="138" rx="90" ry="5" fill="#000" opacity=".15"/><rect x="40" y="10" width="72" height="124" rx="12" fill="#2B1B14"/><rect x="47" y="22" width="58" height="96" rx="4" fill="#F3E8D0"/><circle cx="76" cy="44" r="10" fill="#C88A2B"/><path d="M70 44l4 4 8-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="54" y="62" width="44" height="5" rx="2.5" fill="#2B1B14"/><rect x="54" y="72" width="34" height="4" rx="2" fill="#8b6b52"/><rect x="54" y="88" width="44" height="18" rx="4" fill="#fffaf0" stroke="#C88A2B"/><text x="76" y="100" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" font-weight="800" fill="#8F5E16">ABC-1D23</text><path d="M120 70h38" stroke="#C88A2B" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/><path d="M156 62l10 8-10 8" fill="none" stroke="#C88A2B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M172 52h46v52h-46z" fill="#c8a072"/><path d="M172 52l23-14 23 14" fill="#d9b48a"/><path d="M195 66l7 4v8l-7 4-7-4v-8z" fill="none" stroke="#2B1B14" stroke-width="2.2"/><path d="M180 92h30" stroke="#7a5a3a" stroke-width="2"/></svg></div>
       <div class="sb"><span class="tag">Opção 1 · Qualquer dia</span><h3>Você chama o entregador de app</h3>
       <ol class="mini">
-        <li>Faça o pedido e pague no PIX.</li>
+        <li>Faça o pedido e pague com Pix ou cartão online.</li>
         <li>Escolha o ponto de coleta e aguarde nosso aviso de que o pacote está pronto.</li>
         <li>Chame um entregador no app de sua preferência (como Uber Flash ou 99 Entrega).</li>
         <li>Mande pra gente o print com nome, placa e código da corrida.</li>
@@ -527,9 +550,9 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
   <div>
     <h2>Como comprar</h2>
     <div class="how">
-      <div><svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 2l23 13v30L26 58 3 45V15z" fill="#c67a1e"/><text x="26" y="37" text-anchor="middle" font-family="Georgia" font-size="20" font-weight="700" fill="#fff">1</text></svg><p><b>Monte a sacola</b><br>Escolha os cafés e as quantidades aqui no site.</p></div>
-      <div><svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 2l23 13v30L26 58 3 45V15z" fill="#c67a1e"/><text x="26" y="37" text-anchor="middle" font-family="Georgia" font-size="20" font-weight="700" fill="#fff">2</text></svg><p><b>Envie pelo WhatsApp</b><br>O pedido vai pronto, com itens, total e forma de entrega.</p></div>
-      <div><svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 2l23 13v30L26 58 3 45V15z" fill="#c67a1e"/><text x="26" y="37" text-anchor="middle" font-family="Georgia" font-size="20" font-weight="700" fill="#fff">3</text></svg><p><b>Pague no Pix e receba</b><br>QR Code e Pix Copia e Cola aparecem na hora. Chame um entregador de app ou receba com a Entrega Melora no fim de semana.</p></div>
+      <div><svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 2l23 13v30L26 58 3 45V15z" fill="#C88A2B"/><text x="26" y="37" text-anchor="middle" font-family="Playfair Display,Georgia" font-size="20" font-weight="700" fill="#2B1B14">1</text></svg><p><b>Monte a sacola</b><br>Escolha os cafés e as quantidades aqui no site.</p></div>
+      <div><svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 2l23 13v30L26 58 3 45V15z" fill="#C88A2B"/><text x="26" y="37" text-anchor="middle" font-family="Playfair Display,Georgia" font-size="20" font-weight="700" fill="#2B1B14">2</text></svg><p><b>Escolha a entrega e pague</b><br>No Pix, o QR Code e o Copia e Cola aparecem na hora. No cartão, mandamos o link pelo WhatsApp. Na Entrega Melora, você também pode pagar ao receber.</p></div>
+      <div><svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 2l23 13v30L26 58 3 45V15z" fill="#C88A2B"/><text x="26" y="37" text-anchor="middle" font-family="Playfair Display,Georgia" font-size="20" font-weight="700" fill="#2B1B14">3</text></svg><p><b>Envie pelo WhatsApp e receba</b><br>O pedido vai pronto, com itens, total e entrega. Se pagou no Pix, anexe o comprovante na conversa.</p></div>
     </div>
   </div>
   <div>
@@ -537,7 +560,7 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
     <details><summary>Qual a diferença entre moído e em grãos?</summary><p>É o mesmo café. O moído já vem pronto para coador; o em grãos você moi na hora, o que preserva mais o aroma.</p></details>
     <details><summary>O café com canela tem açúcar ou aroma artificial?</summary><p>Não. É café 100% Arábica com canela pura no blend.</p></details>
     <details><summary>Como conservar depois de aberto?</summary><p>Feche bem o pacote, guarde em local seco, fresco e longe da luz, e consuma em até 30 dias.</p></details>
-    <details><summary>Posso misturar sabores no kit de drips?</summary><p>Pode. Escreva a combinação no campo de observações da sacola (por exemplo, 3 Canela Pura + 2 Tradicional).</p></details>
+    <details><summary>Posso misturar sabores no kit de drips?</summary><p>Pode. Escolha "Misto" no kit: o de 5 vai com 3 Tradicional e 2 Canela Pura, e o de 10 vai com 5 de cada. Quer outra combinação? Escreva nas observações da sacola.</p></details>
     <details><summary>Tem pedido mínimo?</summary><p>Na Entrega Melora (R$ 2, fins de semana), o pedido mínimo é de R$ 30: um kit de 10 drips ou dois pacotes já resolvem. Com entregador de app não há mínimo.</p></details>
     <details><summary>Meu bairro não está na lista. E agora?</summary><p>Chame um entregador de app (opção 1), que atende qualquer endereço. Ou fale com a gente no WhatsApp: se der para encaixar na rota, a gente encaixa.</p></details>
     <details><summary>O que acontece depois que entrego ao motoboy do app?</summary><p>Conferimos nome e placa com o print que você mandou e entregamos o pacote lacrado. A partir daí, o acompanhamento é pelo app que você usou.</p></details>
@@ -735,7 +758,7 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
 </main>
 <footer class="band"><div class="wrap">
   <img src="img/logo-a.png" alt="Melora Café">
-  <p style="margin:0">O sabor que adoça o momento.<br>Recife, PE · Pagamento via PIX<br>WhatsApp: <a href="https://wa.me/558194776613" style="color:var(--ink);font-weight:700">(81) 99477-6613</a> · reserva <a href="https://wa.me/5581933008872" style="color:var(--ink)">(81) 93300-8872</a></p>
+  <p style="margin:0">O sabor que adoça o momento.<br>Recife, PE · Pagamento com Pix ou cartão<br>WhatsApp: <a href="https://wa.me/558194776613" style="color:var(--ink);font-weight:700">(81) 99477-6613</a> · reserva <a href="https://wa.me/5581933008872" style="color:var(--ink)">(81) 93300-8872</a></p>
   <nav aria-label="Rodapé"><a href="#quem-somos">Quem somos</a><a href="#loja">Nossos cafés</a><a href="#acessorios">Acessórios</a><a href="#historia-do-cafe">História do café</a><a href="#manual">Manual do cafezeiro</a><a href="#desafio-do-acucar">Desafio do açúcar</a><a href="#entregas">Entregas</a><a href="#sugestoes">Sugestões e feedbacks</a><a href="https://www.instagram.com/meloracafee/">Instagram @meloracafee</a></nav>
   <p style="margin:0">Indique a Melora: <a href="https://tinyurl.com/meloracafe-loja" style="color:var(--hi);font-weight:800">tinyurl.com/meloracafe-loja</a><br>Prove antes de adoçar.<br><small>© 2026 Melora Café</small></p>
 </div></footer>
@@ -746,10 +769,12 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
   <div class="items" id="items"></div><span class="lido" id="bagmsg" role="status"></span>
   <form class="checkout" id="form" novalidate>
     <div class="sub"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div><div class="sub desc" id="descrow" hidden><span>Cupom fidelidade</span><span id="desc">−R$ 0,00</span></div><div class="sub"><span>Entrega</span><span id="frete">—</span></div><div class="total"><span>Total</span><span id="total">R$ 0,00</span></div>
-    <div class="row2">
-      <label>Seu nome<input id="nome" autocomplete="name" required></label>
-      <label>Entrega<select id="entrega"><option value="app">Entregador de app (você chama)</option><option value="norte">Entrega Melora · sábado · Zona Norte (+R$ 2)</option><option value="sul">Entrega Melora · domingo · Zona Sul (+R$ 2)</option></select></label>
-    </div>
+    <fieldset class="ents" id="entrega"><legend>Como você quer receber?</legend>
+      <label><input type="radio" name="entrega" value="norte"><span><b>Entrega Melora · Zona Norte</b>Sábado · pedidos até sexta, 20h</span><strong>R$ 2</strong></label>
+      <label><input type="radio" name="entrega" value="sul"><span><b>Entrega Melora · Zona Sul</b>Domingo · pedidos até sábado, 20h</span><strong>R$ 2</strong></label>
+      <label><input type="radio" name="entrega" value="app" checked><span><b>Você chama um entregador</b>Qualquer dia · coleta na Imbiribeira ou em Afogados</span><strong>pago no app</strong></label>
+    </fieldset>
+    <label>Seu nome<input id="nome" autocomplete="name" required></label>
     <div class="row2">
       <label>WhatsApp (opcional)<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(81) 99999-9999" maxlength="20"></label>
       <label>E-mail (opcional)<input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="voce@email.com" maxlength="120"></label>
@@ -764,7 +789,7 @@ a.add{display:inline-flex;align-items:center;text-decoration:none;white-space:no
       <button type="button" class="btn ghost2" id="cupok">Aplicar cupom</button>
       <p class="fine" id="cupmsg" role="status"></p>
     </details>
-    <label>Observações<textarea id="obs" rows="2" placeholder="Ex.: kit com 3 Canela Pura + 2 Tradicional"></textarea></label>
+    <label>Observações<textarea id="obs" rows="2" placeholder="Ex.: deixar na portaria"></textarea></label>
     <label>Forma de pagamento<select id="pagto"><option value="pix">Pix (QR Code ou Copia e Cola)</option><option value="link_cartao">Cartão de crédito online (link pelo WhatsApp)</option><option value="cartao_entrega">Cartão na entrega (débito ou crédito)</option><option value="dinheiro">Dinheiro na entrega</option></select></label>
     <div id="trocobox" hidden><label>Troco para quanto?<input id="troco" inputmode="decimal" maxlength="10" placeholder="Ex.: 50 (deixe vazio se não precisar)"></label></div>
     <p class="fine" id="pgnote"></p>
@@ -816,8 +841,8 @@ let P = [
   {id:"trad-graos",cat:"principal",nome:"Café em Grãos Tradicional",peso:"200 g",preco:24,img:"img/graos.jpg",tag:"Para moer na hora",desc:"Para quem gosta de moer na hora e ajustar a moagem ao método.",notas:"Chocolate · Amêndoa · Caramelo"},
   {id:"drip-trad",cat:"drip",nome:"Drip Coffee Tradicional",peso:"1 sachê · 14 g",preco:5,img:"img/drip-trad-un.jpg",tag:"Prático",desc:"14 g de café 100% arábica num filtro individual: café coado de verdade em qualquer lugar, sem cafeteira e sem bagunça.",notas:"Chocolate · Amêndoa · Caramelo"},
   {id:"drip-canela",cat:"drip",nome:"Drip Coffee Canela Pura",peso:"1 sachê · 14 g",preco:5,img:"img/drip-canela-un.jpg",tag:"Prático",desc:"A versão com canela pura, também com 14 g por xícara. É café coado na hora, não pó solúvel.",notas:"Com toque de canela"},
-  {id:"kit5",cat:"drip",nome:"Kit 5 Drips (Tradicional ou Canela Pura)",peso:"5 sachês · 70 g",preco:20,img:"img/drip-canela.jpg",pos:"50% 50%",tag:"Economize R$ 5",desc:"Escolha Tradicional, Canela Pura ou misture os dois nas observações.",notas:"R$ 4,00 por xícara"},
-  {id:"kit10",cat:"drip",nome:"Kit 10 Drips (Tradicional ou Canela Pura)",peso:"10 sachês · 140 g",preco:35,img:"img/drip-canela.jpg",pos:"50% 50%",tag:"Economize R$ 15",desc:"Para a semana inteira ou para dividir no escritório.",notas:"R$ 3,50 por xícara"}
+  {id:"kit5",kit:5,cat:"drip",nome:"Kit 5 Drips (Tradicional ou Canela Pura)",peso:"5 sachês · 70 g",preco:20,img:"img/drip-canela.jpg",pos:"50% 50%",tag:"Economize R$ 5",desc:"Escolha Tradicional, Canela Pura ou os dois.",notas:"R$ 4,00 por xícara"},
+  {id:"kit10",kit:10,cat:"drip",nome:"Kit 10 Drips (Tradicional ou Canela Pura)",peso:"10 sachês · 140 g",preco:35,img:"img/drip-canela.jpg",pos:"50% 50%",tag:"Economize R$ 15",desc:"Para a semana inteira ou para dividir no escritório.",notas:"R$ 3,50 por xícara"}
 ];
 const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const $ = s => document.querySelector(s);
@@ -827,7 +852,12 @@ const save = () => { try { localStorage.setItem("melora-bag", JSON.stringify(car
 // Sacola: café = slug; acessório = "a:ID" ou "a:ID|Cor". ACC vem do banco (página Acessórios).
 const ACC = {};
 const accKey = k => { const m = /^a:([^|]*)\|?(.*)$/.exec(k); return m ? {id: m[1], cor: m[2]} : null; };
-const itemOf = k => { const a = accKey(k); if (!a) return P.find(p => p.id === k);
+// kit com sabor: "kit5@t" (Tradicional), "@c" (Canela Pura) ou "@m" (Misto). Sem "@" = falta escolher
+const semPar = p => p.kit ? p.nome.replace(/\s*\(.*\)$/, "") : p.nome;   // "Kit 5 Drips (Tradicional ou…)" → "Kit 5 Drips"
+const SAB = {t:"Tradicional", c:"Canela Pura", m:"Misto"};
+const canela = (kit, s) => s === "c" ? kit : s === "m" ? Math.floor(kit / 2) : 0;
+const sabTxt = (kit, s) => s === "m" ? `Misto (${kit - canela(kit, s)} Tradicional + ${canela(kit, s)} Canela Pura)` : SAB[s];
+const itemOf = k => { const a = accKey(k); if (!a) { const [id, s] = k.split("@"), p = P.find(p => p.id === id); return p && p.kit ? {...p, nome: semPar(p) + (SAB[s] ? " · " + sabTxt(p.kit, s) : ""), sab: SAB[s] ? s : ""} : p; }
   const x = ACC[a.id], cf = a.cor && x && x.cores.find(c => c.nome === a.cor); return x && {nome: x.nome + (a.cor ? ` · ${esc(a.cor)}` : ""), preco: x.preco, peso: x.medida || "Acessório", img: cf && cf.foto ? esc(cf.foto) : x.img, max: a.cor ? (x.cores.find(c => c.nome === a.cor) || {}).qtd || 0 : 50}; };
 
 const grid = $("#grid");
@@ -837,9 +867,10 @@ const render = f => {
       <div class="ph"><img src="${p.img}" alt="${p.nome}" loading="lazy" style="object-position:${p.pos||"50% 58%"};transform-origin:${p.pos||"50% 58%"};--z:${p.zoom||1}">${p.video ? `<button class="vbtn" type="button" data-video="${p.video}">▶ Vídeo</button>` : ""}</div>
       <div class="bd">
         <span class="tag">${p.tag}</span>
-        <h3>${p.nome}</h3>
+        <h3>${semPar(p)}</h3>
         <p>${p.desc}</p>
         <span class="notes">${p.notas}</span>
+        ${p.kit ? `<div class="cores" role="group" aria-label="Sabor do ${semPar(p)}">${Object.keys(SAB).map(s => `<button type="button" data-sab="${s}" aria-pressed="false">${SAB[s]}</button>`).join("")}</div>` : ""}
         <div class="buy"><span class="price"><small>${p.peso}</small>${brl(p.preco)}</span><button class="add" data-id="${p.id}">Adicionar</button></div>
       </div>
     </article>`).join("");
@@ -859,17 +890,17 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
   const h = { apikey: S.supabaseAnon, Authorization: "Bearer " + S.supabaseAnon };
   try {
     const [pr, ab] = await Promise.all([
-      fetch(`${S.supabaseUrl}/rest/v1/produtos?select=site_slug,nome,nome_site,preco,aba_id,peso,tag,descricao,notas,foto_url,foto_pos,foto_zoom,video_url&ativo=eq.true&site_slug=not.is.null&order=ordem`, {headers:h}).then(r => r.ok ? r.json() : Promise.reject()),
+      fetch(`${S.supabaseUrl}/rest/v1/produtos?select=site_slug,nome,nome_site,preco,aba_id,peso,kit,tag,descricao,notas,foto_url,foto_pos,foto_zoom,video_url&ativo=eq.true&site_slug=not.is.null&order=ordem`, {headers:h}).then(r => r.ok ? r.json() : Promise.reject()),
       fetch(`${S.supabaseUrl}/rest/v1/abas?select=id,nome&ativo=eq.true&order=ordem`, {headers:h}).then(r => r.ok ? r.json() : Promise.reject())
     ]);
     if (!pr.length) return;
-    P = pr.map(p => ({id:p.site_slug, cat:p.aba_id||"", nome:esc(p.nome_site||p.nome), peso:esc(p.peso), preco:Number(p.preco),
+    P = pr.map(p => ({id:p.site_slug, cat:p.aba_id||"", nome:esc(p.nome_site||p.nome), peso:esc(p.peso), preco:Number(p.preco), kit:p.kit,
       img:esc(p.foto_url||"img/logo-icon.png"), pos:esc(p.foto_pos), zoom:Number(p.foto_zoom)||1, tag:esc(p.tag), desc:esc(p.descricao), notas:esc(p.notas), video:p.video_url?esc(p.video_url):""}));
     const usadas = ab.filter(a => P.some(p => p.cat === a.id));
     document.querySelector(".tabs").innerHTML = `<button data-f="todos" aria-pressed="true">Todos</button>` +
       usadas.map(a => `<button data-f="${esc(a.id)}" aria-pressed="false">${esc(a.nome)}</button>`).join("");
     bindTabs(); render("todos");
-    Object.keys(cart).forEach(id => { if (!accKey(id) && !P.some(p => p.id === id)) delete cart[id]; }); save(); drawBag();
+    Object.keys(cart).forEach(id => { if (!accKey(id) && !itemOf(id)) delete cart[id]; }); save(); drawBag();
     if (window.meloraVitrine) window.meloraVitrine();
   } catch(e) {}
 })();
@@ -882,10 +913,11 @@ document.addEventListener("input", e => { if (e.target.getAttribute("aria-invali
 
 const MIN = 30;
 const ENT = {app:{label:"Entregador de app (cliente chama)",fee:0,note:"Horário de coleta a definir: combinamos pelo WhatsApp. Depois, você chama o app e manda o print com nome, placa e código."},
-  norte:{label:"Entrega Melora · sábado · Zona Norte",fee:2,note:"Pedido mínimo R$ 30. Pedidos até sexta, 20h. PIX antes da rota."},
-  sul:{label:"Entrega Melora · domingo · Zona Sul",fee:2,note:"Pedido mínimo R$ 30. Pedidos até sábado, 20h. PIX antes da rota."}};
+  norte:{label:"Entrega Melora · sábado · Zona Norte",fee:2,note:"A partir de R$ 30 em produtos. Pague agora ou na entrega."},
+  sul:{label:"Entrega Melora · domingo · Zona Sul",fee:2,note:"A partir de R$ 30 em produtos. Pague agora ou na entrega."}};
 const sub = () => Object.entries(cart).reduce((s,[id,q]) => s + (itemOf(id)?.preco||0)*q, 0);
-const ent = () => ENT[$("#entrega").value] || ENT.app;
+const entV = () => document.querySelector("#entrega input:checked").value;
+const ent = () => ENT[entV()];
 // Cupom de fidelidade (NFC): conferido no banco; aqui é só a prévia. O banco recalcula o desconto no pedido.
 let cupom = null;
 const desconto = () => cupom && sub() >= cupom.minimo ? Math.round(sub() * cupom.pct + 1e-6) / 100 : 0;
@@ -909,13 +941,13 @@ const drawPg = () => { const sel = $("#pagto"), so = !ent().fee;
   if (so && sel.selectedOptions[0].disabled) sel.value = "pix";
   $("#trocobox").hidden = pg() !== "dinheiro"; $("#send").textContent = PG[pg()].btn;
   $("#pgnote").textContent = PG[pg()].nota + (so ? " Cartão e dinheiro na entrega valem só para a Entrega Melora." : ""); };
-const drawShip = () => { const e = ent(); $("#ferro").textContent = ""; drawPg(); $("#endbox").hidden = !e.fee; $("#colbox").hidden = !!e.fee; $("#shipnote").textContent = e.note; $("#frete").textContent = !sub() ? "—" : e.fee ? brl(e.fee) : "pago no app"; $("#subtotal").textContent = brl(sub()); $("#total").textContent = brl(total()); drawCupom(); };
+const drawShip = () => { const e = ent(); $("#ferro").textContent = ""; drawPg(); $("#endbox").hidden = !e.fee; $("#colbox").hidden = !!e.fee; $("#shipnote").textContent = e.note + (e.fee && sub() && sub() < MIN ? ` Faltam ${brl(MIN - sub())}.` : ""); $("#frete").textContent = !sub() ? "—" : e.fee ? brl(e.fee) : "pago no app"; $("#subtotal").textContent = brl(sub()); $("#total").textContent = brl(total()); drawCupom(); };
 const drawBag = () => {
   const ids = Object.keys(cart).filter(id => cart[id]>0 && itemOf(id));
   const n = ids.reduce((s,id)=>s+cart[id],0);
   $("#count").textContent = n; $("#openBag").setAttribute("aria-label", `Sacola, ${n} ${n === 1 ? "item" : "itens"}`);
   $("#items").innerHTML = ids.length ? ids.map(id => { const p=itemOf(id); return `
-    <div class="it"><img src="${p.img}" alt=""><div><b>${p.nome}</b><small>${brl(p.preco)} · ${p.peso}</small></div>
+    <div class="it"><img src="${p.img}" alt=""><div><b>${p.kit ? p.nome.split(" · ")[0] : p.nome}</b><small>${brl(p.preco)} · ${p.peso}</small>${p.kit ? `<select data-kit="${id}" aria-label="Sabor do ${p.nome}">${p.sab ? "" : '<option value="">Escolha o sabor</option>'}${Object.keys(SAB).map(s => `<option value="${s}"${s === p.sab ? " selected" : ""}>${sabTxt(p.kit, s)}</option>`).join("")}</select>` : ""}</div>
     <div class="qty"><button data-d="-1" data-id="${id}" aria-label="Menos ${p.nome}">−</button><output>${cart[id]}</output><button data-d="1" data-id="${id}" aria-label="Mais ${p.nome}">+</button></div></div>`; }).join("")
     : `<p class="empty">Sua sacola está vazia.<br>Que tal começar pelo Tradicional?</p>`;
   $("#fallback").hidden = true; $("#pay").hidden = true; $("#form").hidden = false;
@@ -927,11 +959,21 @@ $("#pagto").addEventListener("change", drawPg);
 $("#promo").addEventListener("change", () => limpaErro($("#tel")));
 
 grid.addEventListener("click", e => {
+  const s = e.target.closest("[data-sab]");
+  if (s) { s.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === s)); s.closest(".prod").querySelector(".erro")?.remove(); return; }
   const b = e.target.closest(".add"); if (!b) return;
-  cart[b.dataset.id] = (cart[b.dataset.id]||0) + 1; save(); drawBag();
+  const cx = b.closest(".prod").querySelector(".cores"), on = cx && cx.querySelector('[aria-pressed="true"]');
+  if (cx && !on) { if (!cx.nextElementSibling.matches(".erro")) cx.insertAdjacentHTML("afterend", '<span class="erro" role="alert">Escolha o sabor do kit</span>'); cx.querySelector("button").focus(); return; }
+  const id = b.dataset.id + (on ? "@" + on.dataset.sab : "");
+  cart[id] = (cart[id]||0) + 1; save(); drawBag();
   b.textContent = "Adicionado ✓"; b.classList.add("ok");
   setTimeout(()=>{ b.textContent="Adicionar"; b.classList.remove("ok"); }, 1200);
   toast("Adicionado à sacola");
+});
+$("#items").addEventListener("change", e => {   // troca o sabor sem perder a quantidade
+  const k = e.target.dataset.kit; if (!k || !e.target.value) return;
+  const novo = k.split("@")[0] + "@" + e.target.value, q = cart[k]; delete cart[k]; cart[novo] = (cart[novo]||0) + q; save(); drawBag();
+  $("#items").querySelector(`[data-kit="${novo}"]`).focus(); $("#bagmsg").textContent = "Sabor: " + e.target.selectedOptions[0]?.textContent;
 });
 $("#items").addEventListener("click", e => {
   const b = e.target.closest("button[data-d]"); if (!b) return;
@@ -983,10 +1025,10 @@ const pedido = () => {
   const entTxt = e.fee ? `${e.label} (${brl(e.fee)})\nTurno: ${$("#turno").value}\nEndereço: ${end}` : `${e.label}\nPonto de coleta: ${$("#coleta").value}\nAssim que combinarmos o horário, mando o print do entregador.`;
   return `${linhas.join("\n")}\n\nSubtotal: ${brl(sub())}${desconto()?`\nCupom fidelidade ${cupom.codigo}: −${brl(desconto())}`:""}${e.fee?`\nEntrega: ${brl(e.fee)}`:""}\nTotal: ${brl(valor)}\n\nNome: ${$("#nome").value.trim()}${telOk($("#tel").value)?`\nWhatsApp: ${$("#tel").value.trim()}`:""}${$("#email").value.trim()?`\nE-mail: ${$("#email").value.trim()}`:""}\nEntrega: ${entTxt}${obs?`\nObs.: ${obs}`:""}`;
 };
-const cafes = () => Object.keys(cart).filter(id => cart[id] > 0 && !accKey(id)).map(id => [id, cart[id]]);
+const cafes = () => Object.keys(cart).filter(id => cart[id] > 0 && !accKey(id)).map(id => { const p = itemOf(id), s = id.split("@")[0]; return p && p.kit && p.sab ? [s, cart[id], canela(p.kit, p.sab)] : [s, cart[id]]; });
 const acess = () => Object.keys(cart).filter(id => cart[id] > 0 && accKey(id)).map(id => { const a = accKey(id); return [a.id, cart[id], a.cor]; });
 const refApp = pago => {
-  const o = {v:1, id:pcode, it:cafes(), ac:acess(), ent:$("#entrega").value,
+  const o = {v:1, id:pcode, it:cafes(), ac:acess(), ent:entV(),
     col:$("#coleta").value, end:$("#endereco").value.trim(), turno:ent().fee?$("#turno").value:"", nome:$("#nome").value.trim(),
     obs:$("#obs").value.trim(), pg:pg(), troco:$("#troco").value.trim(), tot:valor, fee:sub()?ent().fee:0, pago:!!pago, cup:cupom?cupom.codigo:"", tel:cupom?cupom.tel:telOk($("#tel").value)||"", em:$("#email").value.trim(), pr:$("#promo").checked};
   return "MLR1." + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -1002,6 +1044,8 @@ $("#form").addEventListener("submit", async e => {
   e.preventDefault();
   const geral = t => { $("#ferro").textContent = t; }; geral("");
   if (!Object.keys(cart).length) { geral("Adicione um item à sacola."); return; }
+  const semSab = [...document.querySelectorAll("#items [data-kit]")].find(x => !x.value);
+  if (semSab) { geral("Escolha o sabor do kit na sacola."); semSab.focus(); return; }
   if (!$("#nome").value.trim()) { erroEm($("#nome"), "Informe seu nome"); return; }
   const tel = $("#tel").value.trim(), email = $("#email").value.trim();
   if (tel && !telOk(tel)) { erroEm($("#tel"), "Confira o WhatsApp, com DDD"); return; }
@@ -1015,7 +1059,7 @@ $("#form").addEventListener("submit", async e => {
   online = false; valor = total();
   try {
     const r = await rpc("criar_pedido_site", { payload: { codigo: pcode, nome: $("#nome").value.trim(),
-      itens: cafes(), acess: acess(), entrega: $("#entrega").value,
+      itens: cafes(), acess: acess(), entrega: entV(),
       coleta: $("#coleta").value, endereco: $("#endereco").value.trim(), turno: ent().fee ? $("#turno").value : "", obs: $("#obs").value.trim(),
       tel: cupom ? cupom.tel : telOk(tel) || "", email, promo: $("#promo").checked, cupom: cupom ? cupom.codigo : "", pagamento: pg(), troco: pg() === "dinheiro" ? $("#troco").value.trim() : "" } });
     online = true; if (r && r.codigo) pcode = r.codigo;
@@ -1098,7 +1142,7 @@ $("#days").addEventListener("click", e => { const b=e.target.closest(".done"); i
   if (dz.done.length===7) toast("Desafio completo! Agora escolha seu time"); else if (dz.done.includes(i)) toast(`Dia ${i+1} concluído!`); });
 $("#teams").addEventListener("click", e => { const b=e.target.closest(".team"); if(!b) return; dz.team=b.dataset.t; dsave(); drawDz(); });
 $("#dreset").addEventListener("click", () => { dz.done=[]; dz.team=""; dsave(); drawDz(); toast("Desafio reiniciado"); });
-$("#kitdesafio").addEventListener("click", () => { cart["kit10"]=(cart["kit10"]||0)+1; save(); drawBag(); toast("Kit 10 Drips na sacola"); open(); });
+$("#kitdesafio").addEventListener("click", () => { cart["kit10@m"]=(cart["kit10@m"]||0)+1; save(); drawBag(); toast("Kit 10 Drips misto na sacola"); open(); });
 drawDz();
 
 // ---- feedback
@@ -1176,7 +1220,7 @@ $("#fbcopy").addEventListener("click", async () => { try { await navigator.clipb
     });
     const algumaVenda = L.some(a => a.status === "a_venda");
     $("#accsoon").hidden = algumaVenda;
-    if (algumaVenda) $("#acclead").textContent = "Os itens à venda vão para a sacola junto com o café e são pagos no mesmo Pix. Nos que estão em breve, toque em \"Avise-me\" e a gente manda o preço assim que chegar.";
+    if (algumaVenda) $("#acclead").textContent = "Os itens à venda vão para a sacola junto com o café e são pagos juntos. Nos que estão em breve, toque em \"Avise-me\" e a gente manda o preço assim que chegar.";
     box.querySelectorAll(".gal").forEach(g => {
       const gs = g.querySelector(".gs"), dots = g.querySelectorAll(".gd i");
       const ir = d => gs.scrollBy({ left: d * gs.clientWidth });
@@ -1200,6 +1244,10 @@ drawPtab();
 window.meloraVitrine = () => { drawPtab(); drawBag(); };
 const views = {"acessorios":"v-acess","sugestoes":"v-fb","quem-somos":"v-quem","historia-do-cafe":"v-historia","manual":"v-manual","desafio-do-acucar":"v-desafio"};
 const TIT = {"v-acess":"Acessórios","v-fb":"Sugestões e feedbacks","v-quem":"Quem somos","v-historia":"História do café","v-manual":"Manual do cafezeiro","v-desafio":"Desafio do açúcar"};
+const mais = on => { $("#maisLinks").classList.toggle("ver", on); $("#maisBtn").setAttribute("aria-expanded", on); };
+$("#maisBtn").addEventListener("click", () => mais($("#maisBtn").getAttribute("aria-expanded") !== "true"));
+document.addEventListener("click", e => { if (!e.target.closest("#maisBtn") && (!e.target.closest("#maisLinks") || e.target.closest("a"))) mais(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#maisBtn").getAttribute("aria-expanded") === "true") { mais(false); $("#maisBtn").focus(); } });
 const vaiPara = el => { el.tabIndex = -1; el.focus({preventScroll:true}); };
 $(".pular").addEventListener("click", e => { e.preventDefault(); const h = document.querySelector(".view:not([hidden]) h1"); vaiPara(h); h.scrollIntoView({block:"center"}); });
 const route = ev => {
