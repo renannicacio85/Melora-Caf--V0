@@ -20,7 +20,7 @@ let tt; const toast = (t, desfaz) => { const el = $("#toast"); el.textContent = 
 // ---------- sessão ----------
 let ses = null, renova = null; try { ses = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 const guarda = s => { ses = s; s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); };
-const sair = m => { guarda(null); D = null; if ($("#dlg").open) $("#dlg").close(); $("#tela").innerHTML = ""; $("#app").hidden = true; $("#login").hidden = false; $("#lErr").textContent = m || ""; };
+const sair = m => { guarda(null); D = null; if ($("#dlg").open) $("#dlg").close(); $("#tela").innerHTML = ""; $("#app").hidden = true; document.title = "MELORA APP"; $("#login").hidden = false; $("#lErr").textContent = m || ""; };
 // o painel do site (Gerencial) usa a mesma sessão: se ele renovou, vale aqui também
 const relê = () => { try { const n = JSON.parse(localStorage.getItem(KEY)); if (n && n.exp > (ses?.exp || 0)) ses = n; } catch (e) {} };
 addEventListener("storage", e => { if (e.key !== KEY) return; if (e.newValue) relê(); else if (ses) sair("Sessão encerrada."); });
@@ -201,7 +201,7 @@ const grafico = () => {
    ${barras.map((b, i) => { const cx = sl * (i + .5), y0 = y(0), y1 = y(b.lucro), h = Math.abs(y1 - y0), q = Math.min(4, h), x = cx - lg / 2, s = b.lucro < 0 ? -1 : 1;
      return `<path fill="#C88A2B" d="M${x} ${y0}V${y1 + s * q}Q${x} ${y1} ${x + q} ${y1}H${x + lg - q}Q${x + lg} ${y1} ${x + lg} ${y1 + s * q}V${y0}Z"/><text x="${cx}" y="${b.lucro < 0 ? y1 + 15 : y1 - 7}" text-anchor="middle" style="font-weight:600;fill:var(--ink)">${brl(b.lucro)}</text><text x="${cx}" y="${H - 8}" text-anchor="middle">${nmc(b.mes)}</text><rect x="${sl * i}" y="0" width="${sl}" height="${H}" fill="transparent" data-b="${i}"/>`; }).join("")}
    <line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line2)"/></svg><div id="tip" hidden></div></div>
-   <details><summary>Ver em tabela</summary><div class="scroll"><table><tr><th>Mês</th><th>Vendas</th><th>Custo</th><th>Despesas</th><th>Lucro</th></tr>${barras.map(b => `<tr><td>${nmc(b.mes)}</td><td>${brl(b.receita)}</td><td>${brl(b.cmv + b.frete)}</td><td>${brl(b.fixas + b.variaveis)}</td><td>${brl(b.lucro)}</td></tr>`).join("")}</table></div></details></div>`;
+   <details><summary>Ver em tabela</summary><div class="scroll" tabindex="0" role="group" aria-label="Tabela, role para o lado"><table><tr><th>Mês</th><th>Vendas</th><th>Custo</th><th>Despesas</th><th>Lucro</th></tr>${barras.map(b => `<tr><td>${nmc(b.mes)}</td><td>${brl(b.receita)}</td><td>${brl(b.cmv + b.frete)}</td><td>${brl(b.fixas + b.variaveis)}</td><td>${brl(b.lucro)}</td></tr>`).join("")}</table></div></details></div>`;
 };
 $("#tela").addEventListener("pointermove", e => { const t = $("#tip"); if (!t) return; const i = e.target.dataset?.b; if (i == null) return t.hidden = true; const b = barras[i];
   t.hidden = false; t.textContent = `${brl(b.receita)} em vendas · ${brl(b.fixas + b.variaveis)} em despesas`; const w = t.parentNode.clientWidth, m = t.offsetWidth / 2; t.style.left = Math.max(m, Math.min(w - m, (+i + .5) / barras.length * w)) + "px"; });
@@ -214,22 +214,31 @@ const MENU = {
   relatorios: [["geral","Vendas e lucro", 1],["custos","Custos", 1],["relcompras","Compras", 1],["pesquisas","Pesquisas", 1]],
   gerencial: [["site","Site", 1],["produtos","Produtos", 1],["cadastros","Cadastros", 1],["promo","Promoções", 1],["ajustes","Ajustes", 1]] };
 const grupoDe = a => Object.keys(MENU).find(g => MENU[g].some(([k, , d]) => k === a && (dono || !d)));
+// a tela é refeita a cada toque: guarda em que botão a pessoa estava e devolve o foco a ele
+const marca = e => { if (!e || !$("#tela").contains(e)) return null; const p = x => x.id ? "#" + x.id : x.tagName + "|" + (x.getAttribute("href") || "") + JSON.stringify(x.dataset), a = e.dataset.a;
+  return { k:p(e), p, a, i: a ? [...document.querySelectorAll(`#tela [data-a="${a}"]`)].indexOf(e) : -1 }; };
+const devolve = m => { if (!m) return; const L = [...document.querySelectorAll("#tela :is(a,button,input,select,textarea,summary)")];
+  let e = L.find(x => m.p(x) === m.k) || (m.a && document.querySelectorAll(`#tela [data-a="${m.a}"]`)[m.i]); if (!e) { e = $("#tela h2"); if (e) e.tabIndex = -1; }
+  e?.focus({ preventScroll:true }); };
 const desenha = () => { if (!D || $("#app").hidden) return; let a = location.hash.slice(1); if (!T[a] || !grupoDe(a)) a = dono ? "geral" : "vender"; const g = grupoDe(a), fin = g === "financeiro";
   if (a === "site" && ultima === "site" && $("#tela iframe")) return;   // não recarrega o painel do site
+  const onde = marca(document.activeElement);
   $("#tela").innerHTML = `<nav class="sub" aria-label="Seções">${MENU[g].filter(m => dono || !m[2]).map(([k, t]) => `<a href="#${k}"${k === a ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` + T[a](); $("#bLanca").hidden = !fin;
   document.querySelectorAll("nav.tabs a").forEach(x => { const on = x.dataset.g === g; x.classList.toggle("on", on); on ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"); });
+  document.title = MENU[g].find(m => m[0] === a)[1] + " · MELORA APP"; devolve(onde);
   if (a !== ultima) scrollTo(0, 0); ultima = a; };
 const fica = () => { const y = scrollY; desenha(); scrollTo(0, y); };
 addEventListener("hashchange", desenha);
 let larg = innerWidth; addEventListener("resize", () => { if (innerWidth !== larg && !imp) { larg = innerWidth; if (ultima === "geral") desenha(); } });
 
 // ---------- janelas ----------
-const dlg = $("#dlg"); let aoSalvar = null;
+const dlg = $("#dlg"); let aoSalvar = null, abriu = null;
+dlg.addEventListener("close", () => { if (document.activeElement === document.body) devolve(abriu); });
 const janela = (tit, corpo, salvar, { ok = "Salvar", apagar } = {}) => {
-  dlg.innerHTML = `<form><h3>${tit}</h3>${corpo}<p class="err" role="alert"></p><div class="foot">${apagar ? '<button type="button" class="btn danger" id="dDel">Apagar</button>' : ""}<button type="button" class="btn ghost" id="dNao">Cancelar</button><button class="btn">${ok}</button></div></form>`;
+  dlg.innerHTML = `<form><h3 id="dlgT">${tit}</h3>${corpo}<p class="err" role="alert"></p><div class="foot">${apagar ? '<button type="button" class="btn danger" id="dDel">Apagar</button>' : ""}<button type="button" class="btn ghost" id="dNao">Cancelar</button><button class="btn">${ok}</button></div></form>`;
   $("#dNao").onclick = () => dlg.close(); aoSalvar = salvar;
   if (apagar) $("#dDel").onclick = async e => { if (!e.target.dataset.c) { e.target.dataset.c = 1; e.target.textContent = "Confirmar: apagar"; return; } if (await faz(apagar)) { dlg.close(); toast("Apagado"); } };
-  if (!dlg.open) dlg.showModal(); };
+  if (!dlg.open) { abriu = marca(document.activeElement); dlg.showModal(); } };
 dlg.addEventListener("submit", async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); $("#dlg .err").textContent = "";
   let msg; if (await faz(async () => { msg = await aoSalvar(f); })) { dlg.close(); toast(msg?.t || msg || "Salvo", msg?.desfaz); } });
 const exige = (ok, m) => { if (!ok) throw new Error(m); };
