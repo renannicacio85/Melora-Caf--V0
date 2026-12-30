@@ -12,11 +12,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--esp:#2B1B14;--honey:#C88A2B;--hi:#8F5E16;--cream:#F3E8D0;--bg:#FBF7EF;--olive:#5C6540;--line:#e5d4b4;--soft:#6b4a36}
+:root{--esp:#2B1B14;--honey:#C88A2B;--hi:#8F5E16;--cream:#F3E8D0;--bg:#FBF7EF;--olive:#5C6540;--line:#e5d4b4;--campo:#A47430;--soft:#6b4a36}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--esp);font:16px/1.55 Montserrat,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
 h1,h2{font-family:"Playfair Display",Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
-header{background:var(--cream);border-bottom:1px solid var(--line);padding:12px 18px;display:flex;justify-content:center}
+header{background:var(--esp);border-bottom:1px solid var(--honey);padding:12px 18px;display:flex;justify-content:center}
 header img{height:46px;width:auto}
 .hero{background:var(--esp) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v33L28 65 0 49V16zM28 65v32' fill='none' stroke='%23C88A2B' stroke-opacity='.3' stroke-width='1.2'/%3E%3C/svg%3E") right -20px top -10px/112px auto;color:var(--cream);padding:34px 20px 70px;text-align:center}
 .hero .off{display:inline-block;font:800 64px/1 "Playfair Display",serif;color:var(--honey)}
@@ -26,16 +26,16 @@ header img{height:46px;width:auto}
 main{width:min(460px,100%);margin:-46px auto 0;padding:0 16px 40px;flex:1}
 .card{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 10px 30px rgba(43,27,20,.08)}
 label{display:block;font-size:14px;font-weight:700;color:var(--soft);margin-bottom:14px}
-input{display:block;width:100%;margin-top:6px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:inherit}
-input:focus{outline:2px solid var(--honey);border-color:var(--honey)}
+input{display:block;width:100%;margin-top:6px;padding:13px 14px;border:1.5px solid var(--campo);border-radius:12px;background:#fff;font:inherit;color:inherit}
+input[aria-invalid=true]{border:2px solid var(--esp)}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--soft)}
 .check input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--esp)}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 20px;border-radius:999px;border:0;background:var(--esp);color:var(--cream);font:800 16px Montserrat,sans-serif;cursor:pointer;text-decoration:none;margin-top:10px}
-.btn.honey{background:var(--honey);color:#fff}
+.btn.honey{background:var(--honey);color:var(--esp)}
 .btn.ghost{background:transparent;color:var(--esp);box-shadow:inset 0 0 0 2px var(--esp)}
 .btn:disabled{opacity:.55;cursor:default}
-.btn:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
-.err{color:#7a3b1d;font-weight:700;font-size:14px;min-height:1.2em;margin:4px 0 0}
+.btn:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--esp);outline-offset:2px}header a:focus-visible{outline-color:var(--honey)}[tabindex="-1"]:focus{outline:0}
+.err{padding:10px 12px;border:1.5px solid var(--honey);border-radius:10px;background:var(--cream);font-weight:700;font-size:14px;margin:4px 0 0}.err:empty{display:none}
 .fine{font-size:13px;color:var(--soft);margin:12px 0 0}
 .code{margin:6px 0 4px;padding:18px 10px;border:2px dashed var(--honey);border-radius:16px;background:var(--cream);text-align:center;font:800 clamp(30px,10vw,40px)/1 Montserrat,monospace;letter-spacing:.12em;color:var(--esp);user-select:all}
 .rules{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
@@ -53,7 +53,7 @@ footer a{color:var(--hi);font-weight:700}
 <body>
 <header><a href="../"><img src="../img/logo-d.png" alt="Melora Café"></a></header>
 
-<section class="hero">
+<section class="hero" aria-label="Seu desconto">
   <span class="off" id="hOff">10%<small>DE DESCONTO</small></span>
   <h1 id="hTitulo">Que bom ter você por aqui!</h1>
   <p id="hTexto">Você ganhou um desconto na sua próxima compra no site.</p>
@@ -84,8 +84,8 @@ footer a{color:var(--hi);font-weight:700}
   <!-- cupom -->
   <div class="card" id="vCupom" hidden>
     <div class="center"><span class="ok" id="cSelo">Cupom gerado</span></div>
-    <h2 class="center" id="cOla">Seu cupom</h2>
-    <div class="code" id="cCod" aria-label="Código do cupom"></div>
+    <h2 class="center" id="cOla" tabindex="-1">Seu cupom</h2>
+    <div class="code" id="cCod"></div>
     <p class="fine center" id="cVal"></p>
     <ul class="rules" id="cRegras"></ul>
     <a class="btn honey" href="../#loja" id="cUsar">Usar agora no site</a>
@@ -167,18 +167,19 @@ if (q.get("t")) { sessionStorage.setItem("melora-fid-t", token); history.replace
 
 $("#fTel").addEventListener("input", e => { const d = digits(e.target.value).slice(0, 11); if (d.length >= 10) e.target.value = fmtTel(d); });
 $("#vForm").addEventListener("submit", async e => {
-  e.preventDefault(); $("#fErr").textContent = "";
+  e.preventDefault(); $("#fErr").textContent = ""; ["#fNome","#fTel","#fAceite"].forEach(i => $(i).removeAttribute("aria-invalid"));
+  const falta = (i, t) => { $(i).setAttribute("aria-invalid", "true"); $(i).focus(); $("#fErr").textContent = t; };
   const nome = $("#fNome").value.trim(), tel = telOk($("#fTel").value);
-  if (nome.length < 2) { $("#fNome").focus(); return $("#fErr").textContent = "Informe seu nome."; }
-  if (!tel) { $("#fTel").focus(); return $("#fErr").textContent = "Informe um WhatsApp válido, com DDD."; }
-  if (!$("#fAceite").checked) return $("#fErr").textContent = "Marque a caixa de confirmação para continuar.";
+  if (nome.length < 2) return falta("#fNome", "Informe seu nome.");
+  if (!tel) return falta("#fTel", "Informe um WhatsApp válido, com DDD.");
+  if (!$("#fAceite").checked) return falta("#fAceite", "Marque a caixa de confirmação para continuar.");
   const b = $("#fBtn"); b.disabled = true; b.textContent = "Gerando…";
   try {
     const r = await rpc("gerar_cupom_fidelidade", { p_token: token, p_nome: nome, p_tel: tel });
     if (r.ok) {
       const c = { codigo: r.codigo, expira_em: r.expira_em, desconto_pct: r.desconto_pct, minimo: r.minimo, tel, nome };
       try { localStorage.setItem(KEY, JSON.stringify(c)); } catch(er) {}
-      mostrarCupom(c, r.novo);
+      mostrarCupom(c, r.novo); $("#cOla").focus();
     } else {
       $("#fErr").textContent = ({
         carencia: `Este WhatsApp já recebeu um cupom recentemente. Um novo fica disponível em ${r.liberado_em ? data(r.liberado_em) : "breve"}.`,
