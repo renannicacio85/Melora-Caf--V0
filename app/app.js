@@ -53,11 +53,11 @@ let D = null, mes = hoje().slice(0,7), abaContas = "pagar", vendTudo = false, im
 let dono = false;
 const carregar = async quieto => {
   if (dono) await rpc("fin_gerar_recorrentes", { p_ate: fimMes(F.somaMes(hoje().slice(0,7), 1)) });
-  const [vendas, todosP, produtos, skus, saldos, locais, equipe, insumos, composicao, clientes, listas, producoes, movs, pesquisas, pesqProdutos] = await Promise.all([todos("vendas","data,criado_em,id"),
-    todos("pedidos","criado_em,id","*,itens:pedido_itens(id,qtd,cor,n,canela,preco,produto_id,produto:produtos(nome,kit),acessorio:acessorios(nome))"),
+  const [vendas, todosP, produtos, skus, saldos, locais, equipe, insumos, composicao, clientes, listas, producoes, movs, pesquisas, pesqProdutos, acessorios] = await Promise.all([todos("vendas","data,criado_em,id"),
+    todos("pedidos","criado_em,id","*,itens:pedido_itens(id,qtd,cor,n,canela,preco,produto_id,acessorio_id,produto:produtos(nome,kit),acessorio:acessorios(nome))"),
     api("produtos?select=*&order=ordem,nome"), api("skus?select=*&order=ordem,nome"), todos("saldos","item_id,local_id,tipo"), api("locais?select=*&order=id"), api("equipe?select=*&order=nome"),
     todos("insumos","nome"), todos("composicao","sku_id,insumo_id"), todos("clientes","nome,id"), api("listas?select=*&order=ordem,nome"), todos("producoes","data,criado_em,id"), api("movimentos?select=*&order=criado_em.desc,id.desc&limit=400"),
-    todos("pesquisas","criado_em,id"), api("pesquisa_produtos?select=*&order=criado_em")]);
+    todos("pesquisas","criado_em,id"), api("pesquisa_produtos?select=*&order=criado_em"), api("acessorios?select=id,nome,grupo,preco,status,cores,ordem&order=ordem,nome")]);
   // em andamento: falta entregar ou receber
   const pedidos = todosP.filter(p => !["cancelado"].includes(p.status) && !p.venda_no_v2 && (p.status !== "entregue" || p.pagamento_status !== "pago")).sort((a, b) => (a.data_entrega || "9").localeCompare(b.data_entrega || "9"));
   const fin = !dono ? {} : await Promise.all([
@@ -65,7 +65,7 @@ const carregar = async quieto => {
     todos("fin_lancamentos","vencimento,id"), todos("fin_fechamentos","mes"), todos("compras","data,criado_em,id")])
     .then(([cfg, socios, categorias, recorrencias, lancamentos, fechamentos, compras]) => ({ config: cfg[0], socios, categorias, recorrencias, lancamentos, fechamentos, compras }));
   const promo = todosP.filter(p => p.aceita_promo && p.tel).sort((a, b) => (b.aceita_promo_em || "").localeCompare(a.aceita_promo_em || "")).filter((p, i, l) => l.findIndex(x => x.tel === p.tel) === i);
-  D = { vendas, pedidos, todosP, produtos, skus, saldos, locais, equipe, insumos, composicao, clientes, listas, producoes, movs, pesquisas, pesqProdutos, promo, ...fin };
+  D = { vendas, pedidos, todosP, produtos, skus, saldos, locais, equipe, insumos, composicao, clientes, listas, producoes, movs, pesquisas, pesqProdutos, acessorios, promo, ...fin };
   $("#nPed").textContent = pedidos.filter(p => p.status === "novo").length; $("#nPed").hidden = $("#nPed").textContent === "0";
   if (!quieto) desenha();
 };
@@ -182,7 +182,7 @@ const zap = v => { let d = v.tel.replace(/\D/g, "").replace(/^0+/, ""); if (d.le
 // ---------- pedidos ----------
 const FP = { pix:"Pix", link_cartao:"Link de cartão", cartao_entrega:"Cartão na entrega", dinheiro:"Dinheiro na entrega" };
 const totP = p => (Math.round(p.total * 100) - Math.round(p.desconto * 100) + (p.frete_quem === "melora" ? 0 : Math.round(p.frete * 100))) / 100;
-const semCusto = () => { const f = {}; for (const v of D.vendas) if (!v.legado_id) for (const i of v.itens || []) if (i.custo === null) (f[i.pid] ||= { nome:i.nome, n:0 }).n += i.qtd;
+const semCusto = () => { const f = {}; for (const v of D.vendas) if (!v.legado_id) for (const i of v.itens || []) if (i.custo === null) (f[i.pid] ||= { nome:i.cor ? i.nome.replace(` (${i.cor})`, "") : i.nome, n:0 }).n += i.qtd;
   const l = Object.entries(f); return l.length ? `<div class="card"><h3>Falta o custo</h3><p class="note">Sem ele, o lucro aparece maior do que é.</p>${l.map(([id, x]) => `<div class="it"><div class="a"><b>${esc(x.nome)}</b><span class="note">${q1(x.n, "vendido", "vendidos")}</span></div><div class="acts"><button class="btn sm" data-a="custo" data-id="${esc(id)}" data-n="${esc(x.nome)}">Informar custo</button></div></div>`).join("")}</div>` : ""; };
 
 const vendedores = () => { const l = F.porVendedor(D, vendTudo ? "" : mes), mx = Math.max(1, ...l.map(v => v.total));

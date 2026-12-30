@@ -49,6 +49,7 @@ docs/   → decisões e manuais.
   `entregar_pedido`, `estoque_mover`). A regra do kit de drips existe em `app/vendas.js` e em `monta_itens`: mudar uma exige mudar a outra.
   Baixa de estoque é por referência (`estoque_ref`): sai na venda direta ou na entrega do pedido, e se corrige ao editar, desfazer ou apagar.
   Custo vem de `composicao` × `insumos.custo_medio`. O dono pode combinar um `preco` por item; os demais usam a tabela.
+  Acessórios em Vender e nas encomendas (0028): item `"id|cor"`; baixam o mesmo estoque por cor do site (`acc_baixa`), que não fica negativo.
   Novo acesso: o dono cria o usuário no painel do Supabase e libera em Ajustes. A equipe não altera a tabela `equipe`.
 - **MELORA APP (0023):** 5 menus: Vendas, Estoque, Financeiro, Relatórios e Gerencial. Quem usa é o dono, que lança as vendas de cada vendedora
   (o campo vendedor alimenta o relatório). Listas (equipe, canais, categorias…) ficam na tabela `listas`; nomes nunca no código.
