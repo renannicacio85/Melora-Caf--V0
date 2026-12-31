@@ -185,10 +185,17 @@ const totP = p => (Math.round(p.total * 100) - Math.round(p.desconto * 100) + (p
 const semCusto = () => { const f = {}; for (const v of D.vendas) if (!v.legado_id) for (const i of v.itens || []) if (i.custo === null) (f[i.pid] ||= { nome:i.cor ? i.nome.replace(` (${i.cor})`, "") : i.nome, n:0 }).n += i.qtd;
   const l = Object.entries(f); return l.length ? `<div class="card"><h3>Falta o custo</h3><p class="note">Sem ele, o lucro aparece maior do que é.</p>${l.map(([id, x]) => `<div class="it"><div class="a"><b>${esc(x.nome)}</b><span class="note">${q1(x.n, "vendido", "vendidos")}</span></div><div class="acts"><button class="btn sm" data-a="custo" data-id="${esc(id)}" data-n="${esc(x.nome)}">Informar custo</button></div></div>`).join("")}</div>` : ""; };
 
+// linha do relatório que abre as vendas dela. Uma aberta por vez; continua aberta quando a tela se atualiza.
+let abre = null, voltaY = null;   // voltaY: ponto do relatório para onde voltar depois de editar
+const aberta = (k, v) => abre && abre.k === k && abre.v === v.toLowerCase();
+const linhaV = (k, v, nome, pct, txt, extra = "") => { const on = aberta(k, v);
+  return `<div class="gv${on ? " on" : ""}"><button class="barra" data-a="abreG" data-k="${k}" data-v="${esc(v)}" aria-expanded="${!!on}"><span class="a"><span class="nm">${esc(nome)}</span><b>${txt}</b></span><span class="meter"><i style="width:${Math.max(0, pct)}%"></i></span>${extra}</button>${on ? vendasG(k, v) : ""}</div>`; };
+const vendasG = (k, nome) => { const l = F.vendasDe(D, vendTudo ? "" : mes, k, nome), n = abre.n, fr = k === "vendedor" ? l.reduce((a, x) => a + x.v.total - x.valor, 0) : 0;
+  return `<div class="gvs">${l.slice(0, n).map(({ v, valor, un }) => `<div class="gvi"><div class="a"><b>${esc(v.cliente_nome || "Sem nome")}</b><b>${brl(valor)}</b></div><div class="a"><span class="note">${fd(v.data)}${v.pago ? "" : ' <span class="pill r">a receber</span>'}<br>${esc(itTxt(v))}${k === "produto" ? `<br>${q1(un, "unidade", "unidades")} nesta venda, que somou ${brl(v.total)}` : ""}${k !== "vendedor" && v.vendedor ? `<br>Vendido por ${esc(v.vendedor)}` : ""}</span><button class="btn ghost sm" data-a="editaG" data-id="${v.id}" aria-label="Editar venda de ${esc(v.cliente_nome || "sem nome")}, ${fd(v.data)}">Editar</button></div></div>`).join("") || '<p class="empty">Nenhuma venda neste período.</p>'}${l.length > n ? `<button class="btn ghost sm" data-a="maisG">Mostrar mais ${Math.min(20, l.length - n)} de ${l.length - n}</button>` : ""}${fr > .004 ? `<p class="note">Sem contar ${brl(fr)} de frete cobrado dos clientes.</p>` : ""}</div>`; };
 const vendedores = () => { const l = F.porVendedor(D, vendTudo ? "" : mes), mx = Math.max(1, ...l.map(v => v.total));
   return `<div class="card"><h3>Vendas por vendedor</h3>
-   ${l.map(v => `<div class="it"><div class="a"><b>${esc(v.nome || "Sem vendedor")}</b><b>${brl(v.total)}</b></div><div class="meter"><i style="width:${Math.max(0, v.total / mx * 100)}%"></i></div><span class="note">${q1(v.n, "venda", "vendas")} · ${Math.round(v.parte * 100)}% do total · ticket médio ${brl(v.ticket)} · margem ${brl(v.margem)}${v.aberto ? ` · <b class="bad">a receber ${brl(v.aberto)}</b>` : ""}</span></div>`).join("") || '<p class="empty">Nenhuma venda neste período.</p>'}
-   ${l.some(v => !v.nome) ? '<p class="note">"Sem vendedor" são vendas lançadas sem esse campo. Para corrigir, edite a venda em Vendas.</p>' : ""}</div>`; };
+   ${l.map(v => linhaV("vendedor", v.nome, v.nome || "Sem vendedor", v.total / mx * 100, brl(v.total), `<span class="note">${q1(v.n, "venda", "vendas")} · ${Math.round(v.parte * 100)}% do total · ticket médio ${brl(v.ticket)} · margem ${brl(v.margem)}${v.aberto ? ` · <b class="bad">a receber ${brl(v.aberto)}</b>` : ""}</span>`)).join("") || '<p class="empty">Nenhuma venda neste período.</p>'}
+   ${l.some(v => !v.nome) ? '<p class="note">"Sem vendedor" são vendas lançadas sem esse campo. Toque na linha e edite a venda para corrigir.</p>' : ""}</div>`; };
 
 // Lucro por mês: uma série, barras a partir do zero, valor em cada barra e tabela logo abaixo.
 let barras = [];
@@ -226,7 +233,7 @@ const desenha = () => { if (!D || $("#app").hidden) return; let a = location.has
   $("#tela").innerHTML = `<nav class="sub" aria-label="Seções">${MENU[g].filter(m => dono || !m[2]).map(([k, t]) => `<a href="#${k}"${k === a ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` + T[a](); $("#bLanca").hidden = !fin;
   document.querySelectorAll("nav.tabs a").forEach(x => { const on = x.dataset.g === g; x.classList.toggle("on", on); on ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"); });
   document.title = MENU[g].find(m => m[0] === a)[1] + " · MELORA APP"; devolve(onde);
-  if (a !== ultima) scrollTo(0, 0); ultima = a; };
+  if (a !== ultima) scrollTo(0, a === "geral" && voltaY || 0); if (a !== "vender") voltaY = null; ultima = a; };
 const fica = () => { const y = scrollY; desenha(); scrollTo(0, y); };
 addEventListener("hashchange", desenha);
 let larg = innerWidth; addEventListener("resize", () => { if (innerWidth !== larg && !imp) { larg = innerWidth; if (ultima === "geral") desenha(); } });
@@ -308,6 +315,9 @@ const editaRec = id => { const r = D.recorrencias.find(x => x.id === id), fut = 
 // ---------- ações ----------
 const A = {
   vend: d => { vendTudo = !!d.t; fica(); },
+  abreG: d => { abre = aberta(d.k, d.v) ? null : { k:d.k, v:d.v.toLowerCase(), n:20 }; fica(); }, maisG: () => { abre.n += 20; fica(); },
+  editaG: d => { const v = D.vendas.find(x => x.id === d.id), site = v.pedido_id && D.todosP.find(p => p.id === v.pedido_id)?.origem === "site", y = scrollY;
+    v.pedido_id ? A.verP({ id:v.pedido_id }) : A.editaV({ id:v.id }); if (!site) { V.volta = true; voltaY = y; } },
   mes: d => { mes = F.somaMes(mes, +d.n); desenha(); }, pagar: () => { abaContas = "pagar"; desenha(); }, receber: () => { abaContas = "receber"; desenha(); },
   novo: d => lancar(d.t, null, d.s), divisao: () => divisao(), editaL: d => lancar(null, D.lancamentos.find(l => l.id === d.id)), socio: d => editaSocio(d.id), cat: d => editaCat(d.id), recor: d => editaRec(d.id),
   pagarL: async d => { const l = D.lancamentos.find(x => x.id === d.id); if (await faz(() => muda("fin_lancamentos", l.id, { pago_em:hoje() }))) toast("Paga hoje: " + brl(l.valor), () => muda("fin_lancamentos", l.id, { pago_em:null })); },

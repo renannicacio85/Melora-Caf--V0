@@ -112,6 +112,21 @@ function previa(d, mes) {
   return { ...b, mes, prejuizo_anterior: r(prej), base: r(base), ...dividir(r(base), d.socios) };
 }
 
+// Vendas por trás de uma linha do relatório, da mais nova para a mais antiga. tipo: vendedor, produto, empresa, canal ou mes.
+// valor = quanto a venda soma naquela linha (em produto, só os itens dele, sem desconto; em vendedor, sem o frete cobrado do cliente).
+const SEM = "Não informado", nomeProd = n => (n || "").replace(/ · \d+ drips$/, "").trim() || SEM;
+function vendasDe(d, mes, tipo, nome) {
+  const k = nome.trim().toLowerCase(), igual = t => t.toLowerCase() === k, l = [];
+  for (const v of d.vendas) {
+    if (tipo === "mes" ? mesDe(v.data) !== nome : mes && mesDe(v.data) !== mes) continue;
+    if (tipo === "produto") {
+      const its = (v.itens || []).filter(i => igual(nomeProd(i.nome)));
+      if (its.length) l.push({ v, valor: r(soma(its, i => i.qtd * c(i.preco))), un: its.reduce((a, i) => a + +i.qtd, 0) });
+    } else if (tipo === "mes" || igual((v[tipo] || "").trim() || (tipo === "vendedor" ? "" : SEM))) l.push({ v, valor: tipo === "vendedor" ? r(receita(v)) : +v.total });
+  }
+  return l.sort((a, b) => b.v.data.localeCompare(a.v.data) || (b.v.criado_em || "").localeCompare(a.v.criado_em || ""));
+}
+
 // Meses já terminados, a partir do início das retiradas, que ainda não foram fechados.
 function mesesAbertos(d, hoje) {
   const l = [], feitos = new Set(d.fechamentos.map(f => mesDe(f.mes)));
@@ -158,6 +173,6 @@ function doV2(arq) {
       itens: k.itens || [], frete: +k.frete || 0, total: +k.total })) };
 }
 
-const FIN = { mesDe, somaMes, origem, classeItem, resultado, porVendedor, movimentos, saldoCaixa, baseMes, pctCaixa, dividir, previa, mesesAbertos, partes, porSocio, aPagar, aReceber, doV2 };
+const FIN = { mesDe, somaMes, origem, classeItem, resultado, porVendedor, vendasDe, nomeProd, movimentos, saldoCaixa, baseMes, pctCaixa, dividir, previa, mesesAbertos, partes, porSocio, aPagar, aReceber, doV2 };
 if (typeof module !== "undefined" && module.exports) module.exports = FIN; else raiz.FIN = FIN;
 })(globalThis);

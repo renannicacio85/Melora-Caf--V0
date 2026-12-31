@@ -56,6 +56,7 @@ docs/   → decisões e manuais.
   (o campo vendedor alimenta o relatório). Listas (equipe, canais, categorias…) ficam na tabela `listas`; nomes nunca no código.
   Produção pronta (`salvar_producao`): entra produto, saem insumos, custo do lote fica gravado. Compra (`salvar_compra`): rateia frete, taxas e desconto,
   dá entrada nos insumos e atualiza o custo médio. Tudo por `estoque_lanca` (referência `venda:`, `producao:`, `compra:`).
+  Relatórios → Vendas e lucro: cada linha (vendedor, produto, local, canal, mês) abre as vendas dela (`F.vendasDe`, a soma tem de bater com a linha) com Editar, que volta ao mesmo ponto.
   Excluir cadastro = `apagar_cadastro` (com histórico, só some das listas).
   Gerencial → Site abre `/admin/?app=1` num quadro, com a sessão do app; /admin/ sozinho continua funcionando com login próprio.
 - **Pesquisa de degustação (0025):** `site/degustacao/` grava por `enviar_pesquisa`; o app lê em Relatórios, Pesquisas, por produto. Uma pergunta por tela (`passos()` no index.html): manter limpo, com um elemento visual discreto por tela (ícone, desenho do preparo ou xícara).

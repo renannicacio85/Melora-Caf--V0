@@ -76,3 +76,17 @@ test("vendas por vendedor somam o total do mês; sem vendedor fica por último",
   A.equal(l.reduce((a, v) => a + v.total, 0), F.resultado(d, "2027-01").receita);
   A.equal(F.porVendedor(d, "")[0].total, 132);
 });
+
+test("vendas por trás de cada linha do relatório: a soma bate com a linha", () => {
+  const v = (id, o) => ({ id, data:"2027-01-10", total:0, frete:0, custo:0, frete_quem:"cliente", itens:[], ...o });
+  const d = { vendas:[
+    v(1, { vendedor:"Ana", canal:"Feira", total:50, frete:10, itens:[{ nome:"Kit · 8 drips", qtd:1, preco:40 }] }),
+    v(2, { vendedor:" ana ", empresa:"Loja", total:30, data:"2027-01-20", itens:[{ nome:"Kit · 5 drips", qtd:1, preco:20 }, { nome:"Moído", qtd:2, preco:5 }] }),
+    v(3, { total:7, data:"2027-02-01" })] };
+  A.deepEqual(F.vendasDe(d, "2027-01", "vendedor", "Ana").map(x => [x.v.id, x.valor]), [[2, 30], [1, 40]]);
+  A.equal(F.vendasDe(d, "", "vendedor", "Ana").reduce((a, x) => a + x.valor, 0), F.porVendedor(d, "")[0].total);
+  A.deepEqual(F.vendasDe(d, "", "vendedor", "").map(x => x.v.id), [3]);
+  A.deepEqual(F.vendasDe(d, "2027-01", "produto", "kit").map(x => [x.valor, x.un]), [[20, 1], [40, 1]]);
+  A.deepEqual(F.vendasDe(d, "2027-01", "canal", "Não informado").map(x => x.v.id), [2]);
+  A.deepEqual(F.vendasDe(d, "2027-01", "mes", "2027-02").map(x => x.v.id), [3]);
+});
